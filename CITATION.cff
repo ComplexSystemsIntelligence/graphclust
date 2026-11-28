@@ -3,6 +3,7 @@ message: "If you use graphclust, please cite it as below, together with the orig
 title: "graphclust: graph-based clustering and data visualization in Python"
 version: "1.0"
 date-released: 2026-11-28
+doi: "10.5281/zenodo.24638874"
 license: MIT
 repository-code: "https://github.com/ComplexSystemsIntelligence/graphclust"
 url: "https://complexsystemsintelligence.github.io/graphclust"

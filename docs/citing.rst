@@ -6,8 +6,8 @@ with the original publications of the methods you use; every docstring and
 every chapter of the book lists them.
 
    Á. Vathy-Fogarassy, J. Abonyi, *graphclust: graph-based clustering and data
-   visualization in Python*, version 1.0, 2026.
-   https://github.com/ComplexSystemsIntelligence/graphclust
+   visualization in Python*, version 1.0, 2026. `doi:10.5281/zenodo.24638874
+   <https://doi.org/10.5281/zenodo.24638874>`__.
 
 The book is
 

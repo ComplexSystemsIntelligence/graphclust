@@ -5,6 +5,7 @@
 [![tests](https://github.com/ComplexSystemsIntelligence/graphclust/actions/workflows/ci.yml/badge.svg)](https://github.com/ComplexSystemsIntelligence/graphclust/actions/workflows/ci.yml)
 [![docs](https://img.shields.io/badge/docs-gallery%20%2B%20API-285780)](https://complexsystemsintelligence.github.io/graphclust)
 [![PyPI](https://img.shields.io/pypi/v/graphclust.svg)](https://pypi.org/project/graphclust/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24638874.svg)](https://doi.org/10.5281/zenodo.24638874)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/ComplexSystemsIntelligence/graphclust/blob/main/LICENSE)
 
 **graphclust** is a scikit-learn compatible toolbox for clustering and
@@ -91,7 +92,8 @@ sphinx-build -b html docs docs/_build/html
 
 ## Citing
 
-Please cite the package (see `CITATION.cff`) together with the original
+Please cite the package (see `CITATION.cff`; archived on Zenodo as
+[doi:10.5281/zenodo.24638874](https://doi.org/10.5281/zenodo.24638874)) together with the original
 publications of the methods you use; every docstring and every chapter of the
 book lists them.
 
