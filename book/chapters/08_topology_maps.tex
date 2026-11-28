@@ -1,0 +1,133 @@
+\chapter{Topology-preserving maps}\label{ch:topology_maps}
+\begin{roadmap}
+Replacing Euclidean input distances by graph distances lets a map unfold curved manifolds. This chapter presents the methods that do so: Isomap, which applies classical scaling to geodesic distances; Isotop, a self-organizing map whose neighborhood is measured along a graph; curvilinear component and distance analysis; the online methods OVI-NG and GNLP-NG, which learn a neural gas codebook and its map simultaneously; and the topology representing network map (TRNMap), which maps the graph of a topology representing network by metric or non-metric MDS. Component planes show how the maps carry the original variables.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:tmaps:problem}
+
+The methods of \cref{ch:classical_maps} preserve Euclidean distances or neighborhoods. When the data lie on a curved low-dimensional manifold---a rolled sheet, a bent curve---the Euclidean distance between far-apart samples measures the shortcut through the ambient space, and preserving it forces the map to fold the manifold. Geodesic distances measured along a neighborhood graph (\cref{ch:graphs}) do not have this problem: for a manifold that is isometric to a subset of the plane, the geodesic distances \emph{are} planar distances, and a distance-preserving map of them unrolls the manifold (\cref{fig:tmaps:concept}).
+
+The methods of this chapter differ in three choices: which graph (kNN graph of the samples, competitive Hebbian graph of a codebook, topology representing network), which mapping (eigendecomposition, stress minimization, online adaptation), and whether the map is computed for all samples or for a codebook of representatives.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[scale=0.92]
+  \begin{scope}
+    \draw[gcgray!60, line width=5pt] plot[smooth, tension=0.8] coordinates {(0,0) (1,1.1) (2.2,1.2) (2.6,0.2) (1.8,-0.6) (1.0,-0.2)};
+    \foreach \p in {(0,0),(1,1.1),(2.2,1.2),(2.6,0.2),(1.8,-0.6),(1.0,-0.2)}{\fill[gcblue] \p circle (2.4pt);}
+    \draw[gcblue, thick] plot[smooth, tension=0.8] coordinates {(0,0) (1,1.1) (2.2,1.2) (2.6,0.2) (1.8,-0.6) (1.0,-0.2)};
+    \draw[gcverm, thick, dashed] (0,0) -- (1.0,-0.2);
+    \node[note, anchor=north] at (0.4,-0.3) {short $d_{ab}$};
+    \node[note, text width=3.6cm] at (1.3,-1.6) {curve in the data space: Euclidean shortcut (dashed) versus path along the graph};
+  \end{scope}
+  \draw[arrow] (3.3,0.3) -- node[note, above]{map} (4.8,0.3);
+  \begin{scope}[xshift=5.4cm]
+    \foreach \x in {0,0.9,1.8,2.7,3.6,4.5}{\fill[gcblue] (\x,1.1) circle (2.4pt);}
+    \draw[gcblue, thick] (0,1.1) -- (4.5,1.1);
+    \node[note, anchor=west] at (4.8,1.1) {geodesic: unrolled};
+    \foreach \p in {(0.4,-0.6),(1.2,-0.1),(2.2,-0.05),(2.7,-0.7),(1.9,-1.2),(1.0,-0.85)}{\fill[gcverm] \p circle (2.4pt);}
+    \draw[gcverm, thick] plot[smooth, tension=0.8] coordinates {(0.4,-0.6) (1.2,-0.1) (2.2,-0.05) (2.7,-0.7) (1.9,-1.2) (1.0,-0.85)};
+    \node[note, anchor=west] at (3.1,-0.6) {Euclidean: still folded};
+  \end{scope}
+\end{tikzpicture}
+\caption[Geodesic distances unfold manifolds.]{Geodesic distances unfold manifolds. A map that preserves distances measured along the graph unrolls the curve; a map of Euclidean distances must keep the ends close.}
+\label{fig:tmaps:concept}
+\end{figure}
+
+\section{Theory}\label{sec:tmaps:theory}
+
+\subsection{Isomap}
+
+Isomap \cite{tenenbaum:2000:isomap} builds a kNN or $\varepsilon$-graph of the samples, computes all geodesic distances $\delta_{ij}$ (\cref{alg:connect}), and embeds them by classical scaling \cref{eq:cmaps:cmds}. It is fast, has no local minima, and is exact for manifolds isometric to convex planar regions with dense sampling. Its weaknesses are the cubic cost of the eigendecomposition for large $N$, sensitivity to short circuits, and disconnected graphs for data with several clusters; the package joins components by their shortest connecting edges so that multi-cluster data can still be mapped.
+
+\subsection{Isotop}
+
+Isotop \cite{lee:2002:isotop} keeps the self-organizing principle of the SOM but replaces the fixed lattice by a graph of the data. It quantizes the data (optionally), links the nodes by a kNN graph, computes geodesic distances $\delta_{ij}$ with mean edge length $\mu_\delta$, and then adapts the map positions $\yi$ by repeating: draw a point $\mathbf{g}$ from a Gaussian kernel centered on a randomly chosen map node, find the node $c$ whose map position is closest to $\mathbf{g}$, and move all nodes,
+\begin{equation}\label{eq:tmaps:isotop}
+\yi \leftarrow \yi + \alpha(t)\exp\Big\{-\frac12\Big(\frac{\delta_{ci}}{\lambda(t)\mu_\delta}\Big)^2\Big\}(\mathbf{g}-\yi).
+\end{equation}
+Nodes close to $c$ along the graph follow $\mathbf{g}$, distant ones hardly move, so the map spreads out while the graph neighborhoods stay together. Isotop needs no eigendecomposition and handles non-convex manifolds, but, like all stochastic self-organizing methods, it can be caught in local minima, and its schedules require some care.
+
+\subsection{Curvilinear component and distance analysis}
+
+Curvilinear component analysis (CCA) of Demartines and Hérault \cite{demartines:1997:cca} minimizes a stress that weighs each distance error by a decreasing function of the \emph{map} distance,
+\begin{equation}\label{eq:tmaps:cca}
+E_{\mathrm{CCA}}=\frac12\sum_{i\ne j}(d^*_{ij}-\hat d_{ij})^2\,F(\hat d_{ij},\lambda),
+\end{equation}
+for example the step function $F(\hat d,\lambda)=1$ if $\hat d<\lambda$ and $0$ otherwise. Short map distances are enforced, long ones may stretch, so the map can tear a manifold apart where necessary. CCA minimizes \cref{eq:tmaps:cca} by a fast stochastic rule: choose a sample $i$ and move every other point by $\alpha(t)F(\hat d_{ij},\lambda(t))\frac{d^*_{ij}-\hat d_{ij}}{\hat d_{ij}}(\yj-\yi)$, with $\lambda$ shrinking over time. With geodesic input distances $d^*_{ij}=\delta_{ij}$ the method becomes curvilinear distance analysis (CDA) \cite{lee:2004:cda}, which combines the unfolding power of geodesic distances with the tearing ability of CCA.
+
+\subsection{OVI-NG and GNLP-NG}
+
+Estévez and Figueroa \cite{estevez:2006:oving} attached a map to the neural gas codebook. In OVI-NG every adaptation step of a topology representing network is followed by an update of the map positions $\mathbf{z}_j$ of the nodes towards consistency with the codebook distances around the winner $s$:
+\begin{equation}\label{eq:tmaps:oving}
+\mathbf{z}_j \leftarrow \mathbf{z}_j + \alpha(t)\,e^{-r_j/\sigma(t)}\,\frac{\hat d_{js}-d_{js}}{\hat d_{js}}\,(\mathbf{z}_s-\mathbf{z}_j),
+\end{equation}
+where $\hat d_{js}$ is the map distance, $d_{js}$ the codebook distance, and $r_j$ the rank of node $j$ by map distance from $s$. Only ranks enter the neighborhood factor, so the method behaves like a neighborhood-preserving, online version of Sammon's mapping. Because $d_{js}$ is Euclidean, OVI-NG does not unfold curved manifolds.
+
+GNLP-NG \cite{estevez:2006:gnlp} uses geodesic distances instead. It first trains the codebook with neural gas and links nodes by competitive Hebbian learning, connects the graph, and computes geodesic distances $\delta_{js}$; then it adapts the map positions by \cref{eq:tmaps:oving} with $d_{js}$ replaced by $\delta_{js}$ and the neighborhood factor $\exp\{-(r_j/\sigma(t))^2\}$ computed from the rank of node $j$ by geodesic distance from $s$.
+
+\subsection{The topology representing network map}
+
+TRNMap \cite{vathy:2008:trnmap,vathy:2009:infsci} combines the topology representing network of \cref{ch:topology} with multidimensional scaling (\cref{alg:trnmap}). Compared with the methods above, it has three properties. Its graph is learned by competitive Hebbian learning and does not depend on a neighborhood size or on the data density. Its mapping is a one-shot MDS of the geodesic distances, without online iterations whose schedules must be tuned. And it lets the user decide what to preserve: metric MDS keeps the geodesic distances (distance-preserving TRNMap, DP-TRNMap), non-metric MDS only their order (neighborhood-preserving TRNMap, NP-TRNMap). The nodes are prototypes with codebook vectors in the original space; drawing the map once per variable with nodes shaded by that variable gives \emph{component planes}, which show the distribution of each variable over the map and reveal correlated variables by similar shadings.
+
+\begin{algobox}{Topology representing network map}{trnmap}
+\begin{algorithm}[H]
+\KwIn{data $\X$, number of nodes $n$, TRN parameters, mapping type (metric or non-metric)}
+\KwOut{nodes $\wi$, graph, geodesic distances $\delta_{ij}$, map positions $\yi\in\R^q$}
+scale every feature to $[0,1]$\;
+train a topology representing network with $n$ nodes (\cref{alg:trn})\;
+while the graph is disconnected, link the closest pair of nodes in different components\;
+compute the geodesic distances $\delta_{ij}$ between all nodes\;
+map the nodes by metric MDS (DP-TRNMap) or non-metric MDS (NP-TRNMap) of $[\delta_{ij}]$\;
+optionally refine the positions online as in GNLP-NG; draw component planes from the codebook vectors\;
+\end{algorithm}
+\end{algobox}
+\index{TRNMap}\index{Isomap}\index{Isotop}\index{curvilinear distance analysis}\index{OVI-NG}\index{GNLP-NG}
+
+The number of nodes is the decisive parameter. Too few nodes are spaced farther apart than the gaps of the manifold, and their links bridge the gaps; too many nodes receive too few samples each and may settle in empty space. A few hundred nodes, or about a fifth of the samples for small data sets, work well in practice. The other TRN parameters can stay at their defaults.
+
+\begin{summarybox}{Topology-based maps}
+\begin{itemize}
+\item Geodesic input distances let distance-preserving maps unfold manifolds; Euclidean ones (CCA, OVI-NG) keep them folded.
+\item Isomap: kNN graph and classical scaling, global and exact but sensitive to $k$.
+\item Isotop, CCA/CDA, OVI-NG, GNLP-NG: stochastic self-organization with decaying schedules; CDA can tear, Isotop can stall in local minima.
+\item TRNMap: competitive Hebbian graph and one-shot metric or non-metric MDS; nodes double as prototypes and give component planes.
+\end{itemize}
+\end{summarybox}
+
+\section{Using it in graphclust}\label{sec:tmaps:usage}
+
+\begin{apibox}{graphclust.manifold}
+\code{Isomap(n\_components, k=10, eps=None, graph=None)}; \code{Isotop(n\_components, n\_nodes=None, k=6, n\_iter, alpha, lam)}; \code{CurvilinearComponentAnalysis(n\_components, geodesic=False, k, n\_nodes=None, n\_epochs, alpha, lam)}; \code{OnlineVisualizationNG(n\_nodes, ...)}; \code{GeodesicNLPNG(n\_nodes, ...)}; \code{TRNMap(n\_nodes, mapping="metric", "nonmetric" or "classical", fine\_tune=False, normalize=True, lifetime, prune=True)}. The node-based maps store \code{nodes\_}, \code{adjacency\_}, \code{dist\_matrix\_}, and \code{embedding\_} (one row per node); \code{transform(X)} places samples at their nearest node. \code{plotting.plot\_component\_planes(positions, nodes, adjacency)}.
+\end{apibox}
+
+\pysnippet{examples/07_topology_maps/plot_02_ovi_gnlp_trnmap.py}{trnmap}
+
+\section{Examples}\label{sec:tmaps:examples}
+
+\subsection{Isomap, Isotop, CCA, and CDA on the swiss roll}
+
+\Cref{fig:tmaps:geo} maps the swiss roll with the four methods (Isotop, CCA, and CDA on 250 neural gas nodes). Isomap unrolls the sheet into a rectangle colored smoothly by the position along the roll. CDA unrolls it as well, with mild distortions at the ends. CCA with Euclidean distances cannot unroll the sheet and tears it into pieces that are internally consistent but arranged arbitrarily. Isotop unfolds most of the roll but leaves a fold, an example of the local minima of stochastic self-organization.
+
+\exfig{07_topology_maps/plot_01_isomap_isotop_cda_1}[Isomap, Isotop, CCA, and CDA on the swiss roll.]{Isomap, Isotop, CCA, and CDA on the swiss roll, colored by the position along the roll. The methods with geodesic distances unroll the sheet; CCA with Euclidean distances tears it.}{tmaps:geo}
+
+\subsection{OVI-NG, GNLP-NG, and TRNMap on the S curve}
+
+All four methods of \cref{fig:tmaps:trnmap} map 120 nodes of the S curve and draw the learned graph. OVI-NG, whose map follows Euclidean codebook distances, reproduces the S shape: the sheet is bent in the plane rather than unrolled. GNLP-NG unrolls it into a slightly distorted strip. DP-TRNMap and NP-TRNMap unroll it into a regular rectangle in which the color, the position along the S, varies monotonically from one end to the other; the non-metric version differs from the metric one only in small local adjustments, because the geodesic distances are nearly Euclidean in the plane.
+
+\exfig{07_topology_maps/plot_02_ovi_gnlp_trnmap_1}[OVI-NG, GNLP-NG, and TRNMap on the S curve.]{OVI-NG, GNLP-NG, and the two TRNMap variants on the S curve. Nodes are colored by the position along the S of the samples they represent; the lines are the learned links.}{tmaps:trnmap}
+
+\subsection{Component planes}
+
+The component planes of a TRNMap of the S curve (\cref{fig:tmaps:planes}) show the three coordinates over the unrolled map. The height of the sheet varies across the strip, the two other coordinates along it; the S shape appears as the two coordinates oscillating against each other along the map.
+
+\exfig{07_topology_maps/plot_03_component_planes_1}[Component planes of a TRNMap.]{Component planes of a TRNMap of the S curve: the map is drawn once per coordinate, nodes shaded by the value of that coordinate.}{tmaps:planes}
+
+\subsection{The number of nodes}
+
+\Cref{fig:tmaps:nodes} maps the swiss roll with 50, 150, and 400 nodes and evaluates the node maps against the geodesic distances. With fifty nodes the node spacing exceeds the gap between the windings, competitive Hebbian learning links neighboring windings, and the map folds the roll into a ring; trustworthiness and continuity stay around 0.93. With 150 and 400 nodes the links stay on the sheet, the roll is unrolled, and both measures exceed 0.99 at all neighborhood sizes. Beyond that, more nodes refine the map without changing its shape.
+
+\exfig{07_topology_maps/plot_04_number_of_nodes_1}[The number of nodes of TRNMap.]{The number of nodes of TRNMap. DP-TRNMaps of the swiss roll with 50, 150, and 400 nodes, and the trustworthiness and continuity of the node maps.}{tmaps:nodes}
+
+\section{Further reading}\label{sec:tmaps:reading}
+
+Lee, Lendasse, and Verleysen \cite{lee:2004:cda} compare Isomap and CDA in depth; Lee and Verleysen's book \cite{lee:2007:book} covers Isotop and CCA. The online methods are described by Estévez and co-authors \cite{estevez:2006:oving,estevez:2006:gnlp}. TRNMap is introduced in \cite{vathy:2008:trnmap}; its relations to other combinations of topology representing networks and mappings are analyzed in \cite{vathy:2007:ideal,vathy:2008:jmma,vathy:2009:infsci}.

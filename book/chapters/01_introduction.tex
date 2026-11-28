@@ -1,0 +1,116 @@
+\chapter{Graphs as a language for data}\label{ch:introduction}
+\begin{roadmap}
+This chapter explains why a graph over the samples is a good intermediate representation for clustering and visualization, introduces the pipeline that all later chapters instantiate (representatives, graph, distances, clustering or map), fixes the notation, and gives a first example in Python. It ends with a reading guide.
+\end{roadmap}
+
+\section{Why graphs}\label{sec:intro:why}
+
+Most clustering and projection methods start from distances between samples. The Euclidean distance is a reasonable measure of dissimilarity only for samples that are close to each other: within a small neighborhood the data look flat and the straight line between two samples stays inside the data. For samples that are far apart, the straight line may cross regions without any data, cut through the fold of a curved surface, or bridge two groups that a human observer would keep apart. Graph-based methods take this observation seriously. They keep only the \emph{local} relations---who is next to whom---and derive everything else from them. A long distance becomes the length of a chain of short steps; a cluster becomes a set of samples connected by such chains and separated from the rest by gaps; a map becomes a layout in which linked samples stay close.
+
+This shift has three practical consequences that recur throughout the book. First, clusters may have any shape. A chain of samples bent into an arc is one cluster for a graph method, whereas a prototype method such as k-means cuts it into pieces of roughly equal size. Second, the distances along a graph follow the data: on a rolled-up sheet such as the swiss roll, the graph distance between two samples measures how far one has to walk on the sheet, which is what a map should reproduce if it is to unroll the sheet. Third, a graph is a compact object. With $k$ neighbors per sample it has at most $kN$ edges instead of the $N(N-1)/2$ pairs of a distance matrix, and if the samples are first replaced by $n\ll N$ representatives, the graph of the representatives summarizes the data with a few hundred nodes.
+
+The price of these advantages is a new decision that distance-based methods do not have to make: what counts as a neighbor. Too strict a definition breaks a cluster into pieces; too generous a definition creates \emph{short circuits} that link samples on different branches of the data. Much of this book is about making that decision well, or making the result insensitive to it.
+
+\section{The pipeline}\label{sec:intro:pipeline}
+
+All methods in this book can be described as instances of a pipeline with four stages (\cref{fig:intro:pipeline}):
+
+\begin{enumerate}
+\item \emph{Reduction (optional).} The $N$ samples are replaced by $n\ll N$ representatives $\wi$ with vector quantization (k-means, neural gas, growing networks; \cref{ch:topology}). This reduces the cost of the later stages and suppresses noise.
+\item \emph{Graph construction.} The samples or representatives are linked by a neighborhood rule: nearest neighbors, an $\varepsilon$-radius, an empty-region criterion such as the Gabriel graph, the minimal spanning tree, or edges learned by competitive Hebbian learning (\cref{ch:graphs,ch:topology}).
+\item \emph{Graph distances or similarities.} Edge lengths are propagated to all pairs as shortest-path (geodesic) distances, or edges are reweighted by the number of shared neighbors, by densities, or by kernels (\cref{ch:graphs,ch:neighborhoods}).
+\item \emph{Use.} The graph or the derived dissimilarities are partitioned into clusters (\cref{ch:trees,ch:neighborhoods}) or embedded in two or three dimensions for visualization (\cref{ch:classical_maps,ch:topology_maps,ch:neighbor_embedding}); maps and partitions are then assessed (\cref{ch:assessment}).
+\end{enumerate}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=5mm and 5mm, >={Latex[length=2mm]}, scale=0.95, every node/.style={transform shape}]
+  \node[data] (x) {data\\$\X\in\R^{N\times D}$};
+  \node[block, right=of x] (vq) {reduction\\$\wi,\ i=1..n$};
+  \node[block, right=of vq] (g) {graph\\$\G=(V,E)$};
+  \node[block, right=of g] (d) {distances or\\similarities};
+  \node[result, above right=4mm and 7mm of d] (c) {clusters};
+  \node[result, below right=4mm and 7mm of d] (m) {map $\yi\in\R^{q}$};
+  \draw[arrow] (x) -- (vq);
+  \draw[arrow] (vq) -- (g);
+  \draw[arrow] (x.south) to[bend right=22] node[note, below]{without reduction} (g.south);
+  \draw[arrow] (g) -- (d);
+  \draw[arrow] (d) -- (c);
+  \draw[arrow] (d) -- (m);
+  \draw[arrow, dashed] (g.north) to[bend left=18] (c.west);
+  \node[note, below=12mm of vq, text width=3.0cm] {k-means, LBG, neural gas, GNG, GWR, DTRN, WINN};
+  \node[note, below=12mm of g, text width=3.0cm] {kNN, $\varepsilon$, MST, RNG, Gabriel, Delaunay, TRN};
+  \node[note, below=12mm of d, text width=3.0cm] {geodesic, shared neighbors, mutual reachability, kernels};
+\end{tikzpicture}
+\caption[The pipeline of graph-based clustering and visualization.]{The pipeline of graph-based clustering and visualization. The data may be reduced to representatives first; a neighborhood graph is built over the samples or the representatives; its edges are turned into distances or similarities between all pairs; the result is partitioned into clusters or embedded in a low-dimensional space. Some methods cluster the graph directly (dashed arrow).}
+\label{fig:intro:pipeline}
+\end{figure}
+
+The stages are largely independent, and much of the progress of the last decade consists of new combinations. Isomap \cite{tenenbaum:2000:isomap} uses a kNN graph, geodesic distances, and classical scaling; TRNMap \cite{vathy:2008:trnmap} replaces the kNN graph by a topology representing network; HDBSCAN* \cite{campello:2013:hdbscan} replaces Euclidean edge lengths by density-corrected ones before taking the minimal spanning tree; UMAP \cite{mcinnes:2018:umap} turns a kNN graph into fuzzy memberships and lays it out by stochastic gradient descent. The package follows the same modular structure, so that the stages can be exchanged freely.
+
+\section{What has changed since 2013}\label{sec:intro:since}
+
+The methods of the authors' 2013 monograph \cite{vathy:2013:book} belong to a period in which graphs were mainly a tool for manifold learning and for clustering of moderate data sets. Three developments of the following years shape the extensions of this book.
+
+\paragraph{Density enters the graph.} The minimal spanning tree of Zahn \cite{zahn:1971} has a well-known weakness: one dense chain of samples suffices to merge two groups. HDBSCAN* \cite{campello:2013:hdbscan,campello:2015:hdbscan} corrects each edge length by the local density of its end points before taking the tree and selects the clusters that persist over the widest range of density levels. Its validity counterpart DBCV \cite{moulavi:2014:dbcv} scores partitions with the same density-corrected trees. Density peaks clustering \cite{rodriguez:2014:dpc} links every sample to its nearest denser neighbor, which again yields a tree. These methods are treated together with the hybrid MST--Gath--Geva algorithm in \cref{ch:trees}.
+
+\paragraph{Graphs become large.} Community detection algorithms developed for networks---the Louvain method \cite{blondel:2008:louvain} and its successor Leiden \cite{traag:2019:leiden}---scale to millions of nodes and were adopted for clustering kNN graphs of data, most visibly in single-cell biology \cite{levine:2015:phenograph}. Approximate nearest neighbor search with navigable small-world graphs \cite{malkov:2020:hnsw} and nearest-neighbor descent \cite{dong:2011:nndescent} made kNN graphs of millions of samples routine. \Cref{ch:neighborhoods} shows how these methods relate to the shared-neighbor similarities of Jarvis and Patrick \cite{jarvis:1973} and of the fuzzy neighborhood similarity \cite{vathy:2007:jp}.
+
+\paragraph{Neighbor embeddings take over visualization.} t-SNE \cite{vandermaaten:2008:tsne} and UMAP \cite{mcinnes:2018:umap} produce maps with crisp clusters from a weighted kNN graph. Their success raised the question of how to judge a map; the co-ranking matrix \cite{lee:2009:coranking} and the area under the $R_{NX}$ curve \cite{lee:2015:auc} became standard summaries, and critical studies showed that these maps distort global structure in ways that are easy to over-interpret \cite{kobak:2021:init,chari:2023:specious}. \Cref{ch:assessment,ch:neighbor_embedding} treat the measures and the methods; \cref{ch:case_studies} compares them with the topology-based maps of the monograph.
+
+\section{Notation}\label{sec:intro:notation}
+
+The same symbols are used in all chapters, in the docstrings of the package, and in its documentation (\cref{tab:intro:notation}). Samples are rows of the data matrix, as in scikit-learn. Index $k$ runs over samples when clusters are discussed; for pairwise quantities the indices $i,j$ denote samples or nodes, as stated in each section.
+
+\begin{table}[htbp]\centering
+\caption{Notation used throughout the book.}\label{tab:intro:notation}
+\small
+\begin{tabularx}{\textwidth}{@{}lX l@{}}
+\toprule
+Symbol & Meaning & In the code \\
+\midrule
+$N$, $D$ & number of samples, number of features & \code{X.shape} \\
+$\X$, $\xk$ & data matrix $N\times D$, $k$-th sample & \code{X}, \code{X[k]} \\
+$n$, $\wi$ & number of representatives (nodes), codebook vector of node $i$ & \code{n\_nodes}, \code{nodes\_[i]} \\
+$\G=(V,E)$ & graph with vertices $V$ and edges $E$ & sparse \code{adjacency\_} \\
+$d_{ij}$ & Euclidean distance $\norm{\x_i-\x_j}$ (or between nodes) & \\
+$\delta_{ij}$ & graph (geodesic) distance, length of the shortest path & \code{dist\_matrix\_} \\
+$\Nk(i)$ & set of the $k$ nearest neighbors of sample $i$ & \code{knn\_indices} \\
+$c$, $C_l$ & number of clusters, $l$-th cluster & \code{n\_clusters\_}, \code{labels\_} \\
+$\mik$, $\Fi$ & membership of sample $k$ in cluster $i$, fuzzy covariance matrix & \code{membership\_}, \code{covariances\_} \\
+$q$, $\yi$ & dimension of the map, map position of sample or node $i$ & \code{embedding\_} \\
+$d^*_{ij}$, $\hat d_{ij}$ & dissimilarity in the input space, distance in the map & \\
+$\rho_{ij}$, $r_{ij}$ & rank of $j$ among the neighbors of $i$ in the input space, in the map & \\
+$t$, $t_{\max}$ & iteration counter, number of iterations of an online algorithm & \code{max\_iter} \\
+$g_i$, $g_f$ & initial and final value of a parameter with schedule $g(t)=g_i(g_f/g_i)^{t/t_{\max}}$ & tuples \code{(gi, gf)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{A first example}\label{sec:intro:first}
+
+The package follows the conventions of scikit-learn \cite{pedregosa:2011:sklearn}: estimators are configured in the constructor, fitted with \code{fit}, and expose their results as attributes with a trailing underscore. Graphs are SciPy sparse matrices \cite{virtanen:2020:scipy}, so that the routines of \code{scipy.sparse.csgraph} and NetworkX \cite{hagberg:2008:networkx} apply directly. The following lines build a topology representing network of a two-dimensional manifold, map it to the plane with TRNMap, and cluster a toy data set with the hybrid MST--Gath--Geva algorithm and with HDBSCAN*:
+
+\begin{lstlisting}
+from graphclust import TRNMap, HybridMSTGG, HDBSCANStar
+from graphclust.datasets import make_s_curve, make_chainlink
+
+X, t = make_s_curve(2000, random_state=0)
+tm = TRNMap(n_nodes=150, random_state=0).fit(X)
+print(tm.nodes_.shape, tm.adjacency_.nnz // 2, tm.embedding_.shape)
+
+Xc, yc = make_chainlink()
+print(HybridMSTGG(max_clusters=4, lambda_=2.5).fit(Xc).labels_)
+print(HDBSCANStar(min_cluster_size=8).fit(Xc).labels_)
+\end{lstlisting}
+
+The estimators can be combined with the rest of the scientific Python stack: every mapping returns a NumPy array, every clusterer returns labels, and the quality measures of \cref{ch:assessment} accept data matrices as well as precomputed distance matrices.
+
+\section{How the book is organized}\label{sec:intro:organization}
+
+\Cref{ch:graphs} introduces the graphs that can be built from data and the distances they induce. \Cref{ch:topology} treats vector quantization and topology learning, which produce a graph of representatives. \Cref{ch:trees,ch:neighborhoods} are devoted to clustering: first with spanning trees and density hierarchies, then with shared neighbors, densities, spectra, and communities. \Cref{ch:assessment} explains how to see whether data contain clusters at all and how to measure the quality of a map. \Cref{ch:classical_maps,ch:topology_maps,ch:neighbor_embedding} present the mapping methods in three families: distance- and neighborhood-preserving maps, topology-based maps that use graph distances, and neighbor-graph embeddings. \Cref{ch:case_studies} compares the methods systematically and summarizes practical advice. The appendices list the programming interface, relate the package to the MATLAB toolbox, and index the example scripts.
+
+Each chapter follows the same pattern: a roadmap, the idea in plain words with a concept figure, the theory with one algorithm box and one summary box per method, the use of the method in \code{graphclust}, examples on data with known structure, and pointers to further reading.
+
+\section{Further reading}\label{sec:intro:reading}
+
+Jain and Dubes \cite{jain:1988:book} remains a thorough introduction to clustering, including its graph-theoretic side; Jain's later survey \cite{jain:2010:50years} puts the field in perspective. The monograph of Lee and Verleysen \cite{lee:2007:book} covers nonlinear dimensionality reduction with an emphasis on distance and topology preservation, which is the viewpoint of \cref{ch:classical_maps,ch:topology_maps}. Von Luxburg's tutorial \cite{luxburg:2007:tutorial} is the standard introduction to spectral methods, and Fortunato's review \cite{fortunato:2010:community} to community detection.

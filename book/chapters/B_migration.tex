@@ -1,0 +1,41 @@
+\chapter{From the MATLAB toolbox to graphclust}\label{app:migration}
+
+The algorithms of the 2013 monograph were distributed as a MATLAB toolbox organized in one folder per method. \Cref{tab:migration} relates its functions to the classes and functions of \code{graphclust}. Three conventions differ throughout. First, data matrices have one row per sample, as in scikit-learn; several MATLAB functions expected one column per sample. Second, parameters with an initial and a final value are passed as tuples, for example \code{eps=(0.3, 0.05)} instead of \code{epszi, epszf}, and the number of iterations defaults to $200n$. Third, randomness is controlled by \code{random\_state} rather than by the global generator, so that every result is reproducible.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.60\textwidth}@{}}
+\caption{MATLAB functions and their counterparts in \code{graphclust}.}\label{tab:migration}\\
+\toprule
+MATLAB toolbox & graphclust \\
+\midrule\endfirsthead
+\toprule MATLAB toolbox & graphclust \\ \midrule\endhead
+\bottomrule\endfoot
+\code{kmeans} & \code{sklearn.cluster.KMeans}; \code{graphclust.LBG} for codebook splitting \\
+\code{neural\_gas}, \code{nglearning} & \code{NeuralGas} \\
+\code{trn} & \code{TopologyRepresentingNetwork} (additionally \code{prune} and \code{edge\_strength\_}) \\
+\code{dtrn} & \code{DynamicTopologyRepresentingNetwork} \\
+\code{winn} & \code{WeightedIncrementalNetwork} (node and edge weights returned) \\
+--- & \code{GrowingNeuralGas}, \code{GrowWhenRequired} (new) \\
+\code{mst\_gg}, \code{mst}, \code{GGclust} & \code{HybridMSTGG}, \code{graphs.minimum\_spanning\_tree}, \code{fuzzy.GathGeva} \\
+\code{MST\_Clustering} (\code{treeclust}, \code{iterclust}) & \code{MSTClustering} \\
+\code{validity}, \code{clustmeas} & \code{validity.dunn\_mst\_index}, \code{fukuyama\_sugeno}, \code{fuzzy\_hypervolume}, \code{clustering\_rate} \\
+\code{improve\_JP}, \code{jarpat} & \code{fuzzy\_neighborhood\_similarity}, \code{FuzzyNeighborhoodClustering}, \code{JarvisPatrick} \\
+\code{knngraph2} & \code{graphs.knn\_graph}, \code{graphs.shared\_neighbor\_counts} \\
+\code{displayVAT} & \code{vat.vat}, \code{vat.ivat} \\
+\code{dijk}, \code{dijkstra}, \code{geo\_dist} & \code{graphs.geodesic\_distances} \\
+\code{conn} & \code{graphs.connect\_components} \\
+\code{cmdscale}, \code{mdscale}, \code{mds} & \code{classical\_mds}, \code{MetricMDS}, \code{NonMetricMDS} \\
+\code{sammon} & \code{SammonMapping} \\
+\code{LPP}, \code{constructW} & \code{LocalityPreservingProjection} \\
+\code{Isomap}, \code{IsomapII} & \code{Isomap} \\
+\code{isotop} & \code{Isotop} (re-implemented from the original publication) \\
+\code{cca} & \code{CurvilinearComponentAnalysis}, \code{geodesic=True} for CDA \\
+\code{oving}, \code{oving\_mds} & \code{OnlineVisualizationNG} \\
+\code{gnlp} & \code{GeodesicNLPNG} \\
+\code{trnmap\_comp}, \code{np\_trnmap} & \code{TRNMap(mapping="metric")}, \code{TRNMap(mapping="nonmetric")}, \code{fine\_tune=True} \\
+\code{trustcont} & \code{metrics.trustworthiness\_continuity} \\
+\code{stress\_sammon}, \code{stress\_mds}, \code{stress\_metr\_mds} & \code{metrics.sammon\_stress}, \code{metrics.mds\_stress}, \code{metrics.residual\_variance} \\
+\code{figdrawn} & \code{plotting.plot\_graph}, \code{plotting.plot\_component\_planes} \\
+\code{dataloading}, data files & \code{datasets} (\code{load\_boxlinecircle} ships the original data) \\
+\end{longtable}
+
+The data sets Variety, ChainLink, and Curves of the monograph are replaced by generators with the same characteristics (\code{make\_variety}, \code{make\_chainlink}, \code{make\_curves}); the numbers of samples agree, but the samples themselves differ, so results reported in this book do not reproduce the figures of the monograph point by point. The breast cancer data of scikit-learn is the 30-feature diagnostic version of the Wisconsin data, and the scikit-learn digits replace the Semeion digits.

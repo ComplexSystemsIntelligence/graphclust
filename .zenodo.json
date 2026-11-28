@@ -1,0 +1,16 @@
+{
+  "title": "graphclust: graph-based clustering and data visualization in Python",
+  "upload_type": "software",
+  "version": "1.0",
+  "license": "MIT",
+  "creators": [
+    {"name": "Vathy-Fogarassy, Ágnes", "affiliation": "University of Pannonia"},
+    {"name": "Abonyi, János", "affiliation": "University of Pannonia", "orcid": "0000-0001-8593-1493"}
+  ],
+  "description": "Python successor of the MATLAB Graph-Based Clustering and Data Visualization Toolbox: neighborhood graphs and geodesic distances; neural gas, topology representing networks and growing networks (GNG, GWR, DTRN, WINN); MST, hybrid MST-Gath-Geva and HDBSCAN* clustering; Jarvis-Patrick, fuzzy neighborhood similarity, SNN, density peaks, spectral and community clustering; VAT/iVAT; Sammon, MDS, LPP, SOM, IGG, Isomap, Isotop, CCA/CDA, OVI-NG, GNLP-NG, TRNMap, Laplacian eigenmaps, diffusion maps, UMAP and t-SNE; trustworthiness, continuity and co-ranking quality measures. scikit-learn compatible, with a companion open book.",
+  "keywords": ["graph-based clustering", "minimal spanning tree", "topology representing network", "TRNMap", "HDBSCAN", "fuzzy neighborhood similarity", "dimensionality reduction", "data visualization", "Python"],
+  "notes": "Supported by the National Research, Development and Innovation Office of Hungary (NKFIH), OTKA 143482.",
+  "related_identifiers": [
+    {"identifier": "10.1007/978-1-4471-5158-6", "relation": "isSupplementTo", "scheme": "doi"}
+  ]
+}

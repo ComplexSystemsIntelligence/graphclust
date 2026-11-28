@@ -1,0 +1,131 @@
+\chapter{Vector quantization and topology learning}\label{ch:topology}
+\begin{roadmap}
+Large data sets are expensive to turn into graphs, and noisy samples create spurious edges. Vector quantization replaces the samples by a few hundred representatives; topology learning additionally links the representatives so that the graph follows the shape of the data. This chapter starts with k-means and the Linde--Buzo--Gray algorithm, introduces neural gas and the topology representing network, and then presents the growing networks---growing neural gas, grow when required, the dynamic topology representing network, and the weighted incremental network---that do not need the number of representatives in advance. The graphs learned here are the input of TRNMap and the other topology-based maps of \cref{ch:topology_maps}.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:topology:problem}
+
+A vector quantizer maps every sample $\x$ to the nearest of $n$ codebook vectors $\wi$ and thereby partitions the data space into Voronoi cells. Quantization reduces the number of objects from $N$ to $n$, averages out noise within each cell, and makes the subsequent graph algorithms cheap: a geodesic distance matrix of $n=200$ nodes is computed in milliseconds even if the data contain millions of samples. For clustering and mapping, however, the codebook alone is not enough; we also need to know which codebook vectors are neighbors \emph{along the data}. Two nodes on opposite sides of a gap may be close in space, yet no data connect them.
+
+Martinetz \cite{martinetz:1994:trn} answered this question with \emph{competitive Hebbian learning}: for every sample, link its nearest and its second nearest node. The two nodes are then adjacent in the Voronoi diagram, and the point halfway between them lies in a region where data exist. The edges collected in this way form the \emph{induced Delaunay triangulation}: the Delaunay triangulation of the nodes, masked by the data distribution (\cref{fig:topology:chl}). It is a much better graph than a kNN graph of the nodes, because it neither depends on a neighbor count nor bridges gaps.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[scale=0.9]
+  % two arcs of data
+  \foreach \a in {0,6,...,180}{\fill[gcgray!45] ({1.6*cos(\a)},{1.6*sin(\a)}) circle (1.5pt);}
+  \foreach \a in {0,6,...,180}{\fill[gcgray!45] ({4.2+1.6*cos(\a)},{-1.6*sin(\a)+0.2}) circle (1.5pt);}
+  % nodes
+  \foreach \a/\n in {10/a1,50/a2,90/a3,130/a4,170/a5}{\coordinate (\n) at ({1.6*cos(\a)},{1.6*sin(\a)});}
+  \foreach \a/\n in {10/b1,50/b2,90/b3,130/b4,170/b5}{\coordinate (\n) at ({4.2+1.6*cos(\a)},{-1.6*sin(\a)+0.2});}
+  % Delaunay edges that cross the empty region (dashed)
+  \draw[gcverm!70, dashed, thick] (a1) -- (b5) (a1)--(b4) (a2)--(b5) (a1)--(a3) (b5)--(b3);
+  % induced Delaunay edges
+  \draw[gcblue, very thick] (a1)--(a2)--(a3)--(a4)--(a5) (b1)--(b2)--(b3)--(b4)--(b5);
+  \draw[gcblue, very thick] (a1)--(b5);
+  \foreach \n in {a1,a2,a3,a4,a5,b1,b2,b3,b4,b5}{\fill[gcblue] (\n) circle (2.6pt);}
+  \node[note, text width=4.6cm, anchor=west] at (6.2,0.0) {\textcolor{gcblue}{solid}: links of the induced Delaunay triangulation, created because some sample has the two end points as nearest and second nearest node;\\[3pt] \textcolor{gcverm}{dashed}: further Delaunay edges of the nodes, which cross regions without data and are never created by competitive Hebbian learning};
+\end{tikzpicture}
+\caption[Competitive Hebbian learning and the induced Delaunay triangulation.]{Competitive Hebbian learning and the induced Delaunay triangulation. Linking the two nodes nearest to each sample keeps exactly those Delaunay edges whose Voronoi cells meet inside the data. Where the two arcs touch, the arcs are linked as well.}
+\label{fig:topology:chl}
+\end{figure}
+
+\section{Theory}\label{sec:topology:theory}
+
+\subsection{k-means and the Linde--Buzo--Gray algorithm}
+
+k-means \cite{macqueen:1967,lloyd:1982} minimizes the distortion $J=\sum_k\min_i\norm{\xk-\wi}^2$ by alternating two steps: assign every sample to its nearest codebook vector, and move every codebook vector to the mean of its samples. The algorithm converges to a local minimum that depends on the initial codebook, and codebook vectors that start in empty regions may never receive any sample. The Linde--Buzo--Gray (LBG) algorithm \cite{linde:1980} reduces this sensitivity by growing the codebook: it starts with the centroid of all data, splits every codebook vector into two slightly perturbed copies, refines the doubled codebook with k-means iterations, and repeats until $n$ vectors exist. k-means and LBG learn no graph; the package links their codebooks afterwards by competitive Hebbian learning on the data.
+
+\subsection{Neural gas}
+
+Neural gas \cite{martinetz:1991:ng,martinetz:1993:ng} replaces the hard assignment of k-means by a soft, rank-based one. In every step a sample $\x$ is drawn at random, the nodes are sorted by their distance to it, and node $j$ with rank $r_j\in\{0,\dots,n-1\}$ moves towards the sample by
+\begin{equation}\label{eq:topology:ng}
+\wj \leftarrow \wj + \varepsilon(t)\,e^{-r_j/\lambda(t)}\,(\x-\wj).
+\end{equation}
+The step size $\varepsilon$ and the neighborhood range $\lambda$ decrease exponentially, $g(t)=g_i(g_f/g_i)^{t/t_{\max}}$. While $\lambda$ is large, all nodes move together and the codebook first contracts to the center of the data; as $\lambda$ shrinks, the update becomes more and more winner-take-all and the nodes spread over the data like a gas filling a container. Neural gas performs a stochastic gradient descent on a cost function that interpolates between a smooth, almost convex function and the k-means distortion, which explains why it is far less sensitive to the initial codebook than k-means.
+
+\subsection{Topology representing networks}
+
+A topology representing network (TRN) \cite{martinetz:1994:trn} runs neural gas and builds the graph by competitive Hebbian learning at the same time (\cref{alg:trn}). Because the nodes move during learning, early links may become invalid; every link therefore has an age that is reset whenever the link is confirmed and increased whenever its end node wins without confirming it. Links older than the lifetime $T(t)$ are removed. Martinetz and Schulten proved that, for a sufficiently dense codebook, the resulting graph is the induced Delaunay triangulation, and it preserves the topology of the data manifold in the sense that neighboring nodes on the graph are neighbors on the manifold and vice versa.
+
+\begin{algobox}{Topology representing network}{trn}
+\begin{algorithm}[H]
+\KwIn{data $\X$, number of nodes $n$, iterations $t_{\max}$, schedules for $\varepsilon$, $\lambda$, $T$}
+\KwOut{nodes $\wi$ and links $c_{ij}\in\{0,1\}$}
+initialize $\wi$ (randomly in the data range or on random samples); $c_{ij}\leftarrow0$\;
+\For{$t=1,\dots,t_{\max}$}{
+  draw a sample $\x$; rank the nodes by $\norm{\x-\wj}$, nearest $s_1$, second $s_2$\;
+  update all nodes by \cref{eq:topology:ng}\;
+  set $c_{s_1s_2}\leftarrow1$ and its age $a_{s_1s_2}\leftarrow0$\;
+  increase the age of all other links of $s_1$ by one; remove those with age $>T(t)$\;
+}
+optionally remove links that no sample supports any more (no sample has their end points as nearest and second nearest node)\;
+\end{algorithm}
+\end{algobox}
+\index{topology representing network}\index{TRN@\code{TopologyRepresentingNetwork}}
+
+The parameters follow \cref{eq:topology:ng} plus the lifetime. With $t_{\max}=200n$, $\varepsilon$ from $0.3$ to $0.05$, $\lambda$ from $0.2n$ to $0.01$, and a lifetime growing from $0.1n$ to $0.5n$ the network is robust for most data; the number of nodes is by far the most influential choice.
+
+\subsection{Growing networks}
+
+A fixed $n$ is a nuisance when the size of the structure is unknown. Growing networks start with one or two nodes and add nodes where the current representation is poor.
+
+\paragraph{Growing neural gas (GNG).} Fritzke's algorithm \cite{fritzke:1995:gng} adapts only the winner $s_1$ (step $\varepsilon_b$) and its graph neighbors (step $\varepsilon_n$), links $s_1$ and $s_2$ as in the TRN, accumulates the squared distance of each sample in an error variable of its winner, and every $\lambda$ steps inserts a new node halfway between the node $q$ with the largest error and its neighbor $f$ with the largest error. The link $q$--$f$ is replaced by links to the new node, and errors decay by a factor $\alpha$ at insertion and by $d$ in every step. All parameters are constant in time, so GNG can run indefinitely on a data stream.
+
+\paragraph{Grow when required (GWR).} Marsland, Shapiro, and Nehmzow \cite{marsland:2002:gwr} insert a node as soon as it is needed rather than at fixed intervals. If the activity $a=\exp(-\norm{\x-\mathbf{w}_{s_1}})$ of the winner is below a threshold and the winner has already been trained enough---its habituation counter, which decays with every win, is low---a new node is placed between the winner and the sample. Otherwise the winner and its neighbors move with steps proportional to their habituation. GWR reacts quickly to new regions of the input space and is popular in robotics and continual learning.
+
+\paragraph{Dynamic topology representing network (DTRN).} Si, Lin, and Vuong \cite{si:2000:dtrn} combine competitive Hebbian learning with a vigilance test. If the winner is farther than the vigilance threshold $\rho(t)$ from the sample, the sample becomes a new node linked to the winner; otherwise the winner and its neighbors move towards the sample with Gaussian-normalized steps
+\begin{equation}\label{eq:topology:dtrn}
+\Delta\wi = \alpha(t)\,\frac{e^{-\beta\norm{\x-\wi}^2}}{\sum_{j\in\{s_1\}\cup\mathcal{A}(s_1)}e^{-\beta\norm{\x-\wj}^2}}\,(\x-\wi),\qquad i\in\{s_1\}\cup\mathcal{A}(s_1),
+\end{equation}
+where $\mathcal{A}(s_1)$ are the graph neighbors of the winner, and the winner is linked to the second nearest node. Old links are removed together with the nodes they leave isolated. The final number of nodes is controlled by the vigilance schedule instead of a fixed count.
+
+\paragraph{Weighted incremental neural network (WINN).} Muhammed \cite{muhammed:2004:winn} extends GNG with weights that estimate density: every sample increments the weight of its $n_w$ nearest nodes and of the edges between the winner and the other $n_w-1$ of them, and inserted nodes inherit averaged weights. Node and edge weights are later used for fuzzy clustering of the network. The paper recommends a maximal edge age of $N/10$; on curved manifolds this keeps many transient links, and ages of a few steps give clean graphs (\cref{fig:topology:age}).
+
+\begin{summarybox}{Topology learners}
+\begin{itemize}
+\item Neural gas places $n$ nodes robustly by rank-based soft competition; the TRN adds competitive Hebbian links and yields the induced Delaunay triangulation.
+\item GNG and WINN grow by error-driven insertion at fixed intervals, GWR when a sample is poorly represented, DTRN by a vigilance test; none needs $n$ in advance, but each has a threshold that controls the final size.
+\item Edge ages remove links created while the nodes were still moving; long lifetimes keep spurious links across gaps.
+\item All produce a graph with Euclidean edge lengths that serves for geodesic distances, clustering, and mapping.
+\end{itemize}
+\end{summarybox}
+
+\section{Using it in graphclust}\label{sec:topology:usage}
+
+\begin{apibox}{graphclust.vq}
+\code{NeuralGas(n\_nodes, max\_iter, eps=(0.3, 0.05), lam=None, init="range")}, \code{TopologyRepresentingNetwork(n\_nodes, ..., lifetime=None, prune=True)}, \code{GrowingNeuralGas(max\_nodes, eps\_b, eps\_n, max\_age, lambda\_, alpha, d)}, \code{GrowWhenRequired(activity\_threshold, habituation\_threshold, ...)}, \code{DynamicTopologyRepresentingNetwork(max\_iter, alpha, rho, max\_age)}, \code{WeightedIncrementalNetwork(n\_nodes, n\_winners, max\_age, ...)}, \code{LBG(n\_nodes)}. All set \code{nodes\_}, \code{adjacency\_} (Euclidean edge lengths), \code{labels\_}, \code{n\_nodes\_}, \code{n\_edges\_}, and offer \code{predict}, \code{transform}, \code{quantization\_error}, and \code{graph\_distances}.
+\end{apibox}
+
+A topology representing network is fitted like any scikit-learn estimator:
+
+\pysnippet{examples/02_topology/plot_02_trn.py}{trn}
+
+\section{Examples}\label{sec:topology:examples}
+
+\subsection{Neural gas on shapes of different dimension}
+
+The Boxlinecircle data of the authors combine a noisy cube, a bent line, and a circle (7100 samples). \Cref{fig:topology:ng} shows 300 neural gas nodes after increasing numbers of adaptation steps. After a hundred steps the nodes have contracted towards the middle of the data; after ten thousand steps they cover all three shapes, with a density that follows the data density. The quantization error falls from 1.93 to 0.57.
+
+\exfig{02_topology/plot_01_neural_gas_1}[Neural gas on the Boxlinecircle data.]{Neural gas on the Boxlinecircle data. The codebook first contracts and then spreads out until it covers the cube, the line, and the circle.}{topology:ng}
+
+\subsection{Topology representing networks of curved manifolds}
+
+\Cref{fig:topology:trn} shows TRNs of the S curve with 100 and 200 nodes and of the swiss roll with 200 nodes. The graphs follow the sheets: links connect nodes along the surface but not across the folds or between the windings. More nodes resolve the surface more finely.
+
+\exfig{02_topology/plot_02_trn_1}[Topology representing networks of the S curve and the swiss roll.]{Topology representing networks of the S curve and the swiss roll. Competitive Hebbian links stay on the surfaces.}{topology:trn}
+
+\subsection{Growing networks}
+
+\Cref{fig:topology:growing} compares the four growing networks on the swiss roll scaled to the unit cube. GNG and WINN, which grow at fixed intervals up to a node budget, produce regular networks of about 200 nodes. GWR inserts nodes wherever a sample is poorly represented and stops when the activity threshold is met everywhere. DTRN creates many nodes early, while the vigilance threshold is still large relative to the node spacing, and prunes isolated ones later; its size depends on the vigilance schedule and the number of iterations.
+
+\exfig[0.86\textwidth]{02_topology/plot_03_growing_networks_1}[Growing networks on the swiss roll.]{Growing networks on the swiss roll. All four learn a graph on the sheet without being told the number of nodes; their final sizes are controlled by different thresholds.}{topology:growing}
+
+\subsection{Edge lifetime}
+
+The maximal edge age decides which transient links survive. \Cref{fig:topology:age} trains WINN on the swiss roll with the age limit recommended in the original paper ($N/10=200$) and with an age limit of three. The long lifetime keeps hundreds of links that jump between windings; the short one keeps only links along the sheet.
+
+\exfig{02_topology/plot_04_edge_lifetime_1}[The maximal edge age of WINN.]{The maximal edge age of WINN. A long lifetime keeps links between the windings of the roll, a short lifetime removes them.}{topology:age}
+
+\section{Further reading}\label{sec:topology:reading}
+
+The neural gas algorithm and its cost function are analyzed by Martinetz, Berkovich, and Schulten \cite{martinetz:1993:ng}; the topology preserving property of competitive Hebbian learning by Martinetz and Schulten \cite{martinetz:1994:trn}. Kohonen's book \cite{kohonen:2001:som} relates these methods to the self-organizing map of \cref{ch:classical_maps}. The growing networks are described in the original papers of Fritzke \cite{fritzke:1995:gng}, Marsland et al. \cite{marsland:2002:gwr}, Si et al. \cite{si:2000:dtrn}, and Muhammed \cite{muhammed:2004:winn}.

@@ -1,0 +1,116 @@
+\chapter{Distance- and neighborhood-preserving maps}\label{ch:classical_maps}
+\begin{roadmap}
+This chapter presents the classical mapping methods that later chapters build on or compare against. Principal component analysis and multidimensional scaling preserve variance or distances; Sammon's mapping emphasizes small distances; non-metric MDS keeps only their order. Locality preserving projections, the self-organizing map, and incremental grid growing preserve neighborhoods instead. All of them use Euclidean input distances---replacing these by graph distances is the subject of \cref{ch:topology_maps}.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:cmaps:problem}
+
+A map assigns every sample $\x_i\in\R^D$ a position $\yi\in\R^q$, usually $q=2$. Since a $D$-dimensional configuration rarely fits into the plane, every method decides what to sacrifice. \emph{Distance-preserving} methods try to make the map distances $\hat d_{ij}$ equal to the input dissimilarities $d^*_{ij}$ and differ in how they weigh the errors: equally (metric MDS), relative to the dissimilarity (Sammon), or not at all, as long as the order is kept (non-metric MDS). \emph{Neighborhood-preserving} methods only ask that neighbors stay neighbors and leave large distances free; the self-organizing map even replaces the continuous plane by a fixed lattice of prototypes (\cref{fig:cmaps:concept}).
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+  \node[block, text width=3.0cm] (dist) at (0,0) {distance preservation\\$\hat d_{ij}\approx d^*_{ij}$};
+  \node[block, text width=3.2cm] (rank) at (4.6,0) {order preservation\\$d^*_{ij}<d^*_{kl}\Rightarrow\hat d_{ij}<\hat d_{kl}$};
+  \node[block, text width=3.0cm] (nb) at (9.2,0) {neighborhood preservation};
+  \node[note, text width=3.2cm, below=3mm of dist] {PCA / classical MDS, metric MDS (SMACOF), Sammon's mapping};
+  \node[note, text width=3.2cm, below=3mm of rank] {non-metric MDS (Kruskal)};
+  \node[note, text width=3.2cm, below=3mm of nb] {LPP, SOM, incremental grid growing};
+  \draw[arrow] (dist) -- node[note, above=1mm]{weaker} (rank);
+  \draw[arrow] (rank) -- node[note, above=1mm]{weaker} (nb);
+\end{tikzpicture}
+\caption[What classical maps preserve.]{What classical maps preserve. From left to right the requirement becomes weaker and the map gains freedom to bend the data into the plane.}
+\label{fig:cmaps:concept}
+\end{figure}
+
+\section{Theory}\label{sec:cmaps:theory}
+
+\subsection{Principal component analysis and classical scaling}
+
+PCA \cite{jolliffe:2002} projects the centered data onto the $q$ directions of largest variance, the leading eigenvectors of the covariance matrix. Classical (Torgerson) scaling \cite{torgerson:1952:mds} obtains a map from a dissimilarity matrix alone: it double-centers the squared dissimilarities,
+\begin{equation}\label{eq:cmaps:cmds}
+\mathbf{B}=-\tfrac12\mathbf{J}\mathbf{D}^{(2)}\mathbf{J},\qquad \mathbf{J}=\mathbf{I}-\tfrac1N\mathbf{1}\mathbf{1}\T,
+\end{equation}
+and uses the $q$ leading eigenvectors of $\mathbf{B}$, scaled by the square roots of their eigenvalues, as coordinates. For Euclidean distances $\mathbf{B}$ is the Gram matrix of the centered data and classical scaling coincides with PCA; for other dissimilarities, such as geodesic distances, it gives the best low-rank approximation of $\mathbf{B}$ and is the core of Isomap.
+
+\subsection{Metric MDS and Sammon's mapping}
+
+Metric MDS minimizes the raw stress $\sum_{i<j}(d^*_{ij}-\hat d_{ij})^2$ directly. The SMACOF algorithm of de Leeuw \cite{deleeuw:1977:smacof,borg:2005:mds} majorizes the stress by a quadratic function and minimizes it by a simple update that never increases the stress; started from classical scaling, it converges in a few dozen iterations. Because large distances contribute most to the raw stress, metric MDS favors the global arrangement.
+
+Sammon \cite{sammon:1969} weighs every error by the inverse of the dissimilarity,
+\begin{equation}\label{eq:cmaps:sammon}
+E_S=\frac{1}{\sum_{i<j}d^*_{ij}}\sum_{i<j}\frac{(d^*_{ij}-\hat d_{ij})^2}{d^*_{ij}},
+\end{equation}
+so that the small distances, which describe local structure, receive large weights. His minimization uses pseudo-Newton steps: the gradient of $E_S$ with respect to each coordinate is divided by the absolute value of the corresponding diagonal element of the Hessian. The package halves the step whenever the stress would increase.
+
+\subsection{Non-metric MDS}
+
+Often only the order of the dissimilarities is reliable. Kruskal's non-metric MDS \cite{kruskal:1964:nmds} fits the map distances to \emph{disparities} $\tilde d_{ij}$, an arbitrary monotone transformation of the dissimilarities obtained by isotonic regression, and minimizes stress-1, $\sqrt{\sum(\tilde d_{ij}-\hat d_{ij})^2/\sum\hat d_{ij}^2}$. The result preserves the rank order of the dissimilarities as well as possible; its scale is arbitrary, and the package rescales it to fit the dissimilarities in least squares so that stress values remain comparable with metric maps.
+
+\subsection{Locality preserving projections}
+
+He and Niyogi \cite{he:2004:lpp} seek a \emph{linear} map $\yi=\mathbf{a}\T\x_i$ that keeps neighbors close. With heat-kernel weights $a_{ij}=\exp(-d_{ij}^2/\tau)$ on the kNN graph, degree matrix $\mathbf{G}$, and Laplacian $\mathbf{L}=\mathbf{G}-\mathbf{A}$, minimizing $\sum_{ij}a_{ij}(\yi-\yj)^2$ under the constraint $\y\T\mathbf{G}\y=1$ leads to the generalized eigenproblem
+\begin{equation}\label{eq:cmaps:lpp}
+\X\T\mathbf{L}\X\,\mathbf{a}=\lambda\,\X\T\mathbf{G}\X\,\mathbf{a},
+\end{equation}
+whose eigenvectors with the smallest eigenvalues are the projection directions. LPP is the linear counterpart of the Laplacian eigenmaps of \cref{ch:neighbor_embedding}; being linear, it maps new samples directly.
+
+\subsection{The self-organizing map}
+
+Kohonen's self-organizing map \cite{kohonen:2001:som} places prototype vectors $\wi$ on the nodes of a fixed two-dimensional lattice with positions $\mathbf{r}_i$. In the batch version used here, every epoch assigns each sample to its best matching unit (BMU) and replaces each prototype by the average of the samples, weighted by a Gaussian neighborhood on the lattice,
+\begin{equation}\label{eq:cmaps:som}
+\wi \leftarrow \frac{\sum_k h_{i,b(k)}\,\xk}{\sum_k h_{i,b(k)}},\qquad h_{ij}=\exp\Big(-\frac{\norm{\mathbf{r}_i-\mathbf{r}_j}^2}{2\sigma(t)^2}\Big),
+\end{equation}
+where $b(k)$ is the BMU of $\xk$ and $\sigma$ shrinks over the epochs. Nodes close on the lattice thus represent similar data; the lattice is the map. The \emph{U-matrix}, the mean distance of each prototype to its lattice neighbors, shows cluster borders as ridges. The fixed lattice is also the main limitation: its size and shape must be chosen in advance, and data whose topology does not match the lattice are folded.
+
+\subsection{Incremental grid growing}
+
+Blackmore and Miikkulainen \cite{blackmore:1993:igg} let the lattice grow. Training starts on a $2\times2$ grid; after a few epochs the boundary node with the largest accumulated error receives new nodes in its free lattice positions, initialized by extrapolation from its neighbors. Links between lattice neighbors are deleted when their prototypes drift far apart and restored when they come close again, so the grid can tear along cluster borders and its shape reflects the cluster structure (\cref{alg:igg}).
+
+\begin{algobox}{Incremental grid growing}{igg}
+\begin{algorithm}[H]
+\KwIn{data $\X$, maximal number of nodes, link thresholds}
+\KwOut{prototypes on an irregular 2-D grid with links}
+start with a $2\times2$ grid of prototypes drawn from the data, all lattice neighbors linked\;
+\Repeat{the maximal number of nodes is reached}{
+  train a few epochs as a SOM whose neighborhood uses only linked lattice neighbors; accumulate the quantization error of every node\;
+  delete links whose prototype distance exceeds the upper threshold, add links between lattice neighbors below the lower threshold\;
+  give the boundary node with the largest error new nodes in all free adjacent grid positions, initialized by extrapolation\;
+}
+\end{algorithm}
+\end{algobox}
+\index{incremental grid growing}\index{self-organizing map}\index{Sammon mapping}\index{multidimensional scaling}
+
+\begin{summarybox}{Classical maps}
+\begin{itemize}
+\item PCA and classical scaling are exact, fast, and global; metric MDS (SMACOF) fits all distances, Sammon's mapping favors small ones, non-metric MDS only their order.
+\item LPP is a linear map that preserves kNN neighborhoods and projects new data.
+\item The SOM maps data to a fixed lattice; incremental grid growing adapts the lattice to the cluster structure.
+\item With Euclidean input distances, none of these methods unfolds a curved manifold.
+\end{itemize}
+\end{summarybox}
+
+\section{Using it in graphclust}\label{sec:cmaps:usage}
+
+\begin{apibox}{graphclust.manifold}
+\code{classical\_mds(D, n\_components)}; \code{MetricMDS(n\_components, method="smacof" or "classical", dissimilarity="euclidean" or "precomputed")}; \code{NonMetricMDS(n\_components, dissimilarity)}; \code{SammonMapping(n\_components, dissimilarity, init="pca")}; \code{LocalityPreservingProjection(n\_components, k, t)} with \code{transform}; \code{SelfOrganizingMap(grid=(rows, cols), topology="hexagonal", n\_epochs)} with \code{nodes\_}, \code{grid\_positions\_}, \code{umatrix()}; \code{IncrementalGridGrowing(max\_nodes, ...)}. All mappings store \code{embedding\_} and have \code{fit\_transform}.
+\end{apibox}
+
+\pysnippet{examples/06_classical_maps/plot_01_distance_maps.py}{maps}
+
+\section{Examples}\label{sec:cmaps:examples}
+
+\subsection{Distance-based maps of the Wine data}
+
+\Cref{fig:cmaps:distance} maps the standardized Wine data with PCA, metric MDS, Sammon's mapping, and non-metric MDS. All four show the three cultivars as overlapping groups. Metric MDS and Sammon's mapping reach the lowest Sammon stress (about 0.06, against 0.15 for PCA) and the highest trustworthiness; non-metric MDS gives the best residual variance, as it optimizes the order of the distances rather than their values.
+
+\exfig{06_classical_maps/plot_01_distance_maps_1}[Distance-based maps of the Wine data.]{Distance-based maps of the Wine data, with Sammon stress and trustworthiness ($k=10$) in the titles.}{cmaps:distance}
+
+\subsection{Neighborhood-based maps}
+
+LPP projects the Wine data so that the cultivars form three groups along a curve (\cref{fig:cmaps:neighborhood}). The $12\times16$ hexagonal SOM places the cultivars in different regions of the lattice, and its U-matrix shows the borders between them as lighter and darker bands. Incremental grid growing builds an irregular grid of forty nodes whose branches are dominated by single cultivars.
+
+\exfig{06_classical_maps/plot_02_neighborhood_maps_1}[Neighborhood-based maps of the Wine data.]{Neighborhood-based maps of the Wine data: locality preserving projection, a self-organizing map with its U-matrix, and the grid learned by incremental grid growing (nodes colored by the majority class of their samples).}{cmaps:neighborhood}
+
+\section{Further reading}\label{sec:cmaps:reading}
+
+Borg and Groenen \cite{borg:2005:mds} treat all variants of MDS, including SMACOF and non-metric scaling. Jolliffe \cite{jolliffe:2002} is the standard reference for PCA. Kohonen \cite{kohonen:2001:som} describes the SOM and its variants. Lee and Verleysen \cite{lee:2007:book} compare distance- and neighborhood-preserving methods systematically.

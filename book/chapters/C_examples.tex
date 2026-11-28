@@ -1,0 +1,115 @@
+\chapter{The example gallery}\label{app:examples}
+\begin{roadmap}
+Every algorithm of the toolbox has at least one runnable example script. The scripts generate their own data, explain the method in their comments, and end with a study of the main parameters. The same scripts produce the gallery of the online documentation, the Jupyter notebooks, and every computed figure and code listing of this book. The tables below list them by folder of \code{examples/}, with the first figure of the book that each script produced.
+\end{roadmap}
+
+\section[Graphs from data]{Graphs from data}
+Folder \code{examples/01\_graphs/}. The methods are described in \cref{ch:graphs}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_proximity\_graphs.py} & Proximity graphs and their nesting & \ref{fig:graphs:proximity} \\[2pt]
+\code{plot\_02\_geodesic\_distances.py} & Geodesic distances on a neighborhood graph & \ref{fig:graphs:geodesic} \\[2pt]
+\end{longtable}}
+
+\section[Vector quantization]{Vector quantization and topology learning}
+Folder \code{examples/02\_topology/}. The methods are described in \cref{ch:topology}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_neural\_gas.py} & Neural gas learns the shape of the data & \ref{fig:topology:ng} \\[2pt]
+\code{plot\_02\_trn.py} & Topology representing networks & \ref{fig:topology:trn} \\[2pt]
+\code{plot\_03\_growing\_networks.py} & Growing networks: GNG, GWR, DTRN and WINN & \ref{fig:topology:growing} \\[2pt]
+\code{plot\_04\_edge\_lifetime.py} & Edge lifetime decides which links survive & \ref{fig:topology:age} \\[2pt]
+\end{longtable}}
+
+\section[Clustering with spanning trees]{Clustering with spanning trees}
+Folder \code{examples/03\_trees/}. The methods are described in \cref{ch:trees}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_mst\_zahn.py} & Zahn's MST clustering and the chaining effect & \ref{fig:trees:zahn} \\[2pt]
+\code{plot\_02\_hybrid\_mst\_gg.py} & Hybrid MST--Gath--Geva clustering cuts the chain & \ref{fig:trees:hybrid} \\[2pt]
+\code{plot\_03\_curves\_initialization.py} & Volume-based splitting as initialization of Gaussian mixtures & \ref{fig:trees:curves} \\[2pt]
+\code{plot\_04\_iris.py} & Hybrid MST--GG on the Iris data & \ref{fig:trees:iris} \\[2pt]
+\code{plot\_05\_hdbscan.py} & HDBSCAN*: density-corrected spanning trees & \ref{fig:trees:hdbscan} \\[2pt]
+\end{longtable}}
+
+\section[Shared neighbors]{Shared neighbors, densities, and communities}
+Folder \code{examples/04\_neighborhoods/}. The methods are described in \cref{ch:neighborhoods}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_jarvis\_patrick.py} & Jarvis--Patrick clustering and its two integer parameters & \ref{fig:neigh:jp} \\[2pt]
+\code{plot\_02\_fuzzy\_similarity.py} & Fuzzy neighborhood similarity: MDS, VAT and dendrogram & \ref{fig:neigh:fns} \\[2pt]
+\code{plot\_03\_wine.py} & Fuzzy neighborhood distances on the Wine data & \ref{fig:neigh:wine} \\[2pt]
+\code{plot\_04\_snn\_density\_peaks.py} & Shared-neighbor density and density peaks & \ref{fig:neigh:density} \\[2pt]
+\code{plot\_05\_spectral\_communities.py} & Spectral clustering and graph communities & \ref{fig:neigh:spectral} \\[2pt]
+\end{longtable}}
+
+\section[Visual assessment]{Visual assessment and the quality of maps}
+Folder \code{examples/05\_assessment/}. The methods are described in \cref{ch:assessment}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_vat\_ivat.py} & VAT and iVAT images & \ref{fig:assess:vat} \\[2pt]
+\code{plot\_02\_quality\_measures.py} & Measuring the quality of a map & \ref{fig:assess:quality} \\[2pt]
+\end{longtable}}
+
+\section[Distance-]{Distance- and neighborhood-preserving maps}
+Folder \code{examples/06\_classical\_maps/}. The methods are described in \cref{ch:classical_maps}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_distance\_maps.py} & PCA, Sammon mapping and MDS & \ref{fig:cmaps:distance} \\[2pt]
+\code{plot\_02\_neighborhood\_maps.py} & LPP, the self-organizing map and incremental grid growing & \ref{fig:cmaps:neighborhood} \\[2pt]
+\end{longtable}}
+
+\section[Topology-preserving maps]{Topology-preserving maps}
+Folder \code{examples/07\_topology\_maps/}. The methods are described in \cref{ch:topology_maps}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_isomap\_isotop\_cda.py} & Isomap, Isotop and curvilinear distance analysis & \ref{fig:tmaps:geo} \\[2pt]
+\code{plot\_02\_ovi\_gnlp\_trnmap.py} & OVI-NG, GNLP-NG and TRNMap & \ref{fig:tmaps:trnmap} \\[2pt]
+\code{plot\_03\_component\_planes.py} & TRNMap component planes & \ref{fig:tmaps:planes} \\[2pt]
+\code{plot\_04\_number\_of\_nodes.py} & Number of nodes in TRNMap and the mapping quality & \ref{fig:tmaps:nodes} \\[2pt]
+\end{longtable}}
+
+\section[Neighbor-graph embeddings]{Neighbor-graph embeddings}
+Folder \code{examples/08\_neighbor\_embedding/}. The methods are described in \cref{ch:neighbor_embedding}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_spectral\_embeddings.py} & Laplacian eigenmaps and diffusion maps & \ref{fig:ne:spectral} \\[2pt]
+\code{plot\_02\_umap\_tsne.py} & UMAP and t-SNE on handwritten digits & \ref{fig:ne:digits} \\[2pt]
+\end{longtable}}
+
+\section[Comparative studies]{Comparative studies}
+Folder \code{examples/09\_case\_studies/}. The methods are described in \cref{ch:case_studies}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_combinations.py} & Combining quantization, distance and mapping & \ref{fig:cases:combinations} \\[2pt]
+\code{plot\_02\_compare\_maps.py} & Quantitative comparison of topology-based maps & \ref{fig:cases:maps} \\[2pt]
+\code{plot\_03\_real\_data.py} & Mapping real data: Wine and Wisconsin breast cancer & \ref{fig:cases:real} \\[2pt]
+\end{longtable}}
+

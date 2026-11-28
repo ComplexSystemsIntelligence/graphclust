@@ -1,0 +1,139 @@
+\chapter{Graphs from data}\label{ch:graphs}
+\begin{roadmap}
+A graph-based method begins with a rule that decides which samples are linked. This chapter collects the rules---nearest neighbors, radii, empty regions, spanning trees---explains how they are related, and shows how edge lengths are turned into distances between all pairs of samples by shortest paths. It also discusses how the size of the neighborhood is chosen and how kNN graphs are built for large data. The graphs defined here are used by every later chapter.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:graphs:problem}
+
+Given $N$ samples in $\R^D$, we want a graph whose edges connect samples that are \emph{genuinely} close: close enough that the straight segment between them lies within the data. Two families of rules exist. \emph{Size-based} rules link each sample to a fixed number of nearest neighbors or to all samples within a fixed radius; they are cheap and work in any dimension, but each has a parameter that must fit the density of the data. \emph{Geometry-based} rules link two samples when a region defined by them---a lune, a ball, a circumsphere---contains no other sample; they have no parameter but become expensive or degenerate in high dimension. The minimal spanning tree takes a third route: it keeps the shortest set of edges that connects everything, and thereby provides the backbone of the data.
+
+\Cref{fig:graphs:concept} illustrates how strongly the choice matters. On two groups of different density, a radius that suits the dense group leaves the sparse one fragmented, while a radius that suits the sparse group merges the groups. A fixed number of neighbors adapts to the density automatically but may still link the groups through their closest members. The minimal spanning tree connects the groups by exactly one edge, which is longer than all edges inside the groups and therefore easy to identify.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[scale=0.85]
+  \def\dense{0.0/0.0,0.3/0.2,0.15/0.45,-0.25/0.3,-0.3/-0.15,0.05/-0.35,0.4/-0.2,0.55/0.25,-0.05/0.7,0.35/0.6}
+  \def\sparse{2.6/0.1,3.4/0.6,3.1/-0.6,2.4/0.9,3.9/-0.1,2.9/1.3,3.8/1.1}
+  \foreach \k/\title in {0/{$\varepsilon$ fitted to the dense group},1/{$k=3$ nearest neighbors},2/{minimal spanning tree}}{
+    \begin{scope}[xshift=\k*4.9cm]
+      \node[note, font=\small, anchor=south] at (1.8,1.7) {\title};
+      \ifnum\k=0
+        \draw[gcgray, thick] (0,0)--(0.3,0.2) (0.3,0.2)--(0.15,0.45) (0.15,0.45)--(-0.25,0.3) (-0.25,0.3)--(-0.3,-0.15) (-0.3,-0.15)--(0.05,-0.35) (0.05,-0.35)--(0.4,-0.2) (0.4,-0.2)--(0.55,0.25) (0.15,0.45)--(-0.05,0.7) (-0.05,0.7)--(0.35,0.6) (0.35,0.6)--(0.55,0.25) (0,0)--(0.05,-0.35) (0,0)--(-0.25,0.3) (0.3,0.2)--(0.55,0.25);
+      \fi
+      \ifnum\k=1
+        \draw[gcgray, thick] (0,0)--(0.3,0.2) (0.3,0.2)--(0.15,0.45) (0.15,0.45)--(-0.25,0.3) (-0.25,0.3)--(-0.3,-0.15) (-0.3,-0.15)--(0.05,-0.35) (0.05,-0.35)--(0.4,-0.2) (0.4,-0.2)--(0.55,0.25) (0.15,0.45)--(-0.05,0.7) (-0.05,0.7)--(0.35,0.6) (0.35,0.6)--(0.55,0.25) (0,0)--(0.05,-0.35);
+        \draw[gcgray, thick] (2.6,0.1)--(3.1,-0.6) (2.6,0.1)--(3.4,0.6) (2.6,0.1)--(2.4,0.9) (2.4,0.9)--(2.9,1.3) (3.4,0.6)--(2.9,1.3) (3.4,0.6)--(3.8,1.1) (3.4,0.6)--(3.9,-0.1) (3.9,-0.1)--(3.1,-0.6) (3.8,1.1)--(2.9,1.3);
+        \draw[gcverm, very thick] (0.55,0.25)--(2.6,0.1);
+      \fi
+      \ifnum\k=2
+        \draw[gcgray, thick] (0,0)--(0.3,0.2) (0.3,0.2)--(0.15,0.45) (0.15,0.45)--(-0.25,0.3) (-0.25,0.3)--(-0.3,-0.15) (0,0)--(0.05,-0.35) (0.05,-0.35)--(0.4,-0.2) (0.3,0.2)--(0.55,0.25) (0.15,0.45)--(-0.05,0.7) (-0.05,0.7)--(0.35,0.6);
+        \draw[gcgray, thick] (2.6,0.1)--(2.4,0.9) (2.4,0.9)--(2.9,1.3) (2.6,0.1)--(3.4,0.6) (3.4,0.6)--(3.8,1.1) (3.4,0.6)--(3.9,-0.1) (2.6,0.1)--(3.1,-0.6);
+        \draw[gcverm, very thick, dashed] (0.55,0.25)--(2.6,0.1);
+      \fi
+      \foreach \px/\py in \dense {\fill[gcblue] (\px,\py) circle (2pt);}
+      \foreach \px/\py in \sparse {\fill[gcgreen!80!black] (\px,\py) circle (2pt);}
+    \end{scope}}
+  \node[note, text width=13cm] at (7.0,-1.95) {left: the sparse group (green) has no edges; middle: neighbors adapt to the density, but one edge (red) bridges the groups; right: the tree links the groups by a single edge that is much longer than the others};
+\end{tikzpicture}
+\caption[Three ways to link the same samples.]{Three ways to link the same samples. A radius chosen for the dense group misses the sparse one; nearest neighbors adapt to the local density; the minimal spanning tree joins the groups by one long, conspicuous edge.}
+\label{fig:graphs:concept}
+\end{figure}
+
+\section{Theory}\label{sec:graphs:theory}
+
+\subsection{Graphs, paths, and trees}
+
+A graph $\G=(V,E)$ consists of a finite set of vertices $V$ (here: samples or representatives) and a set $E$ of unordered pairs of vertices, the edges. A weighted graph assigns a weight $w_{ij}>0$ to every edge $\{i,j\}\in E$; in this book weights are either \emph{lengths} (usually the Euclidean distance $d_{ij}$, small means close) or \emph{similarities} (large means close), and every function states which one it expects. A path is a sequence of edges in which consecutive edges share a vertex; its length is the sum of its edge lengths. A graph is connected if every pair of vertices is joined by a path, and its connected components are its maximal connected subgraphs. A tree is a connected graph without cycles; a tree on $N$ vertices has exactly $N-1$ edges, and removing any one of them splits it into two subtrees. A spanning tree of a connected graph is a tree that contains all its vertices; a minimal spanning tree (MST) is a spanning tree of minimal total length.
+
+\subsection{Size-based neighborhood graphs}
+
+The \emph{$k$-nearest-neighbor graph} links $\x_i$ to the $k$ samples closest to it, the set $\Nk(i)$. Because $j\in\Nk(i)$ does not imply $i\in\Nk(j)$, the directed relation is symmetrized either by union (an edge if one sample is a neighbor of the other; the default in this book) or by intersection, which gives the \emph{mutual} kNN graph. The mutual graph is sparser and avoids most edges between a dense region and isolated samples, at the risk of disconnecting sparse regions. The \emph{nearest neighbor graph} (NNG) is the case $k=1$. The \emph{$\varepsilon$-graph} links all pairs with $d_{ij}<\varepsilon$; it treats all directions and densities alike and is therefore appropriate for uniformly sampled manifolds only.
+
+\subsection{Empty-region graphs and their nesting}
+
+Geometry-based graphs link two samples if a region determined by the pair is empty:
+
+\begin{itemize}
+\item the \emph{relative neighborhood graph} (RNG; Toussaint \cite{toussaint:1980:rng}) links $\x_i$ and $\x_j$ if no third sample $\x_l$ satisfies $\max(d_{il},d_{jl})<d_{ij}$, i.e. the lune formed by the two balls of radius $d_{ij}$ around them is empty;
+\item the \emph{Gabriel graph} (GG; Gabriel and Sokal \cite{gabriel:1969}) links them if the ball with diameter $\overline{\x_i\x_j}$ is empty, i.e. no $\x_l$ satisfies $d_{il}^2+d_{jl}^2<d_{ij}^2$;
+\item the \emph{Delaunay triangulation} (DT; Delaunay \cite{delaunay:1934}) links them if some ball through both contains no sample; it is the dual of the Voronoi diagram, whose cells contain the points of space closer to one sample than to all others.
+\end{itemize}
+
+Since each empty region contains the next smaller one, the graphs are nested. Together with the minimal spanning tree and the nearest neighbor graph they form the chain
+\begin{equation}\label{eq:graphs:chain}
+\mathrm{NNG}\subseteq\mathrm{MST}\subseteq\mathrm{RNG}\subseteq\mathrm{GG}\subseteq\mathrm{DT}
+\end{equation}
+(see Jaromczyk and Toussaint \cite{jaromczyk:1992} for proofs, which assume distinct distances). The chain orders the graphs from the most conservative to the most permissive notion of neighborhood. The Delaunay triangulation contains every edge that any of the others could need, but in high dimension it becomes nearly complete and its computation impractical; RNG and Gabriel graph can be computed in $O(N^3)$ time in any dimension, and the MST in $O(N^2)$ time from a distance matrix.
+
+\subsection{Minimal spanning trees}
+
+Two classical greedy algorithms compute the MST. Prim's algorithm \cite{prim:1957} grows a single tree from an arbitrary start vertex and adds, in every step, the shortest edge that connects the tree to a vertex outside it. Kruskal's algorithm \cite{kruskal:1956} sorts all edges by length and adds them in this order unless they would close a cycle, so that it merges a forest of growing trees. The order in which Kruskal's algorithm merges components is exactly the merge order of single-linkage agglomerative clustering \cite{gower:1969:mst}: cutting the $c-1$ longest edges of the MST yields the single-linkage partition into $c$ clusters. This equivalence is the basis of \cref{ch:trees}, and the order in which Prim's algorithm visits the vertices is the basis of the VAT image of \cref{ch:assessment}.
+
+\subsection{Shared neighbors}
+
+A graph can also define similarities rather than lengths. The number of shared neighbors
+\begin{equation}\label{eq:graphs:shared}
+m_{ij} = \abs{\Nk(i)\cap\Nk(j)}
+\end{equation}
+is large for samples inside the same dense region and small across gaps, whatever the absolute density. Normalizing it by the size of the union gives the Jaccard index $m_{ij}/(2k-m_{ij})$. Shared-neighbor counts are the starting point of Jarvis--Patrick clustering, of the fuzzy neighborhood similarity, and of the community graphs of \cref{ch:neighborhoods}.
+
+\subsection{Geodesic distances}
+
+On a connected weighted graph the \emph{graph distance} $\delta_{ij}$ is the length of a shortest path between $i$ and $j$. When the graph links only close samples of a manifold, $\delta_{ij}$ approximates the length of the shortest curve on the manifold, the \emph{geodesic} distance; Bernstein et al. \cite{bernstein:2000:geodesic} showed that the approximation becomes arbitrarily good as the sampling density grows, provided the neighborhood is small enough not to create short circuits. All pairwise graph distances are computed either by running Dijkstra's algorithm \cite{dijkstra:1959} from every vertex, which costs $O(N(\abs{E}+N\log N))$ with a heap and suits sparse graphs, or by the Floyd--Warshall recursion \cite{floyd:1962}, which costs $O(N^3)$ regardless of the number of edges.
+
+If the graph is not connected, distances between components are infinite. Mapping methods cannot handle infinite distances, and two remedies are common: increase the neighborhood until the graph is connected, which may create short circuits elsewhere, or join the components explicitly by their shortest connecting edges, which keeps the local structure. The package uses the second remedy (\cref{alg:connect}), which is also step 2 of TRNMap in \cref{ch:topology_maps}.
+
+\begin{algobox}{Geodesic distances on a neighborhood graph}{connect}
+\begin{algorithm}[H]
+\KwIn{samples or nodes $\x_1,\dots,\x_N$, neighborhood rule (e.g.\ $k$)}
+\KwOut{matrix of graph distances $\mathbf{\Delta}=[\delta_{ij}]$}
+build the neighborhood graph and weight every edge by $d_{ij}$\;
+\While{the graph has more than one connected component}{
+  let $C$ be the component of vertex 1\;
+  find $i\in C$, $j\notin C$ with minimal $d_{ij}$ and add the edge $\{i,j\}$ with length $d_{ij}$\;
+}
+compute $\delta_{ij}$ for all pairs with Dijkstra's algorithm from every vertex\;
+\end{algorithm}
+\end{algobox}
+\index{geodesic distance}\index{shortest path}\index{connect_components@\code{connect\_components}}
+
+\begin{summarybox}{Neighborhood graphs and geodesic distances}
+\begin{itemize}
+\item kNN graphs adapt to the local density and work in any dimension; $k$ controls the trade-off between fragmentation (too small) and short circuits (too large).
+\item Empty-region graphs (RNG, Gabriel, Delaunay) need no parameter and are nested with the MST and the NNG; they are practical in low dimension.
+\item The MST is the backbone of the data; cutting its longest edges reproduces single linkage.
+\item Shared-neighbor counts turn a kNN graph into a density-independent similarity.
+\item Shortest paths on a neighborhood graph approximate geodesic distances on the manifold the data lie on.
+\end{itemize}
+\end{summarybox}
+
+\subsection{Choosing the neighborhood and scaling up}
+
+No universal rule for $k$ exists, but three observations help. The graph should be connected, or the number of components should be meaningful; the smallest $k$ that gives a connected graph is a natural lower bound. Short circuits show up as a sudden drop of the agreement between graph distances and any known intrinsic coordinate, or, without ground truth, as a sudden increase of the number of very long edges. Finally, many methods are insensitive to $k$ over a wide range once the graph is connected (\cref{fig:graphs:geodesic}). For large $N$ the exact kNN search, which costs $O(N^2D)$ by brute force, is replaced by approximate methods: hierarchical navigable small-world graphs \cite{malkov:2020:hnsw} and nearest-neighbor descent \cite{dong:2011:nndescent} build kNN graphs of millions of samples with near-exact recall, and all graph-based methods in this book can take such a graph as input.
+
+\section{Using it in graphclust}\label{sec:graphs:usage}
+
+\begin{apibox}{graphclust.graphs}
+\code{knn\_graph(X, k)}, \code{mutual\_knn\_graph(X, k)}, \code{epsilon\_graph(X, eps)}, \code{nearest\_neighbor\_graph(X)}, \code{minimum\_spanning\_tree(X)} or \code{minimum\_spanning\_tree(graph=G)}, \code{relative\_neighborhood\_graph(X)}, \code{gabriel\_graph(X)}, \code{delaunay\_graph(X)}, \code{competitive\_hebbian\_graph(X, nodes)}: symmetric sparse matrices with Euclidean edge lengths. \code{shared\_neighbor\_counts(X, k)} returns the matrix $[m_{ij}]$. \code{connect\_components(points, G)} joins components; \code{geodesic\_distances(G, points=X, connect=True)} returns $[\delta_{ij}]$. \code{neighborhood\_chain(X)} checks \cref{eq:graphs:chain}; \code{to\_networkx(G)} converts a graph.
+\end{apibox}
+
+The graphs are built and checked in a few lines:
+
+\pysnippet{examples/01_graphs/plot_01_proximity_graphs.py}{graphs}
+
+\section{Examples}\label{sec:graphs:examples}
+
+\subsection{The proximity graphs of a data set with three clusters and an outlier}
+
+The Variety data (\code{make\_variety}) contain three groups of different size, shape, and density and one outlier. \Cref{fig:graphs:proximity} shows the graphs of the chain \cref{eq:graphs:chain} and the symmetric 5-NN graph. The nearest neighbor graph already reveals the three groups but breaks them into many small trees. The minimal spanning tree connects everything with 99 edges; the edges between the groups and to the outlier are visibly longer than those inside the groups. RNG and Gabriel graph add edges inside the groups, while the Delaunay triangulation also fills the empty space between them with long edges. The 5-NN graph keeps the groups apart, except for a single bridge, but leaves the outlier attached to its nearest group.
+
+\exfig{01_graphs/plot_01_proximity_graphs_1}[The proximity graphs of the Variety data.]{The proximity graphs of the Variety data. From the nearest neighbor graph to the Delaunay triangulation each graph contains the previous one; the kNN graph adapts to the densities of the groups.}{graphs:proximity}
+
+\subsection{Geodesic distances on the swiss roll}
+
+\Cref{fig:graphs:geodesic} compares Euclidean and graph distances from one end of the swiss roll. The Euclidean distance is small for samples on the next winding, although they are far away along the sheet; the graph distance on the 8-NN graph grows steadily along the roll. The right panel varies $k$: with two neighbors the graph has seventy components, with four it is connected, and the graph distance from the start sample is nearly perfectly correlated with the position along the roll up to $k\approx12$. Beyond that, short-circuit edges between windings appear and the correlation drops quickly.
+
+\exfig{01_graphs/plot_02_geodesic_distances_1}[Euclidean and geodesic distances on the swiss roll.]{Euclidean and geodesic distances on the swiss roll. Graph distances follow the sheet; the right panel shows the window of neighborhood sizes between fragmentation and short circuits.}{graphs:geodesic}
+
+\section{Further reading}\label{sec:graphs:reading}
+
+Jaromczyk and Toussaint \cite{jaromczyk:1992} survey relative neighborhood graphs and their relatives with algorithms and proofs of the nesting. The relation of MSTs and single linkage is due to Gower and Ross \cite{gower:1969:mst}. Bernstein et al. \cite{bernstein:2000:geodesic} give the convergence guarantees behind Isomap. For large-scale kNN graphs see Malkov and Yashunin \cite{malkov:2020:hnsw} and Dong, Charikar, and Li \cite{dong:2011:nndescent}.

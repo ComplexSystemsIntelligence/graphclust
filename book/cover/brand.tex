@@ -1,0 +1,43 @@
+% ---------------------------------------------------------------------------
+% graphclust visual identity: colors, display font and the logo mark.
+% Shared by the book (preamble.tex), the cover, the banner and the software
+% documentation. Colors: Pannon blue for structure, the Okabe--Ito triple
+% (blue, vermilion, bluish green) of the logo and of every data figure.
+% ---------------------------------------------------------------------------
+\definecolor{gcnavy}{HTML}{14304A}   % cover and dark backgrounds
+\definecolor{gcbrand}{HTML}{285780}  % headings, rules, links
+\definecolor{gcink}{HTML}{1F2A36}    % running text in headings
+\definecolor{gcblue}{HTML}{0072B2}
+\definecolor{gcverm}{HTML}{D55E00}
+\definecolor{gcgreen}{HTML}{009E73}
+\definecolor{gcpurple}{HTML}{CC79A7}
+\definecolor{gcorange}{HTML}{E69F00}
+\definecolor{gcsky}{HTML}{56B4E9}
+\definecolor{gcgray}{HTML}{6B7785}
+\definecolor{gcpaper}{HTML}{F4F6F8}
+\definecolor{gclight}{HTML}{9CC3E6}  % light accent on dark backgrounds
+
+% display face: Raleway (Type 1 via the raleway package)
+\providecommand{\gcdisplay}{\fontfamily{Raleway-TLF}\selectfont}
+\providecommand{\gcblack}{\fontfamily{Raleway-TLF}\fontseries{k}\selectfont}
+\providecommand{\gcbold}{\fontfamily{Raleway-TLF}\fontseries{b}\selectfont}
+\providecommand{\gcsemi}{\fontfamily{Raleway-TLF}\fontseries{sb}\selectfont}
+\providecommand{\gcmedium}{\fontfamily{Raleway-TLF}\fontseries{mb}\selectfont}
+\providecommand{\gclightface}{\fontfamily{Raleway-TLF}\fontseries{l}\selectfont}
+
+% logo mark: three small groups of nodes, each a spanning tree in its own color,
+% joined to a central node by gray links; \gclogo[<scale>], center at the origin,
+% unit = 1cm at scale 1
+\newcommand{\gclogogroup}[3]{% x, y, color
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[#3, line width=1.6pt] (0,0) -- (0.42,0.18) (0,0) -- (-0.30,0.36) (0,0) -- (0.06,-0.46) (0.42,0.18) -- (0.80,-0.06);
+    \foreach \p in {(0,0),(0.42,0.18),(-0.30,0.36),(0.06,-0.46),(0.80,-0.06)}{\fill[#3] \p circle (0.13);}
+  \end{scope}}
+\newcommand{\gclogo}[1][1]{%
+  \begin{tikzpicture}[scale=#1, every node/.style={transform shape}]
+    \draw[gcgray!70, line width=1.2pt, dash pattern=on 2.2pt off 1.6pt] (-0.95,-0.62) -- (0,0.05) -- (0.95,-0.62) (0,0.05) -- (0,1.05);
+    \gclogogroup{-1.25}{-0.75}{gcblue}
+    \gclogogroup{0.75}{-0.80}{gcverm}
+    \gclogogroup{-0.25}{1.10}{gcgreen}
+    \fill[white] (0,0.05) circle (0.17); \fill[gcgray] (0,0.05) circle (0.11);
+  \end{tikzpicture}}

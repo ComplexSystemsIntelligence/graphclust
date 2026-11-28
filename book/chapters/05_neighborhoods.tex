@@ -1,0 +1,150 @@
+\chapter{Shared neighbors, densities, and communities}\label{ch:neighborhoods}
+\begin{roadmap}
+Two samples that share many neighbors probably belong to the same cluster, whatever the density of the region they are in. This chapter builds clustering methods on that idea: Jarvis--Patrick clustering with its crisp threshold, the fuzzy neighborhood similarity that softens the threshold and propagates it to neighbors of neighbors, shared-neighbor density clustering, and density peaks. It then turns to methods that partition the whole neighborhood graph at once---normalized spectral clustering and modularity-based community detection with Louvain and Leiden---and shows that the edge weights of the popular PhenoGraph construction are the first-order fuzzy neighborhood similarity.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:neigh:problem}
+
+Distance thresholds fail when clusters differ in density: a radius that separates two dense groups shatters a sparse one. Counting shared neighbors removes the absolute scale. Inside a cluster, dense or sparse, the $k$ nearest neighbors of two adjacent samples overlap strongly; across a gap they hardly overlap, because each sample finds its neighbors on its own side (\cref{fig:neigh:concept}). Jarvis and Patrick \cite{jarvis:1973} turned this into a clustering rule in 1973. Its weakness is the crisp integer threshold on the number of shared neighbors, which makes the result jump as the threshold changes. The fuzzy neighborhood similarity \cite{vathy:2007:jp} replaces the count by a share in $[0,1]$ and extends it beyond the direct neighbors; the resulting dissimilarity can be fed to any distance-based tool.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[scale=1.3]
+  \def\L{0/0,0.3/0.35,-0.35/0.3,0.25/-0.3,-0.3/-0.35,0.55/0,-0.6/0,0/0.6,0/-0.6}
+  \def\R{3.0/0,3.6/0.7,2.4/0.6,3.5/-0.65,2.5/-0.6,4.1/0,1.95/0,3.0/1.1,3.0/-1.1}
+  \fill[gcblue!12] (0.12,0.05) circle (0.62);
+  \fill[gcverm!12] (0.0,0.0) circle (0.62);
+  \draw[gcblue, thick] (0.12,0.05) circle (0.62);
+  \draw[gcverm, thick] (0.0,0.0) circle (0.62);
+  \fill[gcgreen!12] (2.85,0) circle (1.12);
+  \draw[gcgreen!80!black, thick] (2.85,0) circle (1.12);
+  \draw[gcorange, thick] (1.0,0.0) circle (1.08);
+  \foreach \px/\py in \L {\fill[gcblue!80!black] (\px,\py) circle (1.6pt);}
+  \foreach \px/\py in \R {\fill[gcgreen!70!black] (\px,\py) circle (1.6pt);}
+  \fill[black] (0.12,0.05) circle (2pt) node[above right, note]{$i$};
+  \fill[black] (0,0) circle (2pt);
+  \fill[black] (1.95,0) circle (2pt) node[below right, note]{$l$};
+  \node[note, text width=4.6cm, anchor=west] at (4.3,0.0) {neighbor sets of two samples in the dense group overlap almost completely (blue and red circles); the neighbor set of $i$ and that of $l$ at the border of the sparse group (orange, green) share hardly any sample, although $l$ is the nearest sample of the sparse group};
+\end{tikzpicture}
+\caption[Shared neighbors are independent of density.]{Shared neighbors are independent of density. The overlap of the $k$-nearest-neighbor sets is large inside each group, dense or sparse, and small across the gap.}
+\label{fig:neigh:concept}
+\end{figure}
+
+\section{Theory}\label{sec:neigh:theory}
+
+\subsection{Jarvis--Patrick clustering}
+
+Let $A_i$ be the set of the $k$ nearest neighbors of $\x_i$ and $m_{ij}=\abs{A_i\cap A_j}$ the number of shared neighbors. Jarvis--Patrick clustering links $\x_i$ and $\x_j$ if
+\begin{equation}\label{eq:neigh:jp}
+\x_i\in A_j,\qquad \x_j\in A_i,\qquad m_{ij}\ge l,
+\end{equation}
+and takes the connected components of the resulting graph as clusters. Samples left without links are outliers. The method handles different densities and shapes and needs no number of clusters, but $k$ and $l$ are both integers with a strong influence: a small change of $l$ can split a cluster or merge two, and the decision is restricted to direct neighbors.
+
+\subsection{Fuzzy neighborhood similarity}
+
+Vathy-Fogarassy, Kiss, and Abonyi \cite{vathy:2007:jp} soften the rule in two ways. First, the count is replaced by the share of common neighbors in the union of the neighbor sets, the Jaccard index
+\begin{equation}\label{eq:neigh:fns1}
+s_{ij}^{(1)} = \frac{\abs{A_i\cap A_j}}{\abs{A_i\cup A_j}},
+\end{equation}
+a similarity in $[0,1]$ that equals one for identical neighborhoods; thresholding it at different levels replaces the integer $l$ by a continuous parameter. Second, the neighborhood is widened step by step. The $r$-order neighborhood $A_i^{(r)}$ contains the members of $A_i^{(r-1)}$ and all their $k$ nearest neighbors; with $A_i^{(1)}=A_i\cup\{i\}$ it grows like a breadth-first search on the kNN graph. The similarities of the orders are combined by a first-order filter,
+\begin{equation}\label{eq:neigh:fns}
+s_{ij}^{(r)} = (1-\alpha)\,s_{ij}^{(r-1)} + \alpha\,\frac{\abs{A_i^{(r)}\cap A_j^{(r)}}}{\abs{A_i^{(r)}\cup A_j^{(r)}}},\qquad s_{ij}^{(0)}=0,
+\end{equation}
+for $r=1,\dots,r_{\max}$ (\cref{alg:fns}). Higher orders let samples that are not direct neighbors but belong to the same region become similar, which makes clusters more compact; the filter parameter $\alpha$ controls how much the wider neighborhoods count. The matrix $\mathbf{S}=[s_{ij}]$ is symmetric, and $\mathbf{D}=1-\mathbf{S}$ is a dissimilarity. Because $s^{(r_{\max})}_{ij}\le1-(1-\alpha)^{r_{\max}}$ off the diagonal, the dissimilarities of a run lie in a narrow band (for $\alpha=0.2$, $r_{\max}=3$ above $0.512$); only their order matters for hierarchical clustering.
+
+\begin{algobox}{Transitive fuzzy neighborhood similarity}{fns}
+\begin{algorithm}[H]
+\KwIn{data $\X$, number of neighbors $k$, maximal order $r_{\max}$, filter parameter $\alpha$}
+\KwOut{similarity matrix $\mathbf{S}$, dissimilarity $\mathbf{D}=1-\mathbf{S}$}
+compute the $k$ nearest neighbors of every sample; $A_i^{(1)}\leftarrow A_i\cup\{i\}$; $\mathbf{S}\leftarrow\mathbf{0}$\;
+\For{$r=1,\dots,r_{\max}$}{
+  \lIf{$r>1$}{$A_i^{(r)}\leftarrow A_i^{(r-1)}\cup\bigcup_{j\in A_i^{(r-1)}}A_j$ for all $i$}
+  $s_{ij}\leftarrow(1-\alpha)s_{ij}+\alpha\,\abs{A_i^{(r)}\cap A_j^{(r)}}/\abs{A_i^{(r)}\cup A_j^{(r)}}$ for all pairs\;
+}
+set $s_{ii}=1$\;
+\end{algorithm}
+\end{algobox}
+\index{fuzzy neighborhood similarity}\index{fuzzy_neighborhood_similarity@\code{fuzzy\_neighborhood\_similarity}}\index{Jarvis--Patrick clustering}
+
+The dissimilarity can be used by every method that accepts one: hierarchical clustering, whose dendrogram suggests the threshold that separates the clusters; MDS, which shows the cluster structure in the plane (\cref{ch:classical_maps}); and VAT (\cref{ch:assessment}). With $r_{\max}=1$ and $\alpha=1$, \cref{eq:neigh:fns} reduces to the Jaccard index \cref{eq:neigh:fns1}. The same quantity, computed only for pairs linked in the kNN graph, became the edge weight of the PhenoGraph method \cite{levine:2015:phenograph}, which clusters such graphs by modularity and is widely used in single-cell biology.
+
+\begin{summarybox}{Fuzzy neighborhood similarity}
+\begin{itemize}
+\item Measures similarity by the share of common neighbors, independent of density; extends it to $r$-order neighborhoods with a first-order filter.
+\item Parameters: $k$ (small values separate clusters better), $r_{\max}$ (higher values give more compact clusters), $\alpha$ (weight of the wider neighborhoods).
+\item $1-\mathbf{S}$ feeds hierarchical clustering, MDS, and VAT; outliers have low similarity to everything and stand out.
+\end{itemize}
+\end{summarybox}
+
+\subsection{Shared-neighbor density clustering}
+
+Ertöz, Steinbach, and Kumar \cite{ertoz:2003:snn} combine shared neighbors with the core-point idea of DBSCAN \cite{ester:1996:dbscan}. The SNN similarity of two samples is $m_{ij}$ if they are in each other's neighbor lists and zero otherwise; the SNN density of a sample is the number of samples with similarity at least $\varepsilon$. Samples with density at least $\mathrm{MinPts}$ are core samples; core samples linked by similarity $\ge\varepsilon$ form the clusters, non-core samples join their most similar core sample if that similarity reaches $\varepsilon$, and the rest is noise. The method finds clusters of different density in high dimension, where distances concentrate and density thresholds are hard to set.
+
+\subsection{Density peaks}
+
+Rodriguez and Laio \cite{rodriguez:2014:dpc} characterize every sample by two numbers: its local density $\rho_i$, for example $\sum_j\exp(-d_{ij}^2/d_c^2)$ with a cutoff $d_c$, and the distance $\delta_i=\min_{j:\rho_j>\rho_i}d_{ij}$ to the nearest sample of higher density. Cluster centers are local density maxima and therefore have both a large $\rho_i$ and an unusually large $\delta_i$; they stand out in the \emph{decision graph} of $\delta$ against $\rho$. Every other sample inherits the label of its nearest denser neighbor, processed in order of decreasing density. The links to the nearest denser neighbor form a spanning forest whose roots are the density peaks, so density peaks clustering is another tree method; the choice of the centers replaces the choice of edges to cut.
+
+\subsection{Spectral clustering}
+
+Spectral methods partition a weighted graph by its eigenvectors. With an affinity matrix $\mathbf{A}=[a_{ij}]$ and degrees $g_i=\sum_ja_{ij}$, the normalized cut objective of Shi and Malik \cite{shi:2000:ncut} leads to the leading eigenvectors of $\mathbf{G}^{-1/2}\mathbf{A}\mathbf{G}^{-1/2}$, $\mathbf{G}=\diag(g_i)$. Ng, Jordan, and Weiss \cite{ng:2002:spectral} normalize the rows of the $c$ leading eigenvectors and cluster them with k-means: if the graph had $c$ disconnected components, the rows would collapse to $c$ orthogonal points. Zelnik-Manor and Perona \cite{zelnik:2004:selftuning} choose a local scale $\sigma_i$ for every sample (the distance to its $k$-th neighbor) and use $a_{ij}=\exp(-d_{ij}^2/\sigma_i\sigma_j)$ on the kNN graph, which handles clusters of different density. The number of clusters can be read from the spectrum: $c$ weakly connected groups produce $c$ eigenvalues of the normalized Laplacian $1-\lambda_l$ close to zero followed by a jump, the \emph{eigengap} \cite{luxburg:2007:tutorial}.
+
+\subsection{Communities}
+
+Network science measures the quality of a partition of a graph by its modularity
+\begin{equation}\label{eq:neigh:modularity}
+Q = \frac{1}{2M}\sum_{i,j}\Big(a_{ij}-\gamma\frac{g_ig_j}{2M}\Big)\,[\ell_i=\ell_j],\qquad 2M=\sum_{ij}a_{ij},
+\end{equation}
+the fraction of edge weight inside communities minus its expectation in a random graph with the same degrees \cite{newman:2006:modularity}; the resolution parameter $\gamma$ shifts the preferred community size. The Louvain method \cite{blondel:2008:louvain} maximizes $Q$ greedily by moving single nodes between communities and then aggregating communities into super-nodes, repeating both phases until no improvement is possible. Leiden \cite{traag:2019:leiden} adds a refinement phase that guarantees well-connected communities, which Louvain does not. Label propagation \cite{raghavan:2007:lpa} is a faster alternative without an explicit objective. Applied to a kNN graph of data, these methods give a clustering whose number of clusters follows from the graph and the resolution; the PhenoGraph construction first reweights the kNN edges by the Jaccard index \cref{eq:neigh:fns1}.
+
+\begin{summarybox}{Global graph partitioning}
+\begin{itemize}
+\item Spectral clustering embeds the samples with the leading eigenvectors of the normalized affinity matrix; the eigengap suggests the number of clusters.
+\item Louvain and Leiden maximize modularity on very large graphs; the resolution controls the granularity.
+\item Both work on any neighborhood graph; Jaccard-weighted kNN graphs (first-order fuzzy neighborhood similarity) are a robust default.
+\end{itemize}
+\end{summarybox}
+
+\section{Using it in graphclust}\label{sec:neigh:usage}
+
+\begin{apibox}{graphclust.cluster}
+\code{JarvisPatrick(k=8, min\_shared=4)}; \code{fuzzy\_neighborhood\_similarity(X, k=6, r\_max=3, alpha=0.2)}; \code{FuzzyNeighborhoodClustering(n\_clusters=None, k, r\_max, alpha, linkage="single", distance\_threshold=None)} with \code{similarity\_} and \code{linkage\_matrix\_}; \code{SharedNearestNeighborClustering(k=20, eps=7, min\_pts=10)}; \code{DensityPeaks(n\_clusters, density="gaussian" or "knn")} with \code{rho\_}, \code{delta\_}, \code{nearest\_denser\_}; \code{SpectralGraphClustering(n\_clusters or "auto", affinity="self\_tuning", "fuzzy" or "precomputed", k)}; \code{GraphCommunityClustering(k=15, graph="jaccard", method="louvain", "leiden", "label\_propagation" or "greedy", resolution=1.0)}; \code{jaccard\_knn\_graph(X, k)}. Leiden uses the optional packages \code{leidenalg} and \code{igraph} (\code{pip install graphclust[leiden]}).
+\end{apibox}
+
+The fuzzy neighborhood distances and the corresponding hierarchical clustering are obtained as follows:
+
+\pysnippet{examples/04_neighborhoods/plot_02_fuzzy_similarity.py}{fns}
+
+\section{Examples}\label{sec:neigh:examples}
+
+\subsection{Jarvis--Patrick clustering of the Variety data}
+
+\Cref{fig:neigh:jp} shows Jarvis--Patrick clustering of the Variety data for four parameter pairs. The same data give six, six, three, and four groups; only $k=12$, $l=8$ recovers the three clusters and the outlier, while $k=12$, $l=6$ merges two clusters (74\% correct).
+
+\exfig{04_neighborhoods/plot_01_jarvis_patrick_1}[Jarvis--Patrick clustering for four parameter settings.]{Jarvis--Patrick clustering for four parameter settings. The number of groups and the treatment of the outlier change abruptly with the integer parameters.}{neigh:jp}
+
+\subsection{Fuzzy neighborhood similarity of the Variety data}
+
+With $k=6$, $r_{\max}=3$, and $\alpha=0.2$, MDS of the fuzzy neighborhood distances shows three compact groups and the outlier far from all of them, the VAT image shows three dark blocks and a single isolated sample, and the single linkage dendrogram has a long gap below $d=0.75$ (\cref{fig:neigh:fns}). Cutting it there yields the three clusters and the outlier without a single error. The result is stable: for $k$ between 6 and 15 and $r_{\max}$ between 2 and 4 the four-group cut of the dendrogram is correct in all but one setting; only very small neighborhoods ($k=3$) with high orders and very large ones with $r_{\max}=4$ merge groups.
+
+\exfig{04_neighborhoods/plot_02_fuzzy_similarity_1}[Fuzzy neighborhood distances of the Variety data.]{Fuzzy neighborhood distances of the Variety data, shown by MDS, by a VAT image, and by a single linkage dendrogram. The three clusters and the outlier are separated by all three views.}{neigh:fns}
+
+\subsection{The Wine data}
+
+On the standardized Wine data (178 samples, 13 features, three cultivars) MDS of the Euclidean distances shows overlapping groups, whereas MDS of the fuzzy neighborhood distances pulls the cultivars apart (\cref{fig:neigh:wine}). Average linkage on the fuzzy neighborhood distances classifies 93.3\% of the wines correctly. Jarvis--Patrick clustering with $k\in\{8,10\}$ and $l\in\{2,\dots,5\}$ does not exceed 40\%, because it breaks the cultivars into many small groups.
+
+\exfig{04_neighborhoods/plot_03_wine_1}[Euclidean and fuzzy neighborhood distances of the Wine data.]{Euclidean and fuzzy neighborhood distances of the Wine data. The fuzzy neighborhood distances separate the three cultivars much better.}{neigh:wine}
+
+\subsection{Shared-neighbor density and density peaks}
+
+\Cref{fig:neigh:density} uses three groups whose spreads differ by a factor of four. SNN clustering ($k=15$, $\varepsilon=5$, MinPts $=8$) finds the three groups and labels five border samples as noise (98.7\% correct). In the decision graph of density peaks three samples stand out with both high density and large distance to any denser sample; with them as centers, 99.5\% of the samples are assigned correctly. The thin lines show the tree of nearest denser neighbors.
+
+\exfig{04_neighborhoods/plot_04_snn_density_peaks_1}[Shared-neighbor density clustering and density peaks.]{Shared-neighbor density clustering and density peaks on three groups of very different spread. The decision graph shows the three density peaks.}{neigh:density}
+
+\subsection{Spectral clustering and communities}
+
+Two interleaved half-moons and a compact blob form the data of \cref{fig:neigh:spectral}. The spectrum of the self-tuning affinity matrix has three eigenvalues equal to one before the jump, so the eigengap selects three clusters, which are recovered exactly. Louvain on the Jaccard-weighted 30-NN graph with resolution 0.1 also finds the three groups; with the standard resolution $\gamma=1$ it divides the moons into eight communities, illustrating that modularity has its own scale.
+
+\exfig{04_neighborhoods/plot_05_spectral_communities_1}[Spectral clustering and Louvain communities.]{Spectral clustering and Louvain communities. The eigengap of the normalized affinity matrix indicates three clusters; modularity with a coarse resolution finds the same groups.}{neigh:spectral}
+
+\section{Further reading}\label{sec:neigh:reading}
+
+The original description of shared-neighbor clustering is Jarvis and Patrick \cite{jarvis:1973}; the fuzzy neighborhood similarity is introduced in \cite{vathy:2007:jp}. Ertöz, Steinbach, and Kumar \cite{ertoz:2003:snn} discuss shared-neighbor densities in high dimension. Von Luxburg \cite{luxburg:2007:tutorial} explains spectral clustering, Fortunato \cite{fortunato:2010:community} community detection; Traag, Waltman, and van Eck \cite{traag:2019:leiden} show why Louvain may produce badly connected communities and how Leiden avoids them.

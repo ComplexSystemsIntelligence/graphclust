@@ -1,0 +1,41 @@
+\documentclass[11pt,a4paper,twoside,openright]{book}
+\input{preamble}
+\newcommand{\gcversion}{1.0}
+\newcommand{\gcdate}{November 2026}
+\addbibresource{references.bib}
+\hypersetup{pdftitle={Graph-Based Clustering and Data Visualization in Python},pdfauthor={\'Agnes Vathy-Fogarassy and J\'anos Abonyi},pdfsubject={The graphclust toolbox},pdfkeywords={graph-based clustering, minimal spanning tree, topology representing network, TRNMap, HDBSCAN, UMAP, dimensionality reduction, Python}}
+\begin{document}
+\pagenumbering{alph}
+\includepdf[pages=1,pagecommand={\thispagestyle{empty}}]{cover/cover.pdf}
+\cleardoublepage
+\frontmatter
+\input{titlepage}
+\cleardoublepage
+\input{chapters/00_preface}
+\cleardoublepage
+\tableofcontents
+\cleardoublepage
+\listoffigures
+\mainmatter
+\input{chapters/01_introduction}
+\input{chapters/02_graphs}
+\input{chapters/03_topology}
+\input{chapters/04_trees}
+\input{chapters/05_neighborhoods}
+\input{chapters/06_assessment}
+\input{chapters/07_classical_maps}
+\input{chapters/08_topology_maps}
+\input{chapters/09_neighbor_embedding}
+\input{chapters/10_case_studies}
+\appendix
+\input{chapters/A_api}
+\input{chapters/B_migration}
+\input{chapters/C_examples}
+\backmatter
+\printbibliography[heading=bibintoc]
+\printindex
+% the back cover goes on a left-hand (even) page
+\clearpage
+\ifodd\value{page}\null\thispagestyle{empty}\newpage\fi
+\includepdf[pages=2,pagecommand={\thispagestyle{empty}}]{cover/cover.pdf}
+\end{document}

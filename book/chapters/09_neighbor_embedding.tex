@@ -1,0 +1,98 @@
+\chapter{Neighbor-graph embeddings}\label{ch:neighbor_embedding}
+\begin{roadmap}
+Since the late 2000s, the most widely used visualization methods start from a weighted nearest-neighbor graph and lay it out in the plane. This chapter presents the spectral embeddings (Laplacian eigenmaps and diffusion maps) and the neighbor embeddings t-SNE and UMAP, explains them in the common language of attraction along graph edges and repulsion between random pairs, and discusses what their maps can and cannot be trusted for. It connects them to the graph-based maps of the previous chapter, whose concern was the preservation of geodesic distances rather than of neighborhoods.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:ne:problem}
+
+Topology-based maps such as Isomap and TRNMap try to reproduce geodesic distances. For data that are not a single smooth manifold---several clusters, branching structures, high intrinsic dimension---no planar map can preserve these distances, and the stress of the solution is spread over all of them. Neighbor-graph embeddings give up on long distances altogether. They keep only the graph of local neighbors and look for a layout in which linked samples are close, while unlinked samples are pushed apart just enough to avoid collapse. The resulting maps show clusters with striking clarity, at the price that distances between clusters, cluster sizes, and densities in the map carry little information \cite{chari:2023:specious}.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[scale=1.0]
+  \coordinate (a) at (0,0); \coordinate (b) at (0.8,0.3); \coordinate (c) at (0.3,0.9); \coordinate (d) at (-0.5,0.6);
+  \coordinate (e) at (3.2,0.1); \coordinate (f) at (3.9,0.6); \coordinate (g) at (3.5,-0.6);
+  \draw[gcblue, very thick] (a)--(b) (a)--(c) (a)--(d) (c)--(d) (b)--(c) (e)--(f) (e)--(g) (f)--(g);
+  \draw[gcverm, thick, dashed, <->] (b) -- (e);
+  \draw[gcverm, thick, dashed, <->] (c) -- (f);
+  \foreach \n in {a,b,c,d}{\fill[gcblue] (\n) circle (2.6pt);}
+  \foreach \n in {e,f,g}{\fill[gcgreen!80!black] (\n) circle (2.6pt);}
+  \node[note, text width=6.2cm, anchor=west] at (4.8,0.2) {\textcolor{gcblue}{solid}: edges of the weighted kNN graph attract their end points;\\[3pt] \textcolor{gcverm}{dashed}: randomly sampled pairs repel each other;\\[3pt] the balance of attraction and repulsion determines how compact clusters look and how far apart they are drawn};
+\end{tikzpicture}
+\caption[Attraction and repulsion in neighbor embeddings.]{Attraction and repulsion in neighbor embeddings. Graph edges pull samples together, random pairs push them apart; spectral methods solve the same problem with a quadratic objective.}
+\label{fig:ne:concept}
+\end{figure}
+
+\section{Theory}\label{sec:ne:theory}
+
+\subsection{Laplacian eigenmaps}
+
+Belkin and Niyogi \cite{belkin:2003:laplacian} weight the edges of the kNN graph by the heat kernel $a_{ij}=\exp(-d_{ij}^2/\tau)$ and look for coordinates $\y$ that vary slowly over the graph, minimizing $\sum_{ij}a_{ij}(y_i-y_j)^2=2\y\T\mathbf{L}\y$ with $\mathbf{L}=\mathbf{G}-\mathbf{A}$ under the scale constraint $\y\T\mathbf{G}\y=1$. The solutions are the eigenvectors of $\mathbf{L}\y=\lambda\mathbf{G}\y$ with the smallest non-zero eigenvalues---the smoothest non-constant functions on the graph. The objective is purely attractive; the constraint plays the role of repulsion. The method is deterministic and fast and is the nonlinear counterpart of the locality preserving projections of \cref{ch:classical_maps}.
+
+\subsection{Diffusion maps}
+
+Coifman and Lafon \cite{coifman:2006:diffusion} interpret the normalized kernel matrix as the transition matrix $\mathbf{P}$ of a random walk on the data. After normalizing the kernel by the estimated density raised to the power $\alpha$ (with $\alpha=1$ the walk approximates the Laplace--Beltrami operator of the manifold, independently of how densely it is sampled), the eigenvectors $\boldsymbol{\psi}_l$ of $\mathbf{P}$ and its eigenvalues $\lambda_l$ define the embedding $\y_i=(\lambda_1^t\psi_1(i),\dots,\lambda_q^t\psi_q(i))$. Euclidean distances in this map equal the \emph{diffusion distances} after $t$ steps of the walk, which are robust to noise because they average over all paths between two samples instead of following the single shortest one.
+
+Both spectral methods share a limitation on elongated manifolds: if the manifold is much longer than it is wide, the second non-trivial eigenvector is a higher harmonic of the first rather than a coordinate across the manifold, and the map shows a curve instead of a sheet. The phenomenon appears in \cref{fig:ne:spectral}.
+
+\subsection{t-SNE}
+
+t-distributed stochastic neighbor embedding \cite{vandermaaten:2008:tsne} converts the distances from each sample into conditional probabilities $p_{j|i}\propto\exp(-d_{ij}^2/2\sigma_i^2)$, with $\sigma_i$ chosen so that the distribution has a prescribed perplexity (an effective number of neighbors), and symmetrizes them, $p_{ij}=(p_{j|i}+p_{i|j})/2N$. Because the Gaussian tails decay fast, $p_{ij}$ is effectively a weighted kNN graph. In the map, similarities follow a heavy-tailed Student-t kernel, $q_{ij}\propto(1+\norm{\yi-\yj}^2)^{-1}$, and the layout minimizes the Kullback--Leibler divergence $\sum_{ij}p_{ij}\log(p_{ij}/q_{ij})$. Its gradient consists of an attractive term along the graph edges and a repulsive term between all pairs, which Barnes--Hut or interpolation schemes approximate for large $N$.
+
+\subsection{UMAP}
+
+UMAP \cite{mcinnes:2018:umap} builds the graph differently and optimizes a different loss, but with the same structure (\cref{alg:umap}). For each sample, the distances to its $k$ nearest neighbors are shifted by the distance $\rho_i$ to the nearest one and scaled by $\sigma_i$, chosen so that the memberships $w_{ij}=\exp(-(d_{ij}-\rho_i)/\sigma_i)$ sum to $\log_2k$; the directed memberships are symmetrized by the probabilistic union $w_{ij}+w_{ji}-w_{ij}w_{ji}$. In the map the similarity is $(1+a\norm{\yi-\yj}^{2b})^{-1}$ with $a,b$ fitted to a minimum distance parameter, and the layout minimizes the fuzzy cross-entropy between the two graphs by stochastic gradient descent: each edge, sampled in proportion to its weight, attracts its end points, and a few random samples per edge are repelled. Starting from a spectral layout, UMAP preserves more of the global arrangement than t-SNE started at random, although Kobak and Linderman \cite{kobak:2021:init} showed that this is mostly due to the initialization: t-SNE initialized with PCA behaves similarly.
+
+\begin{algobox}{UMAP (as implemented in graphclust)}{umap}
+\begin{algorithm}[H]
+\KwIn{data $\X$, neighbors $k$, minimum distance, number of epochs}
+\KwOut{map $\yi\in\R^q$ and the fuzzy neighborhood graph $\mathbf{W}$}
+compute the $k$ nearest neighbors; find $\rho_i,\sigma_i$ with $\sum_j\exp(-(d_{ij}-\rho_i)/\sigma_i)=\log_2k$\;
+$w_{ij}\leftarrow\exp(-(d_{ij}-\rho_i)/\sigma_i)$; $\mathbf{W}\leftarrow\mathbf{W}+\mathbf{W}\T-\mathbf{W}\circ\mathbf{W}\T$\;
+fit $a,b$ of $(1+a\,d^{2b})^{-1}$ to the minimum distance; initialize $\yi$ by a spectral embedding of $\mathbf{W}$\;
+\For{each epoch}{
+  for every edge due in this epoch (edges are sampled in proportion to $w_{ij}$): attract $\yi$ and $\yj$ along the gradient of $\log(1+a\norm{\yi-\yj}^{2b})^{-1}$\;
+  for each such edge, repel $\yi$ from a few randomly chosen samples\;
+  decrease the learning rate linearly\;
+}
+\end{algorithm}
+\end{algobox}
+\index{UMAP}\index{t-SNE}\index{Laplacian eigenmaps}\index{diffusion maps}
+
+\subsection{One family}
+
+Böhm, Berens, and Kobak \cite{bohm:2022:spectrum} showed that Laplacian eigenmaps, UMAP, and t-SNE lie on a single \emph{attraction--repulsion spectrum}: increasing the strength of attraction relative to repulsion moves from t-SNE (weak attraction, many small well-separated clusters) through UMAP to Laplacian eigenmaps (strong attraction, continuous structures). Wang et al. \cite{wang:2021:pacmap} reached a similar conclusion empirically and designed PaCMAP to balance local and global structure with mid-range pairs. In this light, the choice among neighbor embeddings is a choice of how strongly the map should emphasize clusters over continuity, not a choice between fundamentally different methods.
+
+\begin{summarybox}{Neighbor-graph embeddings}
+\begin{itemize}
+\item All start from a weighted kNN graph; spectral methods solve a quadratic problem, t-SNE and UMAP balance attraction along edges and repulsion between random pairs.
+\item They preserve local neighborhoods very well (high trustworthiness) and show clusters clearly; distances between clusters and cluster sizes are not reliable.
+\item Initialization (spectral or PCA) matters for global structure; the graph of UMAP can be clustered directly, for example with Leiden.
+\item For manifolds whose geometry matters, geodesic maps (Isomap, TRNMap) remain the better choice.
+\end{itemize}
+\end{summarybox}
+
+\section{Using it in graphclust}\label{sec:ne:usage}
+
+\begin{apibox}{graphclust.manifold}
+\code{LaplacianEigenmap(n\_components, k=10, t=None)}; \code{DiffusionMap(n\_components, k=10, epsilon=None, alpha=1.0, t=1)}; \code{UMAPEmbedding(n\_components, k=15, min\_dist=0.1, spread=1.0, n\_epochs=None, init="spectral")} with \code{graph\_}; \code{tsne(X, n\_components, perplexity=30, metric="euclidean")}, a wrapper of scikit-learn's Barnes--Hut implementation that also accepts precomputed (e.g. geodesic) distances. The UMAP implementation is written in NumPy and updates all edges of an epoch at once; for data beyond a few ten thousand samples the \code{umap-learn} package implements the same algorithm with approximate neighbors.
+\end{apibox}
+
+\pysnippet{examples/08_neighbor_embedding/plot_02_umap_tsne.py}{umap}
+
+\section{Examples}\label{sec:ne:examples}
+
+\subsection{Spectral embeddings of manifolds}
+
+\Cref{fig:ne:spectral} applies Laplacian eigenmaps and diffusion maps to the S curve and the swiss roll. Both methods order the samples correctly along the length of the sheets, so the first coordinate is an excellent parametrization of the long direction. The second coordinate, however, is a quadratic function of the first instead of a coordinate across the sheet: the sheets are much longer than wide, and the second eigenvector is the second harmonic along the length. Isomap and TRNMap do not have this problem (\cref{ch:topology_maps}).
+
+\exfig{08_neighbor_embedding/plot_01_spectral_embeddings_1}[Laplacian eigenmaps and diffusion maps of two manifolds.]{Laplacian eigenmaps and diffusion maps of the S curve and the swiss roll. The first coordinate follows the length of the sheets; the second is a harmonic of the first, so the sheets appear as arcs.}{ne:spectral}
+
+\subsection{Handwritten digits}
+
+On 1797 handwritten digits (64 pixels each), PCA and Isomap produce overlapping clouds (\cref{fig:ne:digits}); their trustworthiness at $k=10$ is 0.83--0.84. t-SNE and UMAP separate the ten classes into distinct islands and reach trustworthiness 0.99 and continuity close to 0.99; t-SNE has the highest $R_{NX}$ area (0.54 versus 0.41 for UMAP and 0.25 for Isomap). The relative positions of the islands differ between the two maps, a reminder that inter-cluster distances in neighbor embeddings should not be interpreted.
+
+\exfig{08_neighbor_embedding/plot_02_umap_tsne_1}[PCA, Isomap, t-SNE, and UMAP of handwritten digits.]{PCA, Isomap, t-SNE, and UMAP of handwritten digits, colored by digit class, with trustworthiness and continuity at $k=10$.}{ne:digits}
+
+\section{Further reading}\label{sec:ne:reading}
+
+Belkin and Niyogi \cite{belkin:2003:laplacian} and Coifman and Lafon \cite{coifman:2006:diffusion} introduce the spectral embeddings; van der Maaten and Hinton \cite{vandermaaten:2008:tsne} t-SNE; McInnes, Healy, and Melville \cite{mcinnes:2018:umap} UMAP. Böhm, Berens, and Kobak \cite{bohm:2022:spectrum} unify them, Kobak and Linderman \cite{kobak:2021:init} discuss initialization, and Chari and Pachter \cite{chari:2023:specious} warn against over-interpreting such maps.

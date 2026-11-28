@@ -1,0 +1,133 @@
+\chapter{Visual assessment and the quality of maps}\label{ch:assessment}
+\begin{roadmap}
+Before clustering it is worth asking whether the data contain clusters at all, and after mapping, how faithful the map is. This chapter presents the VAT image, which reorders a dissimilarity matrix along the minimal spanning tree so that clusters appear as dark blocks, and its improved version iVAT. It then defines the measures used in the rest of the book to judge maps: distance-based stresses and the residual variance, trustworthiness and continuity, the co-ranking matrix with the $Q_{NX}$, $R_{NX}$, and LCMC curves, and the topographic error and product.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:assess:problem}
+
+A dissimilarity matrix shown as a gray-scale image in an arbitrary order of the samples is noise. Ordered so that similar samples are adjacent, it shows clusters as dark squares on the diagonal. Bezdek and Hathaway \cite{bezdek:2002:vat} obtained such an order from Prim's algorithm: start at an end of the largest dissimilarity and always append the sample closest to the samples already ordered. Because Prim's algorithm builds the minimal spanning tree, a cluster---a subtree linked to the rest by a long edge---is visited completely before the algorithm jumps to the next one.
+
+Judging a map is a separate question with two sides (\cref{fig:assess:concept}). A map should not create false neighborhoods: samples that are close in the display but not in the data mislead the viewer, and the map is then not \emph{trustworthy}. It also should not tear true neighborhoods apart: samples close in the data should stay close, or the map is not \emph{continuous}. No two-dimensional map of genuinely higher-dimensional data can achieve both perfectly; different methods choose different compromises, and both sides have to be measured.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[scale=0.9]
+  \begin{scope}
+    \node[note, font=\small] at (1.5,1.75) {data space};
+    \draw[gcgray!60, thick] plot[smooth] coordinates {(0,0) (0.8,0.9) (1.8,1.1) (2.8,0.5) (3.0,-0.3)};
+    \foreach \p/\c in {{(0,0)}/gcblue,{(0.8,0.9)}/gcblue,{(1.8,1.1)}/gcgreen,{(2.8,0.5)}/gcverm,{(3.0,-0.3)}/gcverm}{\fill[\c] \p circle (2.5pt);}
+    \node[note] at (0.15,-0.35) {$a$}; \node[note] at (3.1,-0.65) {$b$};
+  \end{scope}
+  \draw[arrow] (3.5,0.4) -- (4.6,0.4);
+  \begin{scope}[xshift=5.2cm]
+    \node[note, font=\small] at (1.5,1.75) {map folds the curve};
+    \foreach \p/\c in {{(0.4,0)}/gcblue,{(1.0,0.8)}/gcblue,{(2.0,0.9)}/gcgreen,{(1.4,0.1)}/gcverm,{(0.7,-0.25)}/gcverm}{\fill[\c] \p circle (2.5pt);}
+    \draw[gcverm, thick, <->] (0.48,-0.08) -- (0.65,-0.2);
+    \node[note, text width=3cm] at (1.5,-0.95) {$a$ and $b$ look close: \textcolor{gcverm}{trustworthiness} drops};
+  \end{scope}
+  \begin{scope}[xshift=9.8cm]
+    \node[note, font=\small] at (1.5,1.75) {map tears the curve};
+    \foreach \p/\c in {{(0,0.5)}/gcblue,{(0.6,0.6)}/gcblue,{(2.4,0.6)}/gcgreen,{(3.0,0.6)}/gcverm,{(3.4,0.4)}/gcverm}{\fill[\c] \p circle (2.5pt);}
+    \draw[gcblue, thick, <->] (0.7,0.6) -- (2.3,0.6);
+    \node[note, text width=3cm] at (1.6,-0.4) {neighbors are torn apart: \textcolor{gcblue}{continuity} drops};
+  \end{scope}
+\end{tikzpicture}
+\caption[Two kinds of map errors.]{Two kinds of map errors. Folding a curve makes distant samples look close (false neighbors, low trustworthiness); tearing it separates true neighbors (low continuity).}
+\label{fig:assess:concept}
+\end{figure}
+
+\section{Theory}\label{sec:assess:theory}
+
+\subsection{VAT and iVAT}
+
+Given a dissimilarity matrix $\mathbf{D}$, VAT \cite{bezdek:2002:vat} computes the order $\pi$ of \cref{alg:vat} and displays $\mathbf{D}_{\pi\pi}$ as an image. Since the order is that of Prim's algorithm, single-linkage clusters appear as contiguous diagonal blocks. For clusters that are elongated or connected by chains, the blocks are faint: the dissimilarities within a long cluster are large at its two ends. iVAT \cite{havens:2012:ivat} replaces every dissimilarity by the \emph{minimax path distance}, the largest edge on the MST path between the two samples. Within a cluster all such paths use only short edges, between clusters they must use a long one, so the blocks become uniform and crisp. In VAT order the transformed matrix can be computed row by row in $O(N^2)$ time: the new row of the $r$-th sample is the elementwise maximum of its attaching edge and the row of the sample it attaches to.
+
+\begin{algobox}{VAT and iVAT}{vat}
+\begin{algorithm}[H]
+\KwIn{dissimilarity matrix $\mathbf{D}$ ($N\times N$)}
+\KwOut{order $\pi$, VAT image $\mathbf{D}_{\pi\pi}$, iVAT image $\mathbf{D}'$}
+choose $(i,j)=\argmax d_{ij}$; $\pi_1\leftarrow i$\;
+\For{$r=2,\dots,N$}{$\pi_r\leftarrow$ the not yet ordered sample with the smallest dissimilarity to any ordered sample\;}
+$\mathbf{R}\leftarrow\mathbf{D}_{\pi\pi}$\;
+\For{$r=2,\dots,N$}{
+  $j\leftarrow\argmin_{s<r}R_{rs}$\;
+  $D'_{rs}\leftarrow\max(R_{rj},D'_{js})$ for $s<r$, $D'_{rj}\leftarrow R_{rj}$, and symmetric\;
+}
+\end{algorithm}
+\end{algobox}
+\index{VAT}\index{iVAT}
+
+\subsection{Distance preservation}
+
+Let $d^*_{ij}$ be the dissimilarities in the input space (Euclidean or geodesic) and $\hat d_{ij}=\norm{\yi-\yj}$ the distances in the map. Three measures summarize how well distances are kept:
+\begin{align}
+E_{\mathrm{S}} &= \frac{1}{\sum_{i<j}d^*_{ij}}\sum_{i<j}\frac{(d^*_{ij}-\hat d_{ij})^2}{d^*_{ij}}, \label{eq:assess:sammon}\\
+E_{\mathrm{MDS}} &= \frac{\sum_{i<j}(d^*_{ij}-\hat d_{ij})^2}{\sum_{i<j}d^{*2}_{ij}}, \label{eq:assess:mds}\\
+E_{\mathrm{RV}} &= 1-R^2(\mathbf{D}^*,\hat{\mathbf{D}}). \label{eq:assess:rv}
+\end{align}
+Sammon's stress \cite{sammon:1969} divides each error by the input dissimilarity and therefore emphasizes small distances; the normalized metric stress weighs all errors equally and is dominated by large distances; the residual variance \cite{tenenbaum:2000:isomap} uses the linear correlation of all pairs and is invariant to a rescaling of the map. When the purpose of a map is to unfold a manifold, the input dissimilarities should be geodesic distances: Euclidean distances penalize exactly the unrolling that the map is supposed to perform.
+
+\subsection{Neighborhood preservation: trustworthiness and continuity}
+
+Let $\rho_{ij}$ be the rank of sample $j$ in the ordering of all samples by their dissimilarity from $i$ in the input space ($\rho_{ii}=0$, the nearest neighbor has rank 1), and $r_{ij}$ the same rank in the map. For a neighborhood size $k$, let $U_k(i)$ be the samples among the $k$ nearest neighbors of $i$ in the map but not in the input space, and $V_k(i)$ the samples among the $k$ nearest in the input space but not in the map. Venna and Kaski \cite{venna:2001:trust} define
+\begin{align}
+M_1(k) &= 1-\frac{2}{Nk(2N-3k-1)}\sum_{i=1}^N\sum_{j\in U_k(i)}(\rho_{ij}-k), \label{eq:assess:trust}\\
+M_2(k) &= 1-\frac{2}{Nk(2N-3k-1)}\sum_{i=1}^N\sum_{j\in V_k(i)}(r_{ij}-k). \label{eq:assess:cont}
+\end{align}
+Trustworthiness $M_1$ penalizes false neighbors in the map by how far away they really are; continuity $M_2$ penalizes missing neighbors by how far away the map puts them. Both lie in $[0,1]$ (one is perfect, random maps score about 0.5) and are computed for a range of $k$: small $k$ tests local, large $k$ global structure.
+
+\subsection{The co-ranking framework}
+
+Lee and Verleysen \cite{lee:2009:coranking} unified the rank-based measures with the co-ranking matrix $\mathbf{Q}$, whose entry $Q_{hl}$ counts the pairs $(i,j)$ with $\rho_{ij}=h$ and $r_{ij}=l$. A perfect map has a diagonal $\mathbf{Q}$; entries below the diagonal are \emph{intrusions} (samples ranked closer in the map than in the data), entries above are \emph{extrusions}. Trustworthiness and continuity are weighted sums of the intrusions and extrusions in the upper-left $k\times k$ block. The average agreement of the $K$-ary neighborhoods,
+\begin{equation}\label{eq:assess:qnx}
+Q_{NX}(K)=\frac{1}{KN}\sum_{h\le K}\sum_{l\le K}Q_{hl},
+\end{equation}
+is the fraction of the $K$ nearest neighbors that are preserved. Because a random map already preserves a fraction $K/(N-1)$, the rescaled curve
+\begin{equation}\label{eq:assess:rnx}
+R_{NX}(K)=\frac{(N-1)Q_{NX}(K)-K}{N-1-K}
+\end{equation}
+is zero for a random map and one for a perfect one, and the local continuity meta-criterion $\mathrm{LCMC}(K)=Q_{NX}(K)-K/(N-1)$ of Chen and Buja \cite{chen:2009:lcmc} subtracts the same baseline without rescaling. The area under $R_{NX}$ with a logarithmic $K$ axis,
+\begin{equation}\label{eq:assess:auc}
+\mathrm{AUC}=\frac{\sum_K R_{NX}(K)/K}{\sum_K 1/K},
+\end{equation}
+summarizes a map by one number that weighs small neighborhoods more \cite{lee:2015:auc}; it is the most common single criterion in recent comparisons of embeddings.
+
+\subsection{Map topology}
+
+For maps with a fixed or learned graph of nodes---self-organizing maps, TRNMap---two further measures check the graph itself. The topographic error \cite{kiviluoto:1996:te} is the fraction of samples whose nearest and second nearest nodes are not adjacent in the map graph. The topographic product of Bauer and Pawelzik \cite{bauer:1992:tp} compares, for every node, the order of its neighbors in the input space with their order in the map; values near zero indicate that the dimension of the map fits the data, negative values a map that is too small and folded, positive values one that is too large.
+
+\begin{summarybox}{Quality of a map}
+\begin{itemize}
+\item VAT and iVAT reveal cluster tendency from any dissimilarity; iVAT is clearer for chained and elongated clusters.
+\item Sammon stress, metric stress, and residual variance measure distance preservation; use geodesic input distances for manifolds.
+\item Trustworthiness (false neighbors) and continuity (torn neighborhoods) measure neighborhood preservation as a function of $k$.
+\item The co-ranking matrix yields $Q_{NX}$, $R_{NX}$, LCMC, and the AUC summary.
+\end{itemize}
+\end{summarybox}
+
+\section{Using it in graphclust}\label{sec:assess:usage}
+
+\begin{apibox}{graphclust.vat, graphclust.metrics}
+\code{vat(D)} and \code{ivat(D)} return the image and the order. \code{sammon\_stress}, \code{mds\_stress}, \code{residual\_variance}, \code{trustworthiness\_continuity(X\_high, Y, k)} (\code{k} may be a list), \code{coranking\_matrix}, \code{qnx\_curve}, \code{rnx\_curve}, \code{lcmc\_curve}, \code{auc\_rnx}, \code{mapping\_quality} (all measures in a dictionary): the first argument is a data matrix or, with \code{precomputed=True}, a dissimilarity matrix such as geodesic distances. \code{topographic\_error(X, nodes, map\_adjacency)}, \code{topographic\_product(nodes, positions)}.
+\end{apibox}
+
+The co-ranking matrix is computed once and reused for all curves:
+
+\pysnippet{examples/05_assessment/plot_02_quality_measures.py}{quality}
+
+\section{Examples}\label{sec:assess:examples}
+
+\subsection{VAT and iVAT}
+
+\Cref{fig:assess:vat} shows VAT and iVAT images of the ChainLink and Curves data. For the four arcs of the Curves data, the VAT image is dominated by gradients within the elongated clusters, whereas the iVAT image shows four dark blocks. ChainLink shows the limits of both images: VAT has a faint block structure, and iVAT shows only two blocks, the lower group and the chained groups together. Minimax path distances are single-linkage distances, so they cannot see through the chain either; the volume criterion of \cref{ch:trees} or a density correction is needed for that.
+
+\exfig[0.9\textwidth]{05_assessment/plot_01_vat_ivat_1}[VAT and iVAT images.]{VAT and iVAT images of the ChainLink and Curves data. Minimax path distances turn the faint structure of the arcs into clear blocks, but, like single linkage, they keep the chained groups together.}{assess:vat}
+
+\subsection{Measuring maps of the swiss roll}
+
+\Cref{fig:assess:quality} evaluates three maps of the swiss roll. The co-ranking matrix of PCA has many intrusions below the diagonal: PCA projects the roll onto a plane and puts samples of different windings on top of each other. Its trustworthiness is the lowest of the three, while its continuity is high, since a projection never tears neighborhoods. Sammon's mapping improves trustworthiness slightly. Isomap, which uses geodesic distances, unrolls the sheet and reaches values close to one for both measures and the highest $R_{NX}$ curve. Its Sammon stress computed against Euclidean distances is nevertheless large (4.2 versus 0.06 for Sammon's mapping), which illustrates why distance measures must use geodesic distances when unfolding is the goal.
+
+\exfig{05_assessment/plot_02_quality_measures_1}[Co-ranking matrix, trustworthiness, continuity, and $R_{NX}$ of three maps.]{Co-ranking matrix of the PCA map, and trustworthiness, continuity, and $R_{NX}(K)$ of PCA, Sammon's mapping, and Isomap on the swiss roll.}{assess:quality}
+
+\section{Further reading}\label{sec:assess:reading}
+
+Bezdek and Hathaway \cite{bezdek:2002:vat} and Havens and Bezdek \cite{havens:2012:ivat} describe VAT and iVAT. Trustworthiness and continuity are introduced by Venna and Kaski \cite{venna:2001:trust}; Venna et al. \cite{venna:2010:nerv} give them an information retrieval interpretation as precision and recall of neighbors. The co-ranking framework is developed by Lee and Verleysen \cite{lee:2009:coranking}, and the AUC of $R_{NX}$ by Lee, Peluffo-Ordóñez, and Verleysen \cite{lee:2015:auc}.

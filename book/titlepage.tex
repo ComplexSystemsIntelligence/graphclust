@@ -1,0 +1,44 @@
+% Title page and imprint (verso). Version and date come from main.tex.
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \node[anchor=north east, inner sep=0] at ([xshift=-22mm,yshift=-24mm]current page.north east) {\gclogo[0.5]};
+\end{tikzpicture}
+\vspace*{38mm}
+\noindent{\color{gcverm}\rule{1.6cm}{2.2pt}}\par\vspace{14pt}
+\noindent{\gcblack\fontsize{30}{35}\selectfont\color{gcink}Graph-Based Clustering\\and Data Visualization\\in Python\par}
+\vspace{14pt}
+\noindent{\gcmedium\fontsize{16}{20}\selectfont\color{gcbrand}The {\usefont{T1}{IBMPlexMono-TLF}{m}{n}graphclust} toolbox\par}
+\vspace{40mm}
+\noindent{\gcsemi\fontsize{15}{18}\selectfont\color{gcink}\'Agnes Vathy-Fogarassy\par}
+\vspace{4pt}
+\noindent{\gcsemi\fontsize{15}{18}\selectfont\color{gcink}J\'anos Abonyi\par}
+\vspace{4pt}
+\noindent{\gclightface\fontsize{11}{14}\selectfont\color{gcgray}University of Pannonia, Veszpr\'em\par}
+\vfill
+\noindent{\gcmedium\small\color{gcgray}Version \gcversion\enspace\textperiodcentered\enspace\gcdate\par}
+\end{titlepage}
+\newpage
+\thispagestyle{empty}
+{\small\raggedright
+\vspace*{\fill}
+\noindent\textbf{Graph-Based Clustering and Data Visualization in Python. The \texttt{graphclust} toolbox}\\
+\'Agnes Vathy-Fogarassy and J\'anos Abonyi, University of Pannonia, Veszpr\'em, Hungary\\
+Version \gcversion, \gcdate
+
+\bigskip
+\noindent\textcopyright~2026 \'Agnes Vathy-Fogarassy and J\'anos Abonyi. This book is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0, \url{https://creativecommons.org/licenses/by/4.0/}): it may be copied, redistributed, and adapted for any purpose, provided the source is credited. The \texttt{graphclust} software described in the book is released under the MIT License.
+
+\bigskip
+\noindent Software: \url{https://github.com/ComplexSystemsIntelligence/graphclust}\\
+Documentation: \url{https://complexsystemsintelligence.github.io/graphclust}\\
+Installation: \texttt{pip install graphclust}
+
+\bigskip
+\noindent The research summarized in this book was supported by the National Research, Development and Innovation Office of Hungary (NKFIH) through the OTKA 143482 project.
+
+\bigskip
+\noindent Typeset with \LaTeX\ in Libertinus Serif, Raleway, and IBM Plex Mono. Every figure that shows a computed result was produced by an example script of the package. The cover shows a topology representing network computed with \texttt{graphclust} on data with three groups: the nodes are colored by the cluster found by the hybrid MST--Gath--Geva algorithm and the lines are the learned links.
+
+\bigskip
+\noindent This book is a new text. It is based on the research summarized in the authors' monograph \emph{Graph-Based Clustering and Data Visualization Algorithms} (SpringerBriefs in Computer Science, Springer, 2013), whose methods it re-derives, re-implements, and extends with the main developments since 2013; no text or figures of the monograph are reproduced.
+\par}
