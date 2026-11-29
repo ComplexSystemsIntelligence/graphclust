@@ -1,0 +1,12 @@
+﻿graphclust.plotting.plot\_embedding
+===================================
+
+.. currentmodule:: graphclust.plotting
+
+.. autofunction:: plot_embedding
+
+.. include:: graphclust.plotting.plot_embedding.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

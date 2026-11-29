@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>1 Graphs as a language for data · Graph-Based Clustering and Data Visualization in Python</title>
+<meta name="description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<meta name="author" content="Ágnes Vathy-Fogarassy, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/graphclust/book/01-graphs-as-a-language-for.html" />
+<meta property="og:title" content="1 Graphs as a language for data · Graph-Based Clustering and Data Visualization in Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/graphclust/book/01-graphs-as-a-language-for.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/graphclust/book/cover.png" />
+<meta property="og:description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Graph-Based Clustering and Data Visualization in Python</b><small>The graphclust toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../graphclust-book.pdf'>PDF</a><a href='../graphclust-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/'>All books</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li class='current'><a href='01-graphs-as-a-language-for.html'><span class='num'>1</span>Graphs as a language for data</a></li><li><a href='02-graphs-from-data.html'><span class='num'>2</span>Graphs from data</a></li><li><a href='03-vector-quantization-and-topology-learning.html'><span class='num'>3</span>Vector quantization and topology learning</a></li><li><a href='04-clustering-with-spanning-trees.html'><span class='num'>4</span>Clustering with spanning trees</a></li><li><a href='05-shared-neighbors-densities-and-communities.html'><span class='num'>5</span>Shared neighbors, densities, and communities</a></li><li><a href='06-visual-assessment-and-the-quality.html'><span class='num'>6</span>Visual assessment and the quality of maps</a></li><li><a href='07-distance-and-neighborhood-preserving-maps.html'><span class='num'>7</span>Distance- and neighborhood-preserving maps</a></li><li><a href='08-topology-preserving-maps.html'><span class='num'>8</span>Topology-preserving maps</a></li><li><a href='09-neighbor-graph-embeddings.html'><span class='num'>9</span>Neighbor-graph embeddings</a></li><li><a href='10-comparative-studies-and-practical-guidance.html'><span class='num'>10</span>Comparative studies and practical guidance</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-matlab-toolbox-to.html'><span class='num'>B</span>From the MATLAB toolbox to graphclust</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 1</span><br/><a id="x3-60001"></a>Graphs as a language for data</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   This chapter explains why a graph over the samples is a good intermediate
+representation for clustering and visualization, introduces the pipeline that all
+later chapters instantiate (representatives, graph, distances, clustering or map),
+fixes the notation, and gives a first example in Python. It ends with a reading
+guide.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">1.1   </span> <a id="x3-70001.1"></a>Why graphs</h3>
+<!-- l. 8 --><p class="noindent">Most clustering and projection methods start from distances between samples.
+The Euclidean distance is a reasonable measure of dissimilarity only for samples
+that are close to each other: within a small neighborhood the data look flat and
+the straight line between two samples stays inside the data. For samples that are
+far apart, the straight line may cross regions without any data, cut through the
+fold of a curved surface, or bridge two groups that a human observer would keep
+apart. Graph-based methods take this observation seriously. They keep only the
+<span class="ec-lmri-10x-x-109">local </span>relations—who is next to whom—and derive everything else from them.
+A long distance becomes the length of a chain of short steps; a cluster
+becomes a set of samples connected by such chains and separated from
+the rest by gaps; a map becomes a layout in which linked samples stay
+close.
+</p><!-- l. 10 --><p class="indent">   This shift has three practical consequences that recur throughout the
+book. First, clusters may have any shape. A chain of samples bent into
+an arc is one cluster for a graph method, whereas a prototype method
+such as k-means cuts it into pieces of roughly equal size. Second, the
+distances along a graph follow the data: on a rolled-up sheet such as the
+swiss roll, the graph distance between two samples measures how far
+one has to walk on the sheet, which is what a map should reproduce
+if it is to unroll the sheet. Third, a graph is a compact object. With
+<!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> neighbors per sample
+it has at most <!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="italic">kN</mi></mrow></math> edges
+instead of the <!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></math>
+pairs of a distance matrix, and if the samples are first replaced by
+                                                                     
+
+                                                                     
+<!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi> <mo class="MathClass-rel" stretchy="false">«</mo><mi>N</mi></mrow></math>
+representatives, the graph of the representatives summarizes the data with a few
+hundred nodes.
+</p><!-- l. 12 --><p class="indent">   The price of these advantages is a new decision that distance-based methods
+do not have to make: what counts as a neighbor. Too strict a definition
+breaks a cluster into pieces; too generous a definition creates <span class="ec-lmri-10x-x-109">short circuits</span>
+that link samples on different branches of the data. Much of this book
+is about making that decision well, or making the result insensitive to
+it.
+</p><!-- l. 14 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.2   </span> <a id="x3-80001.2"></a>The pipeline</h3>
+<!-- l. 16 --><p class="noindent">All methods in this book can be described as instances of a pipeline with four
+stages (fig. <a href="#x3-8005r1">1.1</a>):
+</p><!-- l. 19 --><p class="indent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem"><span class="ec-lmri-10x-x-109">Reduction (optional). </span>The <!-- l. 19 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>
+     samples are replaced by <!-- l. 19 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi> <mo class="MathClass-rel" stretchy="false">«</mo><mi>N</mi></mrow></math>
+     representatives <!-- l. 19 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle><mi>i</mi></mrow></math>
+     with  vector  quantization  (k-means,  neural  gas,  growing  networks;
+     chapter <a href="03-vector-quantization-and-topology-learning.html#x5-320003">3</a>). This reduces the cost of the later stages and suppresses
+     noise.
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem"><span class="ec-lmri-10x-x-109">Graph construction. </span>The samples or representatives are linked by a
+     neighborhood rule: nearest neighbors, an <!-- l. 20 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝜀</mi></math>-radius,
+     an  empty-region  criterion  such  as  the  Gabriel  graph,  the  minimal
+     spanning  tree,  or  edges  learned  by  competitive  Hebbian  learning
+     (chapters <a href="02-graphs-from-data.html#x4-170002">2</a> and <a href="03-vector-quantization-and-topology-learning.html#x5-320003">3</a>).
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem"><span class="ec-lmri-10x-x-109">Graph distances or similarities. </span>Edge lengths are propagated to all
+     pairs as shortest-path (geodesic) distances, or edges are reweighted by
+     the number of shared neighbors, by densities, or by kernels (chapters <a href="02-graphs-from-data.html#x4-170002">2</a>
+     and <a href="05-shared-neighbors-densities-and-communities.html#x7-690005">5</a>).
+     </dd><dt class="enumerate-enumitem">
+   4. </dt><dd class="enumerate-enumitem"><span class="ec-lmri-10x-x-109">Use.  </span>The  graph  or  the  derived  dissimilarities  are  partitioned  into
+                                                                     
+
+                                                                     
+     clusters (chapters <a href="04-clustering-with-spanning-trees.html#x6-500004">4</a> and <a href="05-shared-neighbors-densities-and-communities.html#x7-690005">5</a>) or embedded in two or three dimensions
+     for  visualization  (chapters 7  to 9);  maps  and  partitions  are  then
+     assessed (chapter <a href="06-visual-assessment-and-the-quality.html#x8-860006">6</a>).</dd></dl>
+<figure class="figure">
+<!-- l. 26 --><p class="noindent"><img alt="Figure 1.1" src="main_web0x.svg"/>
+<a id="x3-8005r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.1. </span></span><span class="content"><span class="ec-lmr-10">The pipeline of graph-based clustering and visualization. The data
+may be reduced to representatives first; a neighborhood graph is built over the
+samples or the representatives; its edges are turned into distances or similarities
+between  all  pairs;  the  result  is  partitioned  into  clusters  or  embedded  in  a
+low-dimensional space. Some methods cluster the graph directly (dashed arrow).</span>
+</span></figcaption><!-- tex4ht:label?: x3-8005r1  -->
+</figure>
+<!-- l. 48 --><p class="indent">   The stages are largely independent, and much of the progress of the last
+decade consists of new combinations. Isomap [<a id="x3-8006"></a><a href="bibliography.html#cite.0@tenenbaum:2000:isomap">6</a>] uses a kNN graph, geodesic
+distances, and classical scaling; TRNMap [<a id="x3-8007"></a><a href="bibliography.html#cite.0@vathy:2008:trnmap">4</a>] replaces the kNN graph by a
+topology representing network; HDBSCAN* [<a id="x3-8008"></a><a href="bibliography.html#cite.0@campello:2013:hdbscan">7</a>] replaces Euclidean edge lengths
+by density-corrected ones before taking the minimal spanning tree; UMAP [<a id="x3-8009"></a><a href="bibliography.html#cite.0@mcinnes:2018:umap">8</a>]
+turns a kNN graph into fuzzy memberships and lays it out by stochastic gradient
+descent. The package follows the same modular structure, so that the stages can
+be exchanged freely.
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.3   </span> <a id="x3-90001.3"></a>What has changed since 2013</h3>
+<!-- l. 52 --><p class="noindent">The methods of the authors’ 2013 monograph [<a id="x3-9001"></a><a href="bibliography.html#cite.0@vathy:2013:book">1</a>] belong to a period in which
+graphs were mainly a tool for manifold learning and for clustering of moderate
+data sets. Three developments of the following years shape the extensions of this
+book.
+</p>
+<!-- l. 54 --><p class="noindent"><span class="paragraphHead"><a id="x3-10000"></a><span class="ec-lmbx-10x-x-109">Density enters the graph.</span></span>
+   The minimal spanning tree of Zahn [<a id="x3-10001"></a><a href="bibliography.html#cite.0@zahn:1971">9</a>] has a well-known weakness: one
+dense chain of samples suffices to merge two groups. HDBSCAN* [<a href="bibliography.html#cite.0@campello:2013:hdbscan">7</a>, <a id="x3-10002"></a><a href="bibliography.html#cite.0@campello:2015:hdbscan">10</a>]
+corrects each edge length by the local density of its end points before taking
+the tree and selects the clusters that persist over the widest range of
+density levels. Its validity counterpart DBCV [<a id="x3-10003"></a><a href="bibliography.html#cite.0@moulavi:2014:dbcv">11</a>] scores partitions with the
+same density-corrected trees. Density peaks clustering [<a id="x3-10004"></a><a href="bibliography.html#cite.0@rodriguez:2014:dpc">12</a>] links every
+sample to its nearest denser neighbor, which again yields a tree. These
+methods are treated together with the hybrid MST–Gath–Geva algorithm in
+chapter <a href="04-clustering-with-spanning-trees.html#x6-500004">4</a>.
+</p>
+<!-- l. 56 --><p class="noindent"><span class="paragraphHead"><a id="x3-11000"></a><span class="ec-lmbx-10x-x-109">Graphs become large.</span></span>
+   Community detection algorithms developed for networks—the Louvain
+method [<a id="x3-11001"></a><a href="bibliography.html#cite.0@blondel:2008:louvain">13</a>] and its successor Leiden [<a id="x3-11002"></a><a href="bibliography.html#cite.0@traag:2019:leiden">14</a>]—scale to millions of nodes and were
+adopted for clustering kNN graphs of data, most visibly in single-cell biology [<a id="x3-11003"></a><a href="bibliography.html#cite.0@levine:2015:phenograph">15</a>].
+                                                                     
+
+                                                                     
+Approximate nearest neighbor search with navigable small-world graphs [<a id="x3-11004"></a><a href="bibliography.html#cite.0@malkov:2020:hnsw">16</a>] and
+nearest-neighbor descent [<a id="x3-11005"></a><a href="bibliography.html#cite.0@dong:2011:nndescent">17</a>] made kNN graphs of millions of samples
+routine. Chapter <a href="05-shared-neighbors-densities-and-communities.html#x7-690005">5</a> shows how these methods relate to the shared-neighbor
+similarities of Jarvis and Patrick [<a id="x3-11006"></a><a href="bibliography.html#cite.0@jarvis:1973">18</a>] and of the fuzzy neighborhood similarity
+[<a id="x3-11007"></a><a href="bibliography.html#cite.0@vathy:2007:jp">3</a>].
+</p>
+<!-- l. 58 --><p class="noindent"><span class="paragraphHead"><a id="x3-12000"></a><span class="ec-lmbx-10x-x-109">Neighbor embeddings take over visualization.</span></span>
+   t-SNE [<a id="x3-12001"></a><a href="bibliography.html#cite.0@vandermaaten:2008:tsne">19</a>] and UMAP [<a id="x3-12002"></a><a href="bibliography.html#cite.0@mcinnes:2018:umap">8</a>] produce maps with crisp clusters from a
+weighted kNN graph. Their success raised the question of how to
+judge a map; the co-ranking matrix [<a id="x3-12003"></a><a href="bibliography.html#cite.0@lee:2009:coranking">20</a>] and the area under the
+<!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>R</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub></math> curve
+[<a id="x3-12004"></a><a href="bibliography.html#cite.0@lee:2015:auc">21</a>] became standard summaries, and critical studies showed that these maps
+distort global structure in ways that are easy to over-interpret [<a id="x3-12005"></a><a href="bibliography.html#cite.0@kobak:2021:init">22</a>, <a id="x3-12006"></a><a href="bibliography.html#cite.0@chari:2023:specious">23</a>].
+Chapters <a href="06-visual-assessment-and-the-quality.html#x8-860006">6</a> and <a href="09-neighbor-graph-embeddings.html#x11-1280009">9</a> treat the measures and the methods; chapter <a href="10-comparative-studies-and-practical-guidance.html#x12-14100010">10</a> compares
+them with the topology-based maps of the monograph.
+</p><!-- l. 60 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.4   </span> <a id="x3-130001.4"></a>Notation</h3>
+<!-- l. 62 --><p class="noindent">The same symbols are used in all chapters, in the docstrings of the package, and in its
+documentation (table <a href="#x3-13001r1">1.1</a>). Samples are rows of the data matrix, as in scikit-learn.
+Index <!-- l. 62 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+runs over samples when clusters are discussed; for pairwise quantities the indices
+<!-- l. 62 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></math>
+denote samples or nodes, as stated in each section.
+</p>
+<div class="table">
+<!-- l. 64 --><p class="indent"> </p><figure class="float">
+<a id="x3-13001r1"></a>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Table 1.1. </span></span><span class="content"><span class="ec-lmr-10">Notation used throughout the book.</span> </span></figcaption><!-- tex4ht:label?: x3-13001r1  -->
+<table class="tabular" id="TBL-3"><colgroup id="TBL-3-1g"><col id="TBL-3-1"/><col id="TBL-3-2"/><col id="TBL-3-3"/></colgroup><tr id="TBL-3-1-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-1-1" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">Symbol                                                                                                                                                                                                                 </span></td><td class="td11" id="TBL-3-1-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">Meaning</span> </p> </td><td class="td10" id="TBL-3-1-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">In the code                       </span></td>
+</tr><tr id="TBL-3-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-2-1" style="text-align:left; white-space:nowrap;"><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math><span class="ec-lmr-10">, </span><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>D</mi></math> </td><td class="td11" id="TBL-3-2-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">number
+  of
+  samples,
+  number
+  of
+  features</span> </p> </td><td class="td10" id="TBL-3-2-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmtt-10">X.shape                 </span></td>
+</tr><tr id="TBL-3-3-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-3-1" style="text-align:left; white-space:nowrap;"><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>X</mi></mstyle></math><span class="ec-lmr-10">, </span><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>k</mi></mrow></msub></math> </td><td class="td11" id="TBL-3-3-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">data
+  matrix</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi><mo class="MathClass-bin" stretchy="false">×</mo><mi>D</mi></mrow></math><span class="ec-lmr-10">,</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math><span class="ec-lmr-10">-th
+  sample</span> </p> </td><td class="td10" id="TBL-3-3-3" style="text-align:left; white-space:nowrap;"><span class="ec-lmtt-10">X</span><span class="ec-lmr-10">, </span><span class="ec-lmtt-10">X[k]                  </span></td>
+</tr><tr id="TBL-3-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-4-1" style="text-align:left; white-space:nowrap;"><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math><span class="ec-lmr-10">, </span><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle><mi>i</mi></mrow></math> </td><td class="td11" id="TBL-3-4-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">number
+  of
+  representatives
+  (nodes),
+  codebook
+  vector
+  of
+  node</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> </p></td><td class="td10" id="TBL-3-4-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmtt-10">n_nodes</span><span class="ec-lmr-10">, </span><span class="ec-lmtt-10">nodes_[i]       </span></td>
+</tr><tr id="TBL-3-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-5-1" style="text-align:left; white-space:nowrap;"><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="script"><mi>G</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mi>V</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>E</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </td><td class="td11" id="TBL-3-5-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">graph
+  with
+  vertices</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi> </mrow></math>
+<span class="ec-lmr-10">and
+  edges</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>E</mi></math> </p></td><td class="td10" id="TBL-3-5-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">sparse </span><span class="ec-lmtt-10">adjacency_        </span></td>
+</tr><tr id="TBL-3-6-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-6-1" style="text-align:left; white-space:nowrap;"><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math> </td><td class="td11" id="TBL-3-6-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">Euclidean
+  distance</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></mrow><mo fence="true" form="postfix">‖</mo></mrow></math>
+<span class="ec-lmr-10">(or
+  between
+  nodes)</span> </p> </td><td class="td10" id="TBL-3-6-3" style="text-align:left; white-space:nowrap;"> </td>
+</tr><tr id="TBL-3-7-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-7-1" style="text-align:left; white-space:nowrap;"><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>δ</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math> </td><td class="td11" id="TBL-3-7-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">graph
+  (geodesic)
+  distance,
+  length
+  of
+  the
+  shortest
+  path</span> </p> </td><td class="td10" id="TBL-3-7-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmtt-10">dist_matrix_            </span></td>
+</tr><tr id="TBL-3-8-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-8-1" style="text-align:left; white-space:nowrap;"><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="script"><mi>N</mi></mstyle><mi>k</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>i</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </td><td class="td11" id="TBL-3-8-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">set
+  of
+  the</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+<span class="ec-lmr-10">nearest
+  neighbors
+  of
+  sample</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> </p></td><td class="td10" id="TBL-3-8-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmtt-10">knn_indices             </span></td>
+</tr><tr id="TBL-3-9-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-9-1" style="text-align:left; white-space:nowrap;"><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math><span class="ec-lmr-10">, </span><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>C</mi></mrow><mrow><mi>l</mi></mrow></msub></math> </td><td class="td11" id="TBL-3-9-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">number
+  of
+  clusters,</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>l</mi></math><span class="ec-lmr-10">-th
+  cluster</span> </p> </td><td class="td10" id="TBL-3-9-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmtt-10">n_clusters_</span><span class="ec-lmr-10">, </span><span class="ec-lmtt-10">labels_     </span></td>
+</tr><tr id="TBL-3-10-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-10-1" style="text-align:left; white-space:nowrap;"><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>μ</mi></mrow><mrow><mi mathvariant="italic">ik</mi></mrow></msub></math><span class="ec-lmr-10">, </span><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>F</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub></math> </td><td class="td11" id="TBL-3-10-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">membership
+  of
+  sample</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+<span class="ec-lmr-10">in
+  cluster</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math><span class="ec-lmr-10">,
+  fuzzy
+  covariance
+  matrix</span> </p> </td><td class="td10" id="TBL-3-10-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmtt-10">membership_</span><span class="ec-lmr-10">, </span><span class="ec-lmtt-10">covariances_</span></td>
+</tr><tr id="TBL-3-11-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-11-1" style="text-align:left; white-space:nowrap;"><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>q</mi></math><span class="ec-lmr-10">, </span><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>i</mi></mrow></math> </td><td class="td11" id="TBL-3-11-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">dimension
+  of
+  the
+  map,
+  map
+  position
+  of
+  sample
+  or
+  node</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> </p></td><td class="td10" id="TBL-3-11-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmtt-10">embedding_              </span></td>
+</tr><tr id="TBL-3-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-12-1" style="text-align:left; white-space:nowrap;"><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup></math><span class="ec-lmr-10">, </span><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math> </td><td class="td11" id="TBL-3-12-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">dissimilarity
+  in
+  the
+  input
+  space,
+  distance
+  in
+  the
+  map</span> </p> </td><td class="td10" id="TBL-3-12-3" style="text-align:left; white-space:nowrap;"> </td>
+</tr><tr id="TBL-3-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-13-1" style="text-align:left; white-space:nowrap;"><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>ρ</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math><span class="ec-lmr-10">, </span><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>r</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math> </td><td class="td11" id="TBL-3-13-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">rank
+  of</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>j</mi></math>
+<span class="ec-lmr-10">among
+  the
+  neighbors
+  of</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>
+<span class="ec-lmr-10">in
+  the
+  input
+  space,
+  in
+  the
+  map</span> </p> </td><td class="td10" id="TBL-3-13-3" style="text-align:left; white-space:nowrap;"> </td>
+</tr><tr id="TBL-3-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-14-1" style="text-align:left; white-space:nowrap;"><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>t</mi></math><span class="ec-lmr-10">, </span><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>t</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub></math> </td><td class="td11" id="TBL-3-14-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">iteration
+  counter,
+  number
+  of
+  iterations
+  of
+  an
+  online
+  algorithm</span> </p> </td><td class="td10" id="TBL-3-14-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmtt-10">max_iter                </span></td>
+</tr><tr id="TBL-3-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-3-15-1" style="text-align:left; white-space:nowrap;"><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>g</mi></mrow><mrow><mi>i</mi></mrow></msub></math><span class="ec-lmr-10">, </span><!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>g</mi></mrow><mrow><mi>f</mi></mrow></msub></math> </td><td class="td11" id="TBL-3-15-2" style="text-align:left;"> <!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">initial
+  and
+  final
+  value
+  of
+  a
+  parameter
+  with
+  schedule</span>
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>g</mi></mrow><mrow><mi>i</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>g</mi></mrow><mrow><mi>f</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>g</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mi>t</mi><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>t</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub></mrow></msup></mrow></math> </p> </td><td class="td10" id="TBL-3-15-3" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-10">tuples </span><span class="ec-lmtt-10">(gi, gf)           </span></td>
+</tr></table>
+</figure>
+</div>
+<h3 class="sectionHead"><span class="titlemark">1.5   </span> <a id="x3-140001.5"></a>A first example</h3>
+<!-- l. 91 --><p class="noindent">The package follows the conventions of scikit-learn [<a id="x3-14001"></a><a href="bibliography.html#cite.0@pedregosa:2011:sklearn">24</a>]: estimators are configured
+in the constructor, fitted with <span class="ec-lmtt-10x-x-109">fit</span>, and expose their results as attributes
+with a trailing underscore. Graphs are SciPy sparse matrices [<a id="x3-14002"></a><a href="bibliography.html#cite.0@virtanen:2020:scipy">25</a>], so
+that the routines of <span class="ec-lmtt-10x-x-109">scipy.sparse.csgraph </span>and NetworkX [<a id="x3-14003"></a><a href="bibliography.html#cite.0@hagberg:2008:networkx">26</a>] apply
+directly. The following lines build a topology representing network of a
+two-dimensional manifold, map it to the plane with TRNMap, and cluster
+a toy data set with the hybrid MST–Gath–Geva algorithm and with
+HDBSCAN*:
+</p>
+<!-- l. 93 -->
+<pre class="lstlisting" id="listing-1"><span class="label"><a id="x3-14004r1"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">from</span></span><span style="color:#000000"> <span class="ec-lmtt-9">graphclust</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">import</span></span><span style="color:#000000"> <span class="ec-lmtt-9">TRNMap, HybridMSTGG, HDBSCANStar</span> 
+</span><span class="label"><a id="x3-14005r2"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">from</span></span><span style="color:#000000"> <span class="ec-lmtt-9">graphclust.datasets</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">import</span></span><span style="color:#000000"> <span class="ec-lmtt-9">make_s_curve, make_chainlink</span> 
+</span><span class="label"><a id="x3-14006r3"></a></span> 
+<span class="label"><a id="x3-14007r4"></a></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">t = make_s_curve(2000, random_state=0)</span> 
+</span><span class="label"><a id="x3-14008r5"></a></span><span style="color:#000000"><span class="ec-lmtt-9">tm</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= TRNMap(n_nodes=150, random_state=0).fit(X)</span> 
+</span><span class="label"><a id="x3-14009r6"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">tm</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">nodes_</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">shape</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">tm.adjacency_.nnz // 2, tm.embedding_.shape)</span> 
+</span><span class="label"><a id="x3-14010r7"></a></span> 
+<span class="label"><a id="x3-14011r8"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Xc</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">yc = make_chainlink()</span> 
+</span><span class="label"><a id="x3-14012r9"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">HybridMSTGG</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">max_clusters</span></span><span style="color:#000000"><span class="ec-lmtt-9">=4,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">lambda_=2.5).fit(Xc).labels_)</span> 
+</span><span class="label"><a id="x3-14013r10"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">HDBSCANStar</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">min_cluster_size</span></span><span style="color:#000000"><span class="ec-lmtt-9">=8)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">Xc</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">labels_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span></pre>
+<!-- l. 106 --><p class="indent">   The estimators can be combined with the rest of the scientific Python stack:
+every mapping returns a NumPy array, every clusterer returns labels, and the
+quality measures of chapter <a href="06-visual-assessment-and-the-quality.html#x8-860006">6</a> accept data matrices as well as precomputed
+distance matrices.
+</p><!-- l. 108 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.6   </span> <a id="x3-150001.6"></a>How the book is organized</h3>
+<!-- l. 110 --><p class="noindent">Chapter <a href="02-graphs-from-data.html#x4-170002">2</a> introduces the graphs that can be built from data and the distances
+they induce. Chapter <a href="03-vector-quantization-and-topology-learning.html#x5-320003">3</a> treats vector quantization and topology learning, which
+produce a graph of representatives. Chapters <a href="04-clustering-with-spanning-trees.html#x6-500004">4</a> and <a href="05-shared-neighbors-densities-and-communities.html#x7-690005">5</a> are devoted to clustering:
+first with spanning trees and density hierarchies, then with shared neighbors,
+densities, spectra, and communities. Chapter <a href="06-visual-assessment-and-the-quality.html#x8-860006">6</a> explains how to see whether
+data contain clusters at all and how to measure the quality of a map.
+Chapters 7 to 9 present the mapping methods in three families: distance- and
+neighborhood-preserving maps, topology-based maps that use graph
+distances, and neighbor-graph embeddings. Chapter <a href="10-comparative-studies-and-practical-guidance.html#x12-14100010">10</a> compares the methods
+systematically and summarizes practical advice. The appendices list the
+                                                                     
+
+                                                                     
+programming interface, relate the package to the MATLAB toolbox, and index
+the example scripts.
+</p><!-- l. 112 --><p class="indent">   Each chapter follows the same pattern: a roadmap, the idea in plain words
+with a concept figure, the theory with one algorithm box and one summary box
+per method, the use of the method in <span class="ec-lmtt-10x-x-109">graphclust</span>, examples on data with known
+structure, and pointers to further reading.
+</p><!-- l. 114 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.7   </span> <a id="x3-160001.7"></a>Further reading</h3>
+<!-- l. 116 --><p class="noindent">Jain and Dubes [<a id="x3-16001"></a><a href="bibliography.html#cite.0@jain:1988:book">27</a>] remains a thorough introduction to clustering, including its
+graph-theoretic side; Jain’s later survey [<a id="x3-16002"></a><a href="bibliography.html#cite.0@jain:2010:50years">28</a>] puts the field in perspective. The
+monograph of Lee and Verleysen [<a id="x3-16003"></a><a href="bibliography.html#cite.0@lee:2007:book">29</a>] covers nonlinear dimensionality reduction
+with an emphasis on distance and topology preservation, which is the
+viewpoint of chapters <a href="07-distance-and-neighborhood-preserving-maps.html#x9-990007">7</a> and <a href="08-topology-preserving-maps.html#x10-1130008">8</a>. Von Luxburg’s tutorial [<a id="x3-16004"></a><a href="bibliography.html#cite.0@luxburg:2007:tutorial">30</a>] is the standard
+introduction to spectral methods, and Fortunato’s review [<a id="x3-16005"></a><a href="bibliography.html#cite.0@fortunato:2010:community">31</a>] to community
+detection.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch1.html"></a> </p>
+<nav class='pager'><a class='prev' href='preface.html'><small>Previous</small>Preface</a><a class='next' href='02-graphs-from-data.html'><small>Next</small>Graphs from data</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x3-70001.1'>1.1 Why graphs</a></li><li><a href='#x3-80001.2'>1.2 The pipeline</a></li><li><a href='#x3-90001.3'>1.3 What has changed since 2013</a></li><li><a href='#x3-130001.4'>1.4 Notation</a></li><li><a href='#x3-140001.5'>1.5 A first example</a></li><li><a href='#x3-150001.6'>1.6 How the book is organized</a></li><li><a href='#x3-160001.7'>1.7 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Ágnes Vathy-Fogarassy and János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../graphclust-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">graphclust</a> (MIT) · <code>pip install graphclust</code></footer>
+</body>
+</html>

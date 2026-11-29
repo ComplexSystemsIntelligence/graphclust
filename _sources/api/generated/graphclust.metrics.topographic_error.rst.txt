@@ -1,0 +1,12 @@
+﻿graphclust.metrics.topographic\_error
+=====================================
+
+.. currentmodule:: graphclust.metrics
+
+.. autofunction:: topographic_error
+
+.. include:: graphclust.metrics.topographic_error.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

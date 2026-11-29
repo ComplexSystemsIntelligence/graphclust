@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>5 Shared neighbors, densities, and communities · Graph-Based Clustering and Data Visualization in Python</title>
+<meta name="description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<meta name="author" content="Ágnes Vathy-Fogarassy, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/graphclust/book/05-shared-neighbors-densities-and-communities.html" />
+<meta property="og:title" content="5 Shared neighbors, densities, and communities · Graph-Based Clustering and Data Visualization in Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/graphclust/book/05-shared-neighbors-densities-and-communities.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/graphclust/book/cover.png" />
+<meta property="og:description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Graph-Based Clustering and Data Visualization in Python</b><small>The graphclust toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../graphclust-book.pdf'>PDF</a><a href='../graphclust-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/'>All books</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-graphs-as-a-language-for.html'><span class='num'>1</span>Graphs as a language for data</a></li><li><a href='02-graphs-from-data.html'><span class='num'>2</span>Graphs from data</a></li><li><a href='03-vector-quantization-and-topology-learning.html'><span class='num'>3</span>Vector quantization and topology learning</a></li><li><a href='04-clustering-with-spanning-trees.html'><span class='num'>4</span>Clustering with spanning trees</a></li><li class='current'><a href='05-shared-neighbors-densities-and-communities.html'><span class='num'>5</span>Shared neighbors, densities, and communities</a></li><li><a href='06-visual-assessment-and-the-quality.html'><span class='num'>6</span>Visual assessment and the quality of maps</a></li><li><a href='07-distance-and-neighborhood-preserving-maps.html'><span class='num'>7</span>Distance- and neighborhood-preserving maps</a></li><li><a href='08-topology-preserving-maps.html'><span class='num'>8</span>Topology-preserving maps</a></li><li><a href='09-neighbor-graph-embeddings.html'><span class='num'>9</span>Neighbor-graph embeddings</a></li><li><a href='10-comparative-studies-and-practical-guidance.html'><span class='num'>10</span>Comparative studies and practical guidance</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-matlab-toolbox-to.html'><span class='num'>B</span>From the MATLAB toolbox to graphclust</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 5</span><br/><a id="x7-690005"></a>Shared neighbors, densities, and communities</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Two samples that share many neighbors probably belong to the same cluster,
+whatever the density of the region they are in. This chapter builds clustering
+methods on that idea: Jarvis–Patrick clustering with its crisp threshold, the fuzzy
+neighborhood similarity that softens the threshold and propagates it to neighbors
+of neighbors, shared-neighbor density clustering, and density peaks. It
+then turns to methods that partition the whole neighborhood graph at
+once—normalized spectral clustering and modularity-based community
+detection with Louvain and Leiden—and shows that the edge weights of the
+popular PhenoGraph construction are the first-order fuzzy neighborhood
+similarity.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">5.1   </span> <a id="x7-700005.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">Distance thresholds fail when clusters differ in density: a radius that
+separates two dense groups shatters a sparse one. Counting shared
+neighbors removes the absolute scale. Inside a cluster, dense or sparse, the
+<!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+nearest neighbors of two adjacent samples overlap strongly; across a gap
+they hardly overlap, because each sample finds its neighbors on its own
+side (fig. <a href="#x7-70003r1">5.1</a>). Jarvis and Patrick [<a id="x7-70001"></a><a href="bibliography.html#cite.0@jarvis:1973">18</a>] turned this into a clustering rule
+in 1973. Its weakness is the crisp integer threshold on the number of
+shared neighbors, which makes the result jump as the threshold changes.
+The fuzzy neighborhood similarity [<a id="x7-70002"></a><a href="bibliography.html#cite.0@vathy:2007:jp">3</a>] replaces the count by a share in
+<!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math> and
+extends it beyond the direct neighbors; the resulting dissimilarity can be fed to
+any distance-based tool.
+</p>
+<figure class="figure">
+<!-- l. 11 --><p class="noindent"><img alt="Figure 5.1" src="main_web7x.svg"/>
+<a id="x7-70003r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 5.1.  </span></span><span class="content"><span class="ec-lmr-10">Shared  neighbors  are  independent  of  density.  The  overlap  of  the</span>
+<!-- l. 28 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math><span class="ec-lmr-10">-nearest-neighbor
+sets is large inside each group, dense or sparse, and small across the gap.</span>
+</span></figcaption><!-- tex4ht:label?: x7-70003r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">5.2   </span> <a id="x7-710005.2"></a>Theory</h3>
+<!-- l. 34 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">5.2.1   </span> <a id="x7-720005.2.1"></a>Jarvis–Patrick clustering</h4>
+<!-- l. 36 --><p class="noindent">Let <!-- l. 36 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>A</mi></mrow><mrow><mi>i</mi></mrow></msub></math> be the set
+of the <!-- l. 36 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> nearest
+neighbors of <!-- l. 36 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub></math>
+and <!-- l. 36 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>m</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mrow><mo fence="true" form="prefix"> |</mo><mrow><msub><mrow><mi>A</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">∩</mo><msub><mrow><mi>A</mi></mrow><mrow><mi>j</mi></mrow></msub></mrow><mo fence="true" form="postfix">|</mo></mrow></mrow></math>
+the number of shared neighbors. Jarvis–Patrick clustering links
+<!-- l. 36 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub></math> and
+<!-- l. 36 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></math> if
+</p><table class="equation"><tr><td>
+<!-- l. 37 --><p class="indent">
+</p><!-- l. 37 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x7-72001r1"></mstyle><!-- endlabel --><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">∈</mo><msub><mrow><mi>A</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">∈</mo><msub><mrow><mi>A</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mi>m</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">≥</mo><mi>l</mi><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(5.1)</td></tr></table>
+<!-- l. 40 --><p class="indent">   and takes the connected components of the resulting graph as
+clusters. Samples left without links are outliers. The method handles
+different densities and shapes and needs no number of clusters, but
+<!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> and
+<!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>l</mi></math>
+are both integers with a strong influence: a small change of
+<!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>l</mi></math>
+can split a cluster or merge two, and the decision is restricted to direct
+                                                                     
+
+                                                                     
+neighbors.
+</p><!-- l. 42 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">5.2.2   </span> <a id="x7-730005.2.2"></a>Fuzzy neighborhood similarity</h4>
+<!-- l. 44 --><p class="noindent">Vathy-Fogarassy, Kiss, and Abonyi [<a id="x7-73001"></a><a href="bibliography.html#cite.0@vathy:2007:jp">3</a>] soften the rule in two ways. First, the
+count is replaced by the share of common neighbors in the union of the neighbor
+sets, the Jaccard index </p><table class="equation"><tr><td>
+<!-- l. 45 --><p class="indent">
+</p><!-- l. 45 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x7-73002r2"></mstyle><!-- endlabel --><msubsup><mrow><mi>s</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow> <mrow><mo fence="true" form="prefix"> |</mo><mrow><msub><mrow><mi>A</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">∩</mo><msub><mrow><mi>A</mi></mrow><mrow><mi>j</mi></mrow></msub></mrow><mo fence="true" form="postfix">|</mo></mrow> </mrow>
+<mrow> <mrow><mo fence="true" form="prefix"> |</mo><mrow><msub><mrow><mi>A</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">∪</mo><msub><mrow><mi>A</mi></mrow><mrow><mi>j</mi></mrow></msub></mrow><mo fence="true" form="postfix">|</mo></mrow> </mrow></mfrac><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(5.2)</td></tr></table>
+<!-- l. 48 --><p class="indent">   a similarity in <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>
+that equals one for identical neighborhoods; thresholding it at different levels replaces
+the integer <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>l</mi></math>
+by a continuous parameter. Second, the neighborhood is widened step by step. The
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi></math>-order neighborhood
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mi>A</mi></mrow><mrow><mi>i</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>r</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup></math> contains the
+members of <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mi>A</mi></mrow><mrow><mi>i</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>r</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup></math> and
+all their <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> nearest
+neighbors; with <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mrow><mi>A</mi></mrow><mrow><mi>i</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>A</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">∪</mo><mo class="MathClass-open" stretchy="false">{</mo><mi>i</mi><mo class="MathClass-close" stretchy="false">}</mo></mrow></math>
+it grows like a breadth-first search on the kNN graph. The similarities of the
+orders are combined by a first-order filter, </p><table class="equation"><tr><td>
+<!-- l. 49 --><p class="indent">
+</p><!-- l. 49 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x7-73003r3"></mstyle><!-- endlabel --><msubsup><mrow><mi>s</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>r</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mi>α</mi><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><msubsup><mrow><mi>s</mi></mrow><mrow>
+<mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>r</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>α</mi><mspace class="thinspace" width="0.17em"></mspace><mfrac><mrow> <mrow><mo fence="true" form="prefix"> |</mo><mrow><msubsup><mrow><mi>A</mi></mrow><mrow><mi>i</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>r</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup> <mo class="MathClass-bin" stretchy="false">∩</mo><msubsup><mrow><mi>A</mi></mrow><mrow><mi>j</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>r</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup></mrow><mo fence="true" form="postfix">|</mo></mrow> </mrow>
+<mrow> <mrow><mo fence="true" form="prefix"> |</mo><mrow><msubsup><mrow><mi>A</mi></mrow><mrow><mi>i</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>r</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup> <mo class="MathClass-bin" stretchy="false">∪</mo><msubsup><mrow><mi>A</mi></mrow><mrow><mi>j</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>r</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup></mrow><mo fence="true" form="postfix">|</mo></mrow> </mrow></mfrac><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msubsup><mrow><mi>s</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(5.3)</td></tr></table>
+<!-- l. 52 --><p class="indent">   for <!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>r</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub></mrow></math>
+(algorithm <a href="#x7-73004r1">5.1</a>). Higher orders let samples that are not direct neighbors but belong
+to the same region become similar, which makes clusters more compact; the filter
+parameter <!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>α</mi></math>
+controls how much the wider neighborhoods count. The matrix
+<!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>S</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">[</mo><msub><mrow><mi>s</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-close" stretchy="false">]</mo></mrow></math> is symmetric, and
+<!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>D</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>S</mi></mstyle></mrow></math> is a dissimilarity.
+Because <!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mrow><mi>s</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>r</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mi>α</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><msub><mrow><mi>r</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub></mrow></msup></mrow></math>
+off the diagonal, the dissimilarities of a run lie in a narrow band (for
+<!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.2</mn></mrow></math>,
+<!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>r</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>3</mn></mrow></math> above
+<!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.512</mn></mrow></math>);
+only their order matters for hierarchical clustering.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web8x.svg"/><a id="x7-73004r1"></a><a id="x7-73005r4"></a><a id="x7-73006r1"></a><a id="x7-73007r2"></a><a id="x7-73008r3"></a><a id="x7-73009r4"></a><a id="x7-73010r5"></a>
+</p><!-- l. 68 --><p class="indent">   The dissimilarity can be used by every method that accepts one: hierarchical
+clustering, whose dendrogram suggests the threshold that separates the clusters; MDS,
+which shows the cluster structure in the plane (chapter <a href="07-distance-and-neighborhood-preserving-maps.html#x9-990007">7</a>); and VAT (chapter <a href="06-visual-assessment-and-the-quality.html#x8-860006">6</a>).
+With <!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>r</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>
+and <!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>,
+                                                                     
+
+                                                                     
+eq. (<a href="#x7-73003r3">5.3</a>) reduces to the Jaccard index eq. (<a href="#x7-73002r2">5.2</a>). The same quantity, computed
+only for pairs linked in the kNN graph, became the edge weight of the
+PhenoGraph method [<a id="x7-73011"></a><a href="bibliography.html#cite.0@levine:2015:phenograph">15</a>], which clusters such graphs by modularity and is
+widely used in single-cell biology.
+</p>
+<div class="box summarybox">
+<!-- l. 70 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Fuzzy neighborhood similarity</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Measures similarity by the share of common neighbors, independent of
+     density; extends it to <!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi></math>-order
+     neighborhoods with a first-order filter.
+     </li>
+<li class="itemize">Parameters: <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+     (small values separate clusters better), <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>r</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub></math>
+     (higher values give more compact clusters), <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>α</mi></math>
+     (weight of the wider neighborhoods).
+     </li>
+<li class="itemize"><!-- l. 74 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>S</mi></mstyle></mrow></math>
+     feeds  hierarchical  clustering,  MDS,  and  VAT;  outliers  have  low
+     similarity to everything and stand out.</li></ul>
+</div>
+<!-- l. 78 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">5.2.3   </span> <a id="x7-740005.2.3"></a>Shared-neighbor density clustering</h4>
+<!-- l. 80 --><p class="noindent">Ertöz, Steinbach, and Kumar [<a id="x7-74001"></a><a href="bibliography.html#cite.0@ertoz:2003:snn">60</a>] combine shared neighbors with the
+core-point idea of DBSCAN [<a id="x7-74002"></a><a href="bibliography.html#cite.0@ester:1996:dbscan">58</a>]. The SNN similarity of two samples is
+<!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>m</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math>
+if they are in each other’s neighbor lists and zero otherwise; the SNN
+density of a sample is the number of samples with similarity at least
+<!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝜀</mi></math>. Samples with
+                                                                     
+
+                                                                     
+density at least <!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="normal"><mi>MinPts</mi></mstyle></math>
+are core samples; core samples linked by similarity
+<!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-rel" stretchy="false">≥</mo><mi>𝜀</mi></mrow></math> form the
+clusters, non-core samples join their most similar core sample if that similarity
+reaches <!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝜀</mi></math>,
+and the rest is noise. The method finds clusters of different density in high
+dimension, where distances concentrate and density thresholds are hard to
+set.
+</p><!-- l. 82 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">5.2.4   </span> <a id="x7-750005.2.4"></a>Density peaks</h4>
+<!-- l. 84 --><p class="noindent">Rodriguez and Laio [<a id="x7-75001"></a><a href="bibliography.html#cite.0@rodriguez:2014:dpc">12</a>] characterize every sample by two numbers: its local density
+<!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>ρ</mi></mrow><mrow><mi>i</mi></mrow></msub></math>, for example
+<!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><mtext class="qopname"> exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-bin" stretchy="false">−</mo><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mn>2</mn></mrow></msubsup><mo class="MathClass-bin" stretchy="false">∕</mo><msubsup><mrow><mi>d</mi></mrow><mrow><mi>c</mi></mrow><mrow><mn>2</mn></mrow></msubsup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> with a cutoff
+<!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>d</mi></mrow><mrow><mi>c</mi></mrow></msub></math>, and the
+distance <!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>δ</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><mtext class="qopname"> min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mi>j</mi><mo class="MathClass-punc" stretchy="false">:</mo><msub><mrow><mi>ρ</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-rel" stretchy="false">&gt;</mo><msub><mrow><mi>ρ</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow></msub><msub><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></mrow></math>
+to the nearest sample of higher density. Cluster centers
+are local density maxima and therefore have both a large
+<!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>ρ</mi></mrow><mrow><mi>i</mi></mrow></msub></math> and an unusually large
+<!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>δ</mi></mrow><mrow><mi>i</mi></mrow></msub></math>; they stand out in
+the <span class="ec-lmri-10x-x-109">decision graph </span>of <!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>δ</mi></math>
+against <!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>ρ</mi></math>.
+Every other sample inherits the label of its nearest denser neighbor, processed in
+order of decreasing density. The links to the nearest denser neighbor form a
+spanning forest whose roots are the density peaks, so density peaks clustering is
+another tree method; the choice of the centers replaces the choice of edges to
+cut.
+</p><!-- l. 86 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">5.2.5   </span> <a id="x7-760005.2.5"></a>Spectral clustering</h4>
+<!-- l. 88 --><p class="noindent">Spectral methods partition a weighted graph by its eigenvectors. With an affinity
+matrix <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>A</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">[</mo><msub><mrow><mi>a</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-close" stretchy="false">]</mo></mrow></math> and
+degrees <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>g</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></mrow></math>,
+the normalized cut objective of Shi and Malik [<a id="x7-76001"></a><a href="bibliography.html#cite.0@shi:2000:ncut">61</a>] leads to the leading eigenvectors
+                                                                     
+
+                                                                     
+of <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mstyle mathvariant="bold"><mi>G</mi></mstyle></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></msup><mstyle mathvariant="bold"><mi>A</mi></mstyle><msup><mrow><mstyle mathvariant="bold"><mi>G</mi></mstyle></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></msup></mrow></math>,
+<!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>G</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> diag</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>g</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.
+Ng, Jordan, and Weiss [<a id="x7-76002"></a><a href="bibliography.html#cite.0@ng:2002:spectral">62</a>] normalize the rows of the
+<!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math>
+leading eigenvectors and cluster them with k-means: if the graph had
+<!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math>
+disconnected components, the rows would collapse to
+<!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math>
+orthogonal points. Zelnik-Manor and Perona [<a id="x7-76003"></a><a href="bibliography.html#cite.0@zelnik:2004:selftuning">63</a>] choose a local scale
+<!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>σ</mi></mrow><mrow><mi>i</mi></mrow></msub></math> for every sample (the
+distance to its <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>-th
+neighbor) and use <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-bin" stretchy="false">−</mo><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mn>2</mn></mrow></msubsup><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>σ</mi></mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mi>σ</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+on the kNN graph, which handles clusters of different density.
+The number of clusters can be read from the spectrum:
+<!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> weakly connected groups
+produce <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> eigenvalues of
+the normalized Laplacian <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>λ</mi></mrow><mrow><mi>l</mi></mrow></msub></mrow></math>
+close to zero followed by a jump, the <span class="ec-lmri-10x-x-109">eigengap </span>[<a id="x7-76004"></a><a href="bibliography.html#cite.0@luxburg:2007:tutorial">30</a>].
+</p><!-- l. 90 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">5.2.6   </span> <a id="x7-770005.2.6"></a>Communities</h4>
+<!-- l. 92 --><p class="noindent">Network science measures the quality of a partition of a graph by its modularity
+</p><table class="equation"><tr><td>
+<!-- l. 93 --><p class="indent">
+</p><!-- l. 93 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x7-77001r4"></mstyle><!-- endlabel --><mi>Q</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mn>2</mn><mi>M</mi></mrow></mfrac><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> (</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><msub><mrow><mi>a</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mi>γ</mi><mfrac><mrow><msub><mrow><mi>g</mi></mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mi>g</mi></mrow><mrow><mi>j</mi></mrow></msub></mrow>
+<mrow><mn>2</mn><mi>M</mi></mrow></mfrac><mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> )</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><mspace class="thinspace" width="0.17em"></mspace><mo class="MathClass-open" stretchy="false">[</mo><msub><mrow><mi>ℓ</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>ℓ</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">]</mo><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mn>2</mn><mi>M</mi> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(5.4)</td></tr></table>
+<!-- l. 96 --><p class="indent">   the fraction of edge weight inside communities minus its expectation in
+                                                                     
+
+                                                                     
+a random graph with the same degrees [<a id="x7-77002"></a><a href="bibliography.html#cite.0@newman:2006:modularity">64</a>]; the resolution parameter
+<!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>γ</mi></math>
+shifts the preferred community size. The Louvain method [<a id="x7-77003"></a><a href="bibliography.html#cite.0@blondel:2008:louvain">13</a>] maximizes
+<!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>Q</mi></math>
+greedily by moving single nodes between communities and then aggregating
+communities into super-nodes, repeating both phases until no improvement is
+possible. Leiden [<a id="x7-77004"></a><a href="bibliography.html#cite.0@traag:2019:leiden">14</a>] adds a refinement phase that guarantees well-connected
+communities, which Louvain does not. Label propagation [<a id="x7-77005"></a><a href="bibliography.html#cite.0@raghavan:2007:lpa">65</a>] is a faster
+alternative without an explicit objective. Applied to a kNN graph of data, these
+methods give a clustering whose number of clusters follows from the graph and
+the resolution; the PhenoGraph construction first reweights the kNN edges by
+the Jaccard index eq. (<a href="#x7-73002r2">5.2</a>).
+</p>
+<div class="box summarybox">
+<!-- l. 98 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Global graph partitioning</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Spectral clustering embeds the samples with the leading eigenvectors
+     of the normalized affinity matrix; the eigengap suggests the number of
+     clusters.
+     </li>
+<li class="itemize">Louvain and Leiden maximize modularity on very large graphs; the
+     resolution controls the granularity.
+     </li>
+<li class="itemize">Both work on any neighborhood graph; Jaccard-weighted kNN graphs
+     (first-order fuzzy neighborhood similarity) are a robust default.</li></ul>
+</div>
+<!-- l. 106 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">5.3   </span> <a id="x7-780005.3"></a>Using it in graphclust</h3>
+<div class="box apibox">
+<!-- l. 108 --><p class="noindent"><span class="ec-lmtk-10x-x-109">graphclust.cluster</span>
+</p><!-- l. 109 --><p class="indent"> <span class="ec-lmtt-10x-x-109">JarvisPatrick(k=8, min_shared=4)</span>; <span class="ec-lmtt-10x-x-109">fuzzy_neighborhood_similarity(X,
+k=6, r_max=3, alpha=0.2)</span>; <span class="ec-lmtt-10x-x-109">FuzzyNeighborhoodClustering(n_clusters=None,
+k, r_max, alpha, linkage="single", distance_threshold=None) </span>with
+<span class="ec-lmtt-10x-x-109">similarity_ </span>and <span class="ec-lmtt-10x-x-109">linkage_matrix_</span>; <span class="ec-lmtt-10x-x-109">SharedNearestNeighborClustering(k=20,
+eps=7, min_pts=10)</span>; <span class="ec-lmtt-10x-x-109">DensityPeaks(n_clusters, density="gaussian" or "knn")</span>
+with <span class="ec-lmtt-10x-x-109">rho_</span>, <span class="ec-lmtt-10x-x-109">delta_</span>, <span class="ec-lmtt-10x-x-109">nearest_denser_</span>; <span class="ec-lmtt-10x-x-109">SpectralGraphClustering(n_clusters
+or "auto", affinity="self_tuning", "fuzzy" or "precomputed", k)</span>;
+<span class="ec-lmtt-10x-x-109">GraphCommunityClustering(k=15, graph="jaccard", method="louvain",
+"leiden", "label_propagation" or "greedy", resolution=1.0)</span>;
+<span class="ec-lmtt-10x-x-109">jaccard_knn_graph(X, k)</span>. Leiden uses the optional packages <span class="ec-lmtt-10x-x-109">leidenalg </span>and
+<span class="ec-lmtt-10x-x-109">igraph </span>(<span class="ec-lmtt-10x-x-109">pip install graphclust[leiden]</span>).
+</p>
+</div>
+<!-- l. 112 --><p class="indent">   The fuzzy neighborhood distances and the corresponding hierarchical
+clustering are obtained as follows:
+</p>
+<!-- l. 114 --><pre class="lstinputlisting" id="listing-5"><span class="label"><a id="x7-78002r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">S</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= fuzzy_neighborhood_similarity(X, k=6, r_max=3, alpha=0.2)</span> 
+</span><span class="label"><a id="x7-78003r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">D</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= 1.0 - S</span> 
+</span><span class="label"><a id="x7-78004r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">np</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fill_diagonal</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">D</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">0.0)</span> 
+</span><span class="label"><a id="x7-78005r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">fnc</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= FuzzyNeighborhoodClustering(k=6, r_max=3, alpha=0.2, linkage=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">single</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">distance_threshold=0.75).fit(X)</span> 
+</span><span class="label"><a id="x7-78006r31"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">clusters</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">fnc.n_clusters_,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">clustering rate:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">clustering_rate(y, fnc.labels_))</span></span>
+   </pre>
+<!-- l. 116 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">5.4   </span> <a id="x7-790005.4"></a>Examples</h3>
+<!-- l. 118 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">5.4.1   </span> <a id="x7-800005.4.1"></a>Jarvis–Patrick clustering of the Variety data</h4>
+<!-- l. 120 --><p class="noindent">Figure <a href="#x7-80001r2">5.2</a> shows Jarvis–Patrick clustering of the Variety data for four
+parameter pairs. The same data give six, six, three, and four groups; only
+<!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>12</mn></mrow></math>,
+                                                                     
+
+                                                                     
+<!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>l</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>8</mn></mrow></math>
+recovers the three clusters and the outlier, while
+<!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>12</mn></mrow></math>,
+<!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>l</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>6</mn></mrow></math>
+merges two clusters (74% correct).
+</p>
+<figure class="figure">
+<!-- l. 122 --><p class="noindent"><img alt="Figure 5.2" class="exfig" src="figures/04_neighborhoods/plot_01_jarvis_patrick_1.png"/> <a id="x7-80001r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 5.2. </span></span><span class="content"><span class="ec-lmr-10">Jarvis–Patrick clustering for four parameter settings. The number
+of  groups  and  the  treatment  of  the  outlier  change  abruptly  with  the  integer
+parameters.</span> </span></figcaption><!-- tex4ht:label?: x7-80001r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/04_neighborhoods/plot_01_jarvis_patrick.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/04_neighborhoods/plot_01_jarvis_patrick.html" target="_blank" rel="noopener">Example <code>plot_01_jarvis_patrick.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">5.4.2   </span> <a id="x7-810005.4.2"></a>Fuzzy neighborhood similarity of the Variety data</h4>
+<!-- l. 126 --><p class="noindent">With <!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>6</mn></mrow></math>,
+<!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>r</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>3</mn></mrow></math>, and
+<!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.2</mn></mrow></math>,
+MDS of the fuzzy neighborhood distances shows three compact groups and the
+outlier far from all of them, the VAT image shows three dark blocks and a single
+isolated sample, and the single linkage dendrogram has a long gap below
+<!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.75</mn></mrow></math> (fig. <a href="#x7-81001r3">5.3</a>). Cutting
+it there yields the three clusters and the outlier without a single error. The result is stable:
+for <!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> between 6
+and 15 and <!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>r</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub></math>
+between 2 and 4 the four-group cut of the dendrogram is
+correct in all but one setting; only very small neighborhoods
+(<!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>3</mn></mrow></math>) with high orders and
+very large ones with <!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>r</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>4</mn></mrow></math>
+merge groups.
+</p>
+<figure class="figure">
+<!-- l. 128 --><p class="noindent"><img alt="Figure 5.3" class="exfig" src="figures/04_neighborhoods/plot_02_fuzzy_similarity_1.png"/> <a id="x7-81001r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 5.3. </span></span><span class="content"><span class="ec-lmr-10">Fuzzy neighborhood distances of the Variety data, shown by MDS,
+by a VAT image, and by a single linkage dendrogram. The three clusters and the
+outlier are separated by all three views.</span> </span></figcaption><!-- tex4ht:label?: x7-81001r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/04_neighborhoods/plot_02_fuzzy_similarity.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/04_neighborhoods/plot_02_fuzzy_similarity.html" target="_blank" rel="noopener">Example <code>plot_02_fuzzy_similarity.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">5.4.3   </span> <a id="x7-820005.4.3"></a>The Wine data</h4>
+<!-- l. 132 --><p class="noindent">On the standardized Wine data (178 samples, 13 features, three
+cultivars) MDS of the Euclidean distances shows overlapping groups,
+whereas MDS of the fuzzy neighborhood distances pulls the cultivars
+apart (fig. <a href="#x7-82001r4">5.4</a>). Average linkage on the fuzzy neighborhood distances
+classifies 93.3% of the wines correctly. Jarvis–Patrick clustering with
+<!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">{</mo><mn>8</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>10</mn><mo class="MathClass-close" stretchy="false">}</mo></mrow></math> and
+<!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>l</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">{</mo><mn>2</mn><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>5</mn><mo class="MathClass-close" stretchy="false">}</mo></mrow></math>
+does not exceed 40%, because it breaks the cultivars into many small
+groups.
+</p>
+<figure class="figure">
+<!-- l. 134 --><p class="noindent"><img alt="Figure 5.4" class="exfig" src="figures/04_neighborhoods/plot_03_wine_1.png"/> <a id="x7-82001r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 5.4. </span></span><span class="content"><span class="ec-lmr-10">Euclidean and fuzzy neighborhood distances of the Wine data. The
+fuzzy neighborhood distances separate the three cultivars much better.</span> </span></figcaption><!-- tex4ht:label?: x7-82001r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/04_neighborhoods/plot_03_wine.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/04_neighborhoods/plot_03_wine.html" target="_blank" rel="noopener">Example <code>plot_03_wine.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">5.4.4   </span> <a id="x7-830005.4.4"></a>Shared-neighbor density and density peaks</h4>
+<!-- l. 138 --><p class="noindent">Figure <a href="#x7-83001r5">5.5</a> uses three groups whose spreads differ by a factor of four. SNN clustering
+(<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>15</mn></mrow></math>,
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>𝜀</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>5</mn></mrow></math>, MinPts
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>8</mn></mrow></math>) finds
+the three groups and labels five border samples as noise (98.7% correct). In the
+decision graph of density peaks three samples stand out with both high density
+and large distance to any denser sample; with them as centers, 99.5% of the
+samples are assigned correctly. The thin lines show the tree of nearest denser
+neighbors.
+</p>
+<figure class="figure">
+<!-- l. 140 --><p class="noindent"><img alt="Figure 5.5" class="exfig" src="figures/04_neighborhoods/plot_04_snn_density_peaks_1.png"/> <a id="x7-83001r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 5.5. </span></span><span class="content"><span class="ec-lmr-10">Shared-neighbor density clustering and density peaks on three groups
+of very different spread. The decision graph shows the three density peaks.</span> </span></figcaption><!-- tex4ht:label?: x7-83001r5  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/04_neighborhoods/plot_04_snn_density_peaks.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/04_neighborhoods/plot_04_snn_density_peaks.html" target="_blank" rel="noopener">Example <code>plot_04_snn_density_peaks.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">5.4.5   </span> <a id="x7-840005.4.5"></a>Spectral clustering and communities</h4>
+<!-- l. 144 --><p class="noindent">Two interleaved half-moons and a compact blob form the data of fig. <a href="#x7-84001r6">5.6</a>. The
+spectrum of the self-tuning affinity matrix has three eigenvalues equal to
+one before the jump, so the eigengap selects three clusters, which are
+recovered exactly. Louvain on the Jaccard-weighted 30-NN graph with
+resolution 0.1 also finds the three groups; with the standard resolution
+<!-- l. 144 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>γ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math> it
+divides the moons into eight communities, illustrating that modularity has its
+own scale.
+</p>
+<figure class="figure">
+<!-- l. 146 --><p class="noindent"><img alt="Figure 5.6" class="exfig" src="figures/04_neighborhoods/plot_05_spectral_communities_1.png"/> <a id="x7-84001r6"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 5.6. </span></span><span class="content"><span class="ec-lmr-10">Spectral clustering and Louvain communities. The eigengap of the
+normalized  affinity  matrix  indicates  three  clusters;  modularity  with  a  coarse
+resolution finds the same groups.</span> </span></figcaption><!-- tex4ht:label?: x7-84001r6  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/04_neighborhoods/plot_05_spectral_communities.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/04_neighborhoods/plot_05_spectral_communities.html" target="_blank" rel="noopener">Example <code>plot_05_spectral_communities.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">5.5   </span> <a id="x7-850005.5"></a>Further reading</h3>
+<!-- l. 150 --><p class="noindent">The original description of shared-neighbor clustering is Jarvis and Patrick [<a id="x7-85001"></a><a href="bibliography.html#cite.0@jarvis:1973">18</a>];
+the fuzzy neighborhood similarity is introduced in [<a id="x7-85002"></a><a href="bibliography.html#cite.0@vathy:2007:jp">3</a>]. Ertöz, Steinbach, and
+Kumar [<a id="x7-85003"></a><a href="bibliography.html#cite.0@ertoz:2003:snn">60</a>] discuss shared-neighbor densities in high dimension. Von Luxburg
+[<a id="x7-85004"></a><a href="bibliography.html#cite.0@luxburg:2007:tutorial">30</a>] explains spectral clustering, Fortunato [<a id="x7-85005"></a><a href="bibliography.html#cite.0@fortunato:2010:community">31</a>] community detection; Traag,
+Waltman, and van Eck [<a id="x7-85006"></a><a href="bibliography.html#cite.0@traag:2019:leiden">14</a>] show why Louvain may produce badly connected
+communities and how Leiden avoids them.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch5.html"></a> </p>
+<nav class='pager'><a class='prev' href='04-clustering-with-spanning-trees.html'><small>Previous</small>Clustering with spanning trees</a><a class='next' href='06-visual-assessment-and-the-quality.html'><small>Next</small>Visual assessment and the quality of maps</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x7-700005.1'>5.1 Problem and idea</a></li><li><a href='#x7-710005.2'>5.2 Theory</a></li><li><a href='#x7-780005.3'>5.3 Using it in graphclust</a></li><li><a href='#x7-790005.4'>5.4 Examples</a></li><li><a href='#x7-850005.5'>5.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Ágnes Vathy-Fogarassy and János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../graphclust-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">graphclust</a> (MIT) · <code>pip install graphclust</code></footer>
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>8 Topology-preserving maps · Graph-Based Clustering and Data Visualization in Python</title>
+<meta name="description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<meta name="author" content="Ágnes Vathy-Fogarassy, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/graphclust/book/08-topology-preserving-maps.html" />
+<meta property="og:title" content="8 Topology-preserving maps · Graph-Based Clustering and Data Visualization in Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/graphclust/book/08-topology-preserving-maps.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/graphclust/book/cover.png" />
+<meta property="og:description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Graph-Based Clustering and Data Visualization in Python</b><small>The graphclust toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../graphclust-book.pdf'>PDF</a><a href='../graphclust-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/'>All books</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-graphs-as-a-language-for.html'><span class='num'>1</span>Graphs as a language for data</a></li><li><a href='02-graphs-from-data.html'><span class='num'>2</span>Graphs from data</a></li><li><a href='03-vector-quantization-and-topology-learning.html'><span class='num'>3</span>Vector quantization and topology learning</a></li><li><a href='04-clustering-with-spanning-trees.html'><span class='num'>4</span>Clustering with spanning trees</a></li><li><a href='05-shared-neighbors-densities-and-communities.html'><span class='num'>5</span>Shared neighbors, densities, and communities</a></li><li><a href='06-visual-assessment-and-the-quality.html'><span class='num'>6</span>Visual assessment and the quality of maps</a></li><li><a href='07-distance-and-neighborhood-preserving-maps.html'><span class='num'>7</span>Distance- and neighborhood-preserving maps</a></li><li class='current'><a href='08-topology-preserving-maps.html'><span class='num'>8</span>Topology-preserving maps</a></li><li><a href='09-neighbor-graph-embeddings.html'><span class='num'>9</span>Neighbor-graph embeddings</a></li><li><a href='10-comparative-studies-and-practical-guidance.html'><span class='num'>10</span>Comparative studies and practical guidance</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-matlab-toolbox-to.html'><span class='num'>B</span>From the MATLAB toolbox to graphclust</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 8</span><br/><a id="x10-1130008"></a>Topology-preserving maps</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Replacing Euclidean input distances by graph distances lets a map unfold
+curved manifolds. This chapter presents the methods that do so: Isomap, which
+applies classical scaling to geodesic distances; Isotop, a self-organizing map whose
+neighborhood is measured along a graph; curvilinear component and distance
+analysis; the online methods OVI-NG and GNLP-NG, which learn a neural gas
+codebook and its map simultaneously; and the topology representing network
+map (TRNMap), which maps the graph of a topology representing network by
+metric or non-metric MDS. Component planes show how the maps carry the
+original variables.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">8.1   </span> <a id="x10-1140008.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">The methods of chapter <a href="07-distance-and-neighborhood-preserving-maps.html#x9-990007">7</a> preserve Euclidean distances or neighborhoods. When
+the data lie on a curved low-dimensional manifold—a rolled sheet, a bent
+curve—the Euclidean distance between far-apart samples measures the shortcut
+through the ambient space, and preserving it forces the map to fold the manifold.
+Geodesic distances measured along a neighborhood graph (chapter <a href="02-graphs-from-data.html#x4-170002">2</a>) do not
+have this problem: for a manifold that is isometric to a subset of the plane, the
+geodesic distances <span class="ec-lmri-10x-x-109">are </span>planar distances, and a distance-preserving map of them
+unrolls the manifold (fig. <a href="#x10-114001r1">8.1</a>).
+</p><!-- l. 10 --><p class="indent">   The methods of this chapter differ in three choices: which graph (kNN graph
+of the samples, competitive Hebbian graph of a codebook, topology representing
+network), which mapping (eigendecomposition, stress minimization, online
+adaptation), and whether the map is computed for all samples or for a codebook
+of representatives.
+</p>
+<figure class="figure">
+<!-- l. 13 --><p class="noindent"><img alt="Figure 8.1" src="main_web13x.svg"/>
+<a id="x10-114001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.1. </span></span><span class="content"><span class="ec-lmr-10">Geodesic distances unfold manifolds. A map that preserves distances
+measured along the graph unrolls the curve; a map of Euclidean distances must
+keep the ends close.</span>
+</span></figcaption><!-- tex4ht:label?: x10-114001r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">8.2   </span> <a id="x10-1150008.2"></a>Theory</h3>
+<!-- l. 38 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.2.1   </span> <a id="x10-1160008.2.1"></a>Isomap</h4>
+<!-- l. 40 --><p class="noindent">Isomap [<a id="x10-116001"></a><a href="bibliography.html#cite.0@tenenbaum:2000:isomap">6</a>] builds a kNN or <!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝜀</mi></math>-graph
+of the samples, computes all geodesic distances
+<!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>δ</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math>
+(algorithm <a href="02-graphs-from-data.html#x4-25004r1">2.1</a>), and embeds them by classical scaling eq. (<a href="07-distance-and-neighborhood-preserving-maps.html#x9-102003r1">7.1</a>). It is fast, has no
+local minima, and is exact for manifolds isometric to convex planar regions with
+dense sampling. Its weaknesses are the cubic cost of the eigendecomposition for
+large <!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>,
+sensitivity to short circuits, and disconnected graphs for data with several
+clusters; the package joins components by their shortest connecting edges so that
+multi-cluster data can still be mapped.
+</p><!-- l. 42 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.2.2   </span> <a id="x10-1170008.2.2"></a>Isotop</h4>
+<!-- l. 44 --><p class="noindent">Isotop [<a id="x10-117001"></a><a href="bibliography.html#cite.0@lee:2002:isotop">81</a>] keeps the self-organizing principle of the SOM but replaces
+the fixed lattice by a graph of the data. It quantizes the data
+(optionally), links the nodes by a kNN graph, computes geodesic distances
+<!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>δ</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math> with mean edge length
+<!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>μ</mi></mrow><mrow><mi>δ</mi></mrow></msub></math>, and then adapts the
+map positions <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>i</mi></mrow></math> by
+repeating: draw a point <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>g</mi></mstyle></math>
+from a Gaussian kernel centered on a randomly chosen map node, find the node
+<!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> whose map position
+is closest to <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>g</mi></mstyle></math>,
+and move all nodes, </p><table class="equation"><tr><td>
+<!-- l. 45 --><p class="indent">
+</p><!-- l. 45 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x10-117002r1"></mstyle><!-- endlabel --><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>i</mi> <mo class="MathClass-rel" stretchy="false">←</mo><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>i</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>α</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo><mtext class="qopname">exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> {</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mn>2</mn></mrow></mfrac><mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> (</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle> <mfrac><mrow><msub><mrow><mi>δ</mi></mrow><mrow><mi mathvariant="italic">ci</mi></mrow></msub></mrow>
+<mrow><mi>λ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo><msub><mrow><mi>μ</mi></mrow><mrow><mi>δ</mi></mrow></msub></mrow></mfrac><msup><mrow><mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> )</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle></mrow><mrow><mn>2</mn></mrow></msup><mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> }</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>g</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>y</mi></mstyle>
+<mi>i</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(8.1)</td></tr></table>
+<!-- l. 48 --><p class="indent">   Nodes close to <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math>
+along the graph follow <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>g</mi></mstyle></math>,
+distant ones hardly move, so the map spreads out while the graph neighborhoods
+stay together. Isotop needs no eigendecomposition and handles non-convex
+manifolds, but, like all stochastic self-organizing methods, it can be caught in
+local minima, and its schedules require some care.
+</p><!-- l. 50 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.2.3   </span> <a id="x10-1180008.2.3"></a>Curvilinear component and distance analysis</h4>
+<!-- l. 52 --><p class="noindent">Curvilinear component analysis (CCA) of Demartines and Hérault [<a id="x10-118001"></a><a href="bibliography.html#cite.0@demartines:1997:cca">82</a>]
+minimizes a stress that weighs each distance error by a decreasing function of the
+<span class="ec-lmri-10x-x-109">map </span>distance, </p><table class="equation"><tr><td>
+<!-- l. 53 --><p class="indent">
+</p><!-- l. 53 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x10-118002r2"></mstyle><!-- endlabel --><msub><mrow><mi>E</mi></mrow><mrow><mstyle mathvariant="normal"><mi>CCA</mi></mstyle></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mn>2</mn></mrow></mfrac><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">≠</mo><mi>j</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow>
+<mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup><mspace class="thinspace" width="0.17em"></mspace><mi>F</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow>
+<mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>λ</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(8.2)</td></tr></table>
+<!-- l. 56 --><p class="indent">   for example the step function <!-- l. 56 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi><mo class="MathClass-open" stretchy="false">(</mo><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover><mo class="MathClass-punc" stretchy="false">,</mo><mi>λ</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>
+if <!-- l. 56 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mi>λ</mi></mrow></math>
+and <!-- l. 56 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mn>0</mn></math>
+                                                                     
+
+                                                                     
+otherwise. Short map distances are enforced, long ones may stretch,
+so the map can tear a manifold apart where necessary. CCA
+minimizes eq. (<a href="#x10-118002r2">8.2</a>) by a fast stochastic rule: choose a sample
+<!-- l. 56 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> and move every
+other point by <!-- l. 56 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo><mi>F</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>λ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo><mfrac><mrow><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></mrow>
+<mrow><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></mrow></mfrac> <mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>j</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>i</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+with <!-- l. 56 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>
+shrinking over time. With geodesic input distances
+<!-- l. 56 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>δ</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></mrow></math>
+the method becomes curvilinear distance analysis (CDA) [<a id="x10-118003"></a><a href="bibliography.html#cite.0@lee:2004:cda">83</a>], which
+combines the unfolding power of geodesic distances with the tearing ability of
+CCA.
+</p><!-- l. 58 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.2.4   </span> <a id="x10-1190008.2.4"></a>OVI-NG and GNLP-NG</h4>
+<!-- l. 60 --><p class="noindent">Estévez and Figueroa [<a id="x10-119001"></a><a href="bibliography.html#cite.0@estevez:2006:oving">84</a>] attached a map to the neural gas codebook. In OVI-NG every
+adaptation step of a topology representing network is followed by an update of the map
+positions <!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>z</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></math>
+of the nodes towards consistency with the codebook distances around the winner
+<!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>s</mi></math>:
+</p><table class="equation"><tr><td>
+<!-- l. 61 --><p class="indent">
+</p><!-- l. 61 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x10-119002r3"></mstyle><!-- endlabel --><msub><mrow><mstyle mathvariant="bold"><mi>z</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">←</mo><msub><mrow><mstyle mathvariant="bold"><mi>z</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>α</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>r</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mi>σ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msup><mspace class="thinspace" width="0.17em"></mspace><mfrac><mrow><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">js</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">js</mi></mrow></msub></mrow>
+<mrow><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">js</mi></mrow></msub></mrow></mfrac> <mspace class="thinspace" width="0.17em"></mspace><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold"><mi>z</mi></mstyle></mrow><mrow><mi>s</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mstyle mathvariant="bold"><mi>z</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(8.3)</td></tr></table>
+<!-- l. 64 --><p class="indent">   where <!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">js</mi></mrow></msub></math> is the map
+distance, <!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">js</mi></mrow></msub></math> the codebook
+distance, and <!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>r</mi></mrow><mrow><mi>j</mi></mrow></msub></math> the
+rank of node <!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>j</mi></math> by
+                                                                     
+
+                                                                     
+map distance from <!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>s</mi></math>.
+Only ranks enter the neighborhood factor, so the method behaves like a
+neighborhood-preserving, online version of Sammon’s mapping. Because
+<!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">js</mi></mrow></msub></math> is
+Euclidean, OVI-NG does not unfold curved manifolds.
+</p><!-- l. 66 --><p class="indent">   GNLP-NG [<a id="x10-119003"></a><a href="bibliography.html#cite.0@estevez:2006:gnlp">85</a>] uses geodesic distances instead. It first trains the
+codebook with neural gas and links nodes by competitive Hebbian
+learning, connects the graph, and computes geodesic distances
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>δ</mi></mrow><mrow><mi mathvariant="italic">js</mi></mrow></msub></math>;
+then it adapts the map positions by eq. (<a href="#x10-119002r3">8.3</a>) with
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">js</mi></mrow></msub></math> replaced by
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>δ</mi></mrow><mrow><mi mathvariant="italic">js</mi></mrow></msub></math> and the neighborhood
+factor <!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">{</mo><mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>r</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mi>σ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">}</mo></mrow></math> computed from
+the rank of node <!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>j</mi></math> by
+geodesic distance from <!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>s</mi></math>.
+</p><!-- l. 68 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.2.5   </span> <a id="x10-1200008.2.5"></a>The topology representing network map</h4>
+<!-- l. 70 --><p class="noindent">TRNMap [<a id="x10-120001"></a><a href="bibliography.html#cite.0@vathy:2008:trnmap">4</a>, <a id="x10-120002"></a><a href="bibliography.html#cite.0@vathy:2009:infsci">5</a>] combines the topology representing network of chapter <a href="03-vector-quantization-and-topology-learning.html#x5-320003">3</a> with
+multidimensional scaling (algorithm <a href="#x10-120003r1">8.1</a>). Compared with the methods above, it
+has three properties. Its graph is learned by competitive Hebbian learning and
+does not depend on a neighborhood size or on the data density. Its mapping is a
+one-shot MDS of the geodesic distances, without online iterations whose
+schedules must be tuned. And it lets the user decide what to preserve: metric
+MDS keeps the geodesic distances (distance-preserving TRNMap, DP-TRNMap),
+non-metric MDS only their order (neighborhood-preserving TRNMap,
+NP-TRNMap). The nodes are prototypes with codebook vectors in the
+original space; drawing the map once per variable with nodes shaded by
+that variable gives <span class="ec-lmri-10x-x-109">component planes</span>, which show the distribution of
+each variable over the map and reveal correlated variables by similar
+shadings.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web14x.svg"/><a id="x10-120003r1"></a><a id="x10-120004r7"></a><a id="x10-120005r1"></a><a id="x10-120006r2"></a><a id="x10-120007r3"></a><a id="x10-120008r4"></a><a id="x10-120009r5"></a><a id="x10-120010r6"></a>
+</p><!-- l. 86 --><p class="indent">   The number of nodes is the decisive parameter. Too few nodes are spaced
+farther apart than the gaps of the manifold, and their links bridge the gaps;
+too many nodes receive too few samples each and may settle in empty
+space. A few hundred nodes, or about a fifth of the samples for small data
+sets, work well in practice. The other TRN parameters can stay at their
+defaults.
+</p>
+<div class="box summarybox">
+<!-- l. 88 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Topology-based maps</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Geodesic   input   distances   let   distance-preserving   maps   unfold
+     manifolds; Euclidean ones (CCA, OVI-NG) keep them folded.
+     </li>
+<li class="itemize">Isomap: kNN graph and classical scaling, global and exact but sensitive
+     to <!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>.
+     </li>
+<li class="itemize">Isotop, CCA/CDA, OVI-NG, GNLP-NG: stochastic self-organization
+     with  decaying  schedules;  CDA  can  tear,  Isotop  can  stall  in  local
+     minima.
+     </li>
+<li class="itemize">TRNMap:  competitive  Hebbian  graph  and  one-shot  metric  or
+     non-metric  MDS;  nodes  double  as  prototypes  and  give  component
+     planes.</li></ul>
+</div>
+<!-- l. 97 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">8.3   </span> <a id="x10-1210008.3"></a>Using it in graphclust</h3>
+<div class="box apibox">
+<!-- l. 99 --><p class="noindent"><span class="ec-lmtk-10x-x-109">graphclust.manifold</span>
+</p><!-- l. 100 --><p class="indent"> <span class="ec-lmtt-10x-x-109">Isomap(n_components, k=10, eps=None, graph=None)</span>;
+<span class="ec-lmtt-10x-x-109">Isotop(n_components, n_nodes=None, k=6, n_iter, alpha, lam)</span>;
+<span class="ec-lmtt-10x-x-109">CurvilinearComponentAnalysis(n_components, geodesic=False, k,
+n_nodes=None, n_epochs, alpha, lam)</span>; <span class="ec-lmtt-10x-x-109">OnlineVisualizationNG(n_nodes,
+...)</span>; <span class="ec-lmtt-10x-x-109">GeodesicNLPNG(n_nodes, ...)</span>; <span class="ec-lmtt-10x-x-109">TRNMap(n_nodes, mapping="metric",
+"nonmetric" or "classical", fine_tune=False, normalize=True,
+lifetime, prune=True)</span>. The node-based maps store <span class="ec-lmtt-10x-x-109">nodes_</span>, <span class="ec-lmtt-10x-x-109">adjacency_</span>,
+<span class="ec-lmtt-10x-x-109">dist_matrix_</span>, and <span class="ec-lmtt-10x-x-109">embedding_ </span>(one row per node); <span class="ec-lmtt-10x-x-109">transform(X) </span>places
+samples at their nearest node. <span class="ec-lmtt-10x-x-109">plotting.plot_component_planes(positions,
+nodes, adjacency)</span>.
+</p>
+</div>
+<!-- l. 103 --><pre class="lstinputlisting" id="listing-8"><span class="label"><a id="x10-121002r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ovi</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= OnlineVisualizationNG(n_nodes=n, random_state=0).fit(X)</span> 
+</span><span class="label"><a id="x10-121003r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">gnlp</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= GeodesicNLPNG(n_nodes=n, random_state=0).fit(X)</span> 
+</span><span class="label"><a id="x10-121004r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">dp</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= TRNMap(n_nodes=n, mapping=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">metric</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=0).fit(X)</span> 
+</span><span class="label"><a id="x10-121005r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">np_</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= TRNMap(n_nodes=n, mapping=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">nonmetric</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=0).fit(X)</span></span>
+   </pre>
+<!-- l. 105 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">8.4   </span> <a id="x10-1220008.4"></a>Examples</h3>
+<!-- l. 107 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.4.1   </span> <a id="x10-1230008.4.1"></a>Isomap, Isotop, CCA, and CDA on the swiss roll</h4>
+<!-- l. 109 --><p class="noindent">Figure <a href="#x10-123001r2">8.2</a> maps the swiss roll with the four methods (Isotop, CCA, and CDA on
+250 neural gas nodes). Isomap unrolls the sheet into a rectangle colored smoothly
+by the position along the roll. CDA unrolls it as well, with mild distortions at the
+ends. CCA with Euclidean distances cannot unroll the sheet and tears it into
+pieces that are internally consistent but arranged arbitrarily. Isotop unfolds most
+of the roll but leaves a fold, an example of the local minima of stochastic
+self-organization.
+</p>
+<figure class="figure">
+<!-- l. 111 --><p class="noindent"><img alt="Figure 8.2" class="exfig" src="figures/07_topology_maps/plot_01_isomap_isotop_cda_1.png"/> <a id="x10-123001r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.2. </span></span><span class="content"><span class="ec-lmr-10">Isomap, Isotop, CCA, and CDA on the swiss roll, colored by the
+position along the roll. The methods with geodesic distances unroll the sheet; CCA
+with Euclidean distances tears it.</span> </span></figcaption><!-- tex4ht:label?: x10-123001r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/07_topology_maps/plot_01_isomap_isotop_cda.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/07_topology_maps/plot_01_isomap_isotop_cda.html" target="_blank" rel="noopener">Example <code>plot_01_isomap_isotop_cda.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">8.4.2   </span> <a id="x10-1240008.4.2"></a>OVI-NG, GNLP-NG, and TRNMap on the S curve</h4>
+<!-- l. 115 --><p class="noindent">All four methods of fig. <a href="#x10-124001r3">8.3</a> map 120 nodes of the S curve and draw the
+learned graph. OVI-NG, whose map follows Euclidean codebook distances,
+reproduces the S shape: the sheet is bent in the plane rather than unrolled.
+GNLP-NG unrolls it into a slightly distorted strip. DP-TRNMap and
+NP-TRNMap unroll it into a regular rectangle in which the color, the
+position along the S, varies monotonically from one end to the other;
+the non-metric version differs from the metric one only in small local
+adjustments, because the geodesic distances are nearly Euclidean in the
+plane.
+</p>
+<figure class="figure">
+<!-- l. 117 --><p class="noindent"><img alt="Figure 8.3" class="exfig" src="figures/07_topology_maps/plot_02_ovi_gnlp_trnmap_1.png"/> <a id="x10-124001r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.3. </span></span><span class="content"><span class="ec-lmr-10">OVI-NG, GNLP-NG, and the two TRNMap variants on the S curve.
+Nodes are colored by the position along the S of the samples they represent; the
+lines are the learned links.</span> </span></figcaption><!-- tex4ht:label?: x10-124001r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/07_topology_maps/plot_02_ovi_gnlp_trnmap.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/07_topology_maps/plot_02_ovi_gnlp_trnmap.html" target="_blank" rel="noopener">Example <code>plot_02_ovi_gnlp_trnmap.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">8.4.3   </span> <a id="x10-1250008.4.3"></a>Component planes</h4>
+<!-- l. 121 --><p class="noindent">The component planes of a TRNMap of the S curve (fig. <a href="#x10-125001r4">8.4</a>) show the three
+coordinates over the unrolled map. The height of the sheet varies across the strip,
+the two other coordinates along it; the S shape appears as the two coordinates
+oscillating against each other along the map.
+</p>
+<figure class="figure">
+<!-- l. 123 --><p class="noindent"><img alt="Figure 8.4" class="exfig" src="figures/07_topology_maps/plot_03_component_planes_1.png"/> <a id="x10-125001r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.4. </span></span><span class="content"><span class="ec-lmr-10">Component planes of a TRNMap of the S curve: the map is drawn
+once per coordinate, nodes shaded by the value of that coordinate.</span> </span></figcaption><!-- tex4ht:label?: x10-125001r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/07_topology_maps/plot_03_component_planes.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/07_topology_maps/plot_03_component_planes.html" target="_blank" rel="noopener">Example <code>plot_03_component_planes.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">8.4.4   </span> <a id="x10-1260008.4.4"></a>The number of nodes</h4>
+<!-- l. 127 --><p class="noindent">Figure <a href="#x10-126001r5">8.5</a> maps the swiss roll with 50, 150, and 400 nodes and evaluates the
+node maps against the geodesic distances. With fifty nodes the node spacing
+exceeds the gap between the windings, competitive Hebbian learning links
+neighboring windings, and the map folds the roll into a ring; trustworthiness
+and continuity stay around 0.93. With 150 and 400 nodes the links stay
+on the sheet, the roll is unrolled, and both measures exceed 0.99 at all
+neighborhood sizes. Beyond that, more nodes refine the map without changing its
+shape.
+</p>
+<figure class="figure">
+<!-- l. 129 --><p class="noindent"><img alt="Figure 8.5" class="exfig" src="figures/07_topology_maps/plot_04_number_of_nodes_1.png"/> <a id="x10-126001r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.5. </span></span><span class="content"><span class="ec-lmr-10">The number of nodes of TRNMap. DP-TRNMaps of the swiss roll
+with 50, 150, and 400 nodes, and the trustworthiness and continuity of the node
+maps.</span> </span></figcaption><!-- tex4ht:label?: x10-126001r5  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/07_topology_maps/plot_04_number_of_nodes.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/07_topology_maps/plot_04_number_of_nodes.html" target="_blank" rel="noopener">Example <code>plot_04_number_of_nodes.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">8.5   </span> <a id="x10-1270008.5"></a>Further reading</h3>
+<!-- l. 133 --><p class="noindent">Lee, Lendasse, and Verleysen [<a id="x10-127001"></a><a href="bibliography.html#cite.0@lee:2004:cda">83</a>] compare Isomap and CDA in depth; Lee and
+Verleysen’s book [<a id="x10-127002"></a><a href="bibliography.html#cite.0@lee:2007:book">29</a>] covers Isotop and CCA. The online methods are described
+by Estévez and co-authors [<a id="x10-127003"></a><a href="bibliography.html#cite.0@estevez:2006:oving">84</a>, <a id="x10-127004"></a><a href="bibliography.html#cite.0@estevez:2006:gnlp">85</a>]. TRNMap is introduced in [<a id="x10-127005"></a><a href="bibliography.html#cite.0@vathy:2008:trnmap">4</a>]; its relations
+to other combinations of topology representing networks and mappings are
+analyzed in [<a id="x10-127006"></a><a href="bibliography.html#cite.0@vathy:2009:infsci">5</a>, <a id="x10-127007"></a><a href="bibliography.html#cite.0@vathy:2007:ideal">86</a>, <a id="x10-127008"></a><a href="bibliography.html#cite.0@vathy:2008:jmma">87</a>].
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch8.html"></a> </p>
+<nav class='pager'><a class='prev' href='07-distance-and-neighborhood-preserving-maps.html'><small>Previous</small>Distance- and neighborhood-preserving maps</a><a class='next' href='09-neighbor-graph-embeddings.html'><small>Next</small>Neighbor-graph embeddings</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x10-1140008.1'>8.1 Problem and idea</a></li><li><a href='#x10-1150008.2'>8.2 Theory</a></li><li><a href='#x10-1210008.3'>8.3 Using it in graphclust</a></li><li><a href='#x10-1220008.4'>8.4 Examples</a></li><li><a href='#x10-1270008.5'>8.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Ágnes Vathy-Fogarassy and János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../graphclust-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">graphclust</a> (MIT) · <code>pip install graphclust</code></footer>
+</body>
+</html>

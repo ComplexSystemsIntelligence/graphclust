@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>7 Distance- and neighborhood-preserving maps · Graph-Based Clustering and Data Visualization in Python</title>
+<meta name="description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<meta name="author" content="Ágnes Vathy-Fogarassy, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/graphclust/book/07-distance-and-neighborhood-preserving-maps.html" />
+<meta property="og:title" content="7 Distance- and neighborhood-preserving maps · Graph-Based Clustering and Data Visualization in Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/graphclust/book/07-distance-and-neighborhood-preserving-maps.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/graphclust/book/cover.png" />
+<meta property="og:description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Graph-Based Clustering and Data Visualization in Python</b><small>The graphclust toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../graphclust-book.pdf'>PDF</a><a href='../graphclust-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/'>All books</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-graphs-as-a-language-for.html'><span class='num'>1</span>Graphs as a language for data</a></li><li><a href='02-graphs-from-data.html'><span class='num'>2</span>Graphs from data</a></li><li><a href='03-vector-quantization-and-topology-learning.html'><span class='num'>3</span>Vector quantization and topology learning</a></li><li><a href='04-clustering-with-spanning-trees.html'><span class='num'>4</span>Clustering with spanning trees</a></li><li><a href='05-shared-neighbors-densities-and-communities.html'><span class='num'>5</span>Shared neighbors, densities, and communities</a></li><li><a href='06-visual-assessment-and-the-quality.html'><span class='num'>6</span>Visual assessment and the quality of maps</a></li><li class='current'><a href='07-distance-and-neighborhood-preserving-maps.html'><span class='num'>7</span>Distance- and neighborhood-preserving maps</a></li><li><a href='08-topology-preserving-maps.html'><span class='num'>8</span>Topology-preserving maps</a></li><li><a href='09-neighbor-graph-embeddings.html'><span class='num'>9</span>Neighbor-graph embeddings</a></li><li><a href='10-comparative-studies-and-practical-guidance.html'><span class='num'>10</span>Comparative studies and practical guidance</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-matlab-toolbox-to.html'><span class='num'>B</span>From the MATLAB toolbox to graphclust</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 7</span><br/><a id="x9-990007"></a>Distance- and neighborhood-preserving maps</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   This chapter presents the classical mapping methods that later chapters build
+on or compare against. Principal component analysis and multidimensional
+scaling preserve variance or distances; Sammon’s mapping emphasizes small
+distances; non-metric MDS keeps only their order. Locality preserving
+projections, the self-organizing map, and incremental grid growing preserve
+neighborhoods instead. All of them use Euclidean input distances—replacing
+these by graph distances is the subject of chapter <a href="08-topology-preserving-maps.html#x10-1130008">8</a>.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">7.1   </span> <a id="x9-1000007.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">A map assigns every sample <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">∈</mo> <msup><mrow><mi>ℝ</mi></mrow><mrow><mi>D</mi></mrow></msup></mrow></math>
+a position <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>i</mi> <mo class="MathClass-rel" stretchy="false">∈</mo> <msup><mrow><mi>ℝ</mi></mrow><mrow><mi>q</mi></mrow></msup></mrow></math>,
+usually <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math>. Since
+a <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>D</mi></math>-dimensional
+configuration rarely fits into the plane, every method decides what to
+sacrifice. <span class="ec-lmri-10x-x-109">Distance-preserving </span>methods try to make the map distances
+<!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math> equal to the input
+dissimilarities <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup></math>
+and differ in how they weigh the errors: equally (metric MDS), relative to the
+dissimilarity (Sammon), or not at all, as long as the order is kept (non-metric
+MDS). <span class="ec-lmri-10x-x-109">Neighborhood-preserving </span>methods only ask that neighbors stay neighbors
+and leave large distances free; the self-organizing map even replaces the
+continuous plane by a fixed lattice of prototypes (fig. <a href="#x9-100001r1">7.1</a>).
+</p>
+<figure class="figure">
+<!-- l. 11 --><p class="noindent"><img alt="Figure 7.1" src="main_web11x.svg"/>
+<a id="x9-100001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.1. </span></span><span class="content"><span class="ec-lmr-10">What classical maps preserve. From left to right the requirement
+becomes weaker and the map gains freedom to bend the data into the plane.</span>
+</span></figcaption><!-- tex4ht:label?: x9-100001r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">7.2   </span> <a id="x9-1010007.2"></a>Theory</h3>
+<!-- l. 27 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">7.2.1   </span> <a id="x9-1020007.2.1"></a>Principal component analysis and classical scaling</h4>
+<!-- l. 29 --><p class="noindent">PCA [<a id="x9-102001"></a><a href="bibliography.html#cite.0@jolliffe:2002">74</a>] projects the centered data onto the
+<!-- l. 29 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>q</mi></math>
+directions of largest variance, the leading eigenvectors of the covariance matrix.
+Classical (Torgerson) scaling [<a id="x9-102002"></a><a href="bibliography.html#cite.0@torgerson:1952:mds">75</a>] obtains a map from a dissimilarity matrix
+alone: it double-centers the squared dissimilarities, </p><table class="equation"><tr><td>
+<!-- l. 30 --><p class="indent">
+</p><!-- l. 30 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-102003r1"></mstyle><!-- endlabel --><mstyle mathvariant="bold"><mi>B</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle displaystyle="false"><mfrac><mrow><mn>1</mn>
+</mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><mstyle mathvariant="bold"><mi>J</mi></mstyle><msup><mrow><mstyle mathvariant="bold"><mi>D</mi></mstyle></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>2</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></msup><mstyle mathvariant="bold"><mi>J</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mstyle mathvariant="bold"><mi>J</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold"><mi>I</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle displaystyle="false"><mfrac><mrow><mn>1</mn>
+</mrow><mrow><mi>N</mi> </mrow></mfrac></mstyle><mstyle mathvariant="bold"><mn>1</mn></mstyle><msup><mrow><mstyle mathvariant="bold"><mn>1</mn></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(7.1)</td></tr></table>
+<!-- l. 33 --><p class="indent">   and uses the <!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>q</mi></math>
+leading eigenvectors of <!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>B</mi></mstyle></math>,
+scaled by the square roots of their eigenvalues, as coordinates. For Euclidean distances
+<!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>B</mi></mstyle></math> is the
+Gram matrix of the centered data and classical scaling coincides with PCA; for other
+dissimilarities, such as geodesic distances, it gives the best low-rank approximation
+of <!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>B</mi></mstyle></math>
+and is the core of Isomap.
+                                                                     
+
+                                                                     
+</p><!-- l. 35 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">7.2.2   </span> <a id="x9-1030007.2.2"></a>Metric MDS and Sammon’s mapping</h4>
+<!-- l. 37 --><p class="noindent">Metric MDS minimizes the raw stress
+<!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">&lt;</mo><mi>j</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow></math>
+directly. The SMACOF algorithm of de Leeuw [<a id="x9-103001"></a><a href="bibliography.html#cite.0@deleeuw:1977:smacof">76</a>, <a id="x9-103002"></a><a href="bibliography.html#cite.0@borg:2005:mds">77</a>] majorizes the stress by a
+quadratic function and minimizes it by a simple update that never increases the
+stress; started from classical scaling, it converges in a few dozen iterations.
+Because large distances contribute most to the raw stress, metric MDS favors the
+global arrangement.
+</p><!-- l. 39 --><p class="indent">   Sammon [<a id="x9-103003"></a><a href="bibliography.html#cite.0@sammon:1969">68</a>] weighs every error by the inverse of the dissimilarity,
+</p><table class="equation"><tr><td>
+<!-- l. 40 --><p class="indent">
+</p><!-- l. 40 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-103004r2"></mstyle><!-- endlabel --><msub><mrow><mi>E</mi></mrow><mrow><mi>S</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">&lt;</mo><mi>j</mi></mrow></msub><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup></mrow></mfrac><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">&lt;</mo><mi>j</mi></mrow></msub><mfrac><mrow><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow>
+<mrow><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(7.2)</td></tr></table>
+<!-- l. 43 --><p class="indent">   so that the small distances, which describe local structure, receive large
+weights. His minimization uses pseudo-Newton steps: the gradient of
+<!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>E</mi></mrow><mrow><mi>S</mi></mrow></msub></math> with
+respect to each coordinate is divided by the absolute value of the corresponding
+diagonal element of the Hessian. The package halves the step whenever the stress
+would increase.
+</p><!-- l. 45 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">7.2.3   </span> <a id="x9-1040007.2.3"></a>Non-metric MDS</h4>
+<!-- l. 47 --><p class="noindent">Often only the order of the dissimilarities is reliable. Kruskal’s
+non-metric MDS [<a id="x9-104001"></a><a href="bibliography.html#cite.0@kruskal:1964:nmds">78</a>] fits the map distances to <span class="ec-lmri-10x-x-109">disparities</span>
+<!-- l. 47 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">~</mo></mover></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math>, an arbitrary
+monotone transformation of the dissimilarities obtained by isotonic regression, and minimizes
+stress-1, <!-- l. 47 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msqrt><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">~</mo></mover></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><mo>∑</mo>
+<!-- nolimits --><msubsup><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mn>2</mn></mrow></msubsup></mrow></msqrt></math>.
+The result preserves the rank order of the dissimilarities as well as possible; its
+scale is arbitrary, and the package rescales it to fit the dissimilarities
+in least squares so that stress values remain comparable with metric
+maps.
+</p><!-- l. 49 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">7.2.4   </span> <a id="x9-1050007.2.4"></a>Locality preserving projections</h4>
+<!-- l. 51 --><p class="noindent">He and Niyogi [<a id="x9-105001"></a><a href="bibliography.html#cite.0@he:2004:lpp">79</a>] seek a <span class="ec-lmri-10x-x-109">linear  </span>map
+<!-- l. 51 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle>
+<mi>i</mi> <mo class="MathClass-rel" stretchy="false">=</mo><msup><mrow> <mstyle mathvariant="bold"><mi>a</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub></mrow></math>
+that keeps neighbors close. With heat-kernel weights
+<!-- l. 51 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-bin" stretchy="false">−</mo><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mn>2</mn></mrow></msubsup><mo class="MathClass-bin" stretchy="false">∕</mo><mi>τ</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> on the kNN graph,
+degree matrix <!-- l. 51 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>G</mi></mstyle></math>,
+and Laplacian <!-- l. 51 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>L</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold"><mi>G</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>A</mi></mstyle></mrow></math>,
+minimizing <!-- l. 51 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>i</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow></math> under
+the constraint <!-- l. 51 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>G</mi></mstyle><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>
+leads to the generalized eigenproblem </p><table class="equation"><tr><td>
+<!-- l. 52 --><p class="indent">
+</p><!-- l. 52 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-105002r3"></mstyle><!-- endlabel --><msup><mrow><mstyle mathvariant="bold"><mi>X</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>L</mi></mstyle><mstyle mathvariant="bold"><mi>X</mi></mstyle><mspace class="thinspace" width="0.17em"></mspace><mstyle mathvariant="bold"><mi>a</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>λ</mi><mspace class="thinspace" width="0.17em"></mspace><msup><mrow><mstyle mathvariant="bold"><mi>X</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>G</mi></mstyle><mstyle mathvariant="bold"><mi>X</mi></mstyle><mspace class="thinspace" width="0.17em"></mspace><mstyle mathvariant="bold"><mi>a</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(7.3)</td></tr></table>
+<!-- l. 55 --><p class="indent">   whose eigenvectors with the smallest eigenvalues are the projection directions.
+LPP is the linear counterpart of the Laplacian eigenmaps of chapter <a href="09-neighbor-graph-embeddings.html#x11-1280009">9</a>; being
+linear, it maps new samples directly.
+                                                                     
+
+                                                                     
+</p><!-- l. 57 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">7.2.5   </span> <a id="x9-1060007.2.5"></a>The self-organizing map</h4>
+<!-- l. 59 --><p class="noindent">Kohonen’s self-organizing map [<a id="x9-106001"></a><a href="bibliography.html#cite.0@kohonen:2001:som">52</a>] places prototype vectors
+<!-- l. 59 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle><mi>i</mi></mrow></math>
+on the nodes of a fixed two-dimensional lattice with positions
+<!-- l. 59 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>r</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub></math>.
+In the batch version used here, every epoch assigns each sample to its
+best matching unit (BMU) and replaces each prototype by the average
+of the samples, weighted by a Gaussian neighborhood on the lattice,
+</p><table class="equation"><tr><td>
+<!-- l. 60 --><p class="indent">
+</p><!-- l. 60 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-106002r4"></mstyle><!-- endlabel --><mstyle mathvariant="bold"><mi>w</mi></mstyle><mi>i</mi> <mo class="MathClass-rel" stretchy="false">←</mo> <mfrac><mrow><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>k</mi></mrow></msub><msub><mrow><mi>h</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>b</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>k</mi></mrow></msub></mrow>
+<mrow><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>k</mi></mrow></msub><msub><mrow><mi>h</mi></mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>b</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msub></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mi>h</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> (</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo> <mfrac><mrow><msup><mrow><mrow><mo fence="true" form="prefix"> ‖</mo><mrow><msub><mrow><mstyle mathvariant="bold"><mi>r</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mstyle mathvariant="bold"><mi>r</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></mrow><mo fence="true" form="postfix">‖</mo></mrow> </mrow><mrow><mn>2</mn></mrow></msup></mrow>
+<mrow><mn>2</mn><mi>σ</mi><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow></mfrac> <mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> )</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(7.4)</td></tr></table>
+<!-- l. 63 --><p class="indent">   where <!-- l. 63 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> is
+the BMU of <!-- l. 63 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>k</mi></mrow></msub></math>
+and <!-- l. 63 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>σ</mi></math>
+shrinks over the epochs. Nodes close on the lattice thus represent similar data;
+the lattice is the map. The <span class="ec-lmri-10x-x-109">U-matrix</span>, the mean distance of each prototype to its
+lattice neighbors, shows cluster borders as ridges. The fixed lattice is also the
+main limitation: its size and shape must be chosen in advance, and data whose
+topology does not match the lattice are folded.
+</p><!-- l. 65 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">7.2.6   </span> <a id="x9-1070007.2.6"></a>Incremental grid growing</h4>
+<!-- l. 67 --><p class="noindent">Blackmore and Miikkulainen [<a id="x9-107001"></a><a href="bibliography.html#cite.0@blackmore:1993:igg">80</a>] let the lattice grow. Training starts on a
+<!-- l. 67 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>2</mn></mrow></math> grid;
+                                                                     
+
+                                                                     
+after a few epochs the boundary node with the largest accumulated error receives
+new nodes in its free lattice positions, initialized by extrapolation from its
+neighbors. Links between lattice neighbors are deleted when their prototypes
+drift far apart and restored when they come close again, so the grid can
+tear along cluster borders and its shape reflects the cluster structure
+(algorithm <a href="#x9-107002r1">7.1</a>).
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web12x.svg"/><a id="x9-107002r1"></a><a id="x9-107003r6"></a><a id="x9-107004r1"></a><a id="x9-107005r2"></a><a id="x9-107006r3"></a><a id="x9-107007r4"></a><a id="x9-107008r5"></a><a id="x9-107009r6"></a>
+</p><div class="box summarybox">
+<!-- l. 83 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Classical maps</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">PCA and classical scaling are exact, fast, and global; metric MDS
+     (SMACOF) fits all distances, Sammon’s mapping favors small ones,
+     non-metric MDS only their order.
+     </li>
+<li class="itemize">LPP is a linear map that preserves kNN neighborhoods and projects
+     new data.
+     </li>
+<li class="itemize">The SOM maps data to a fixed lattice; incremental grid growing adapts
+     the lattice to the cluster structure.
+     </li>
+<li class="itemize">With  Euclidean  input  distances,  none  of  these  methods  unfolds  a
+     curved manifold.</li></ul>
+</div>
+<!-- l. 92 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">7.3   </span> <a id="x9-1080007.3"></a>Using it in graphclust</h3>
+<div class="box apibox">
+<!-- l. 94 --><p class="noindent"><span class="ec-lmtk-10x-x-109">graphclust.manifold</span>
+</p><!-- l. 95 --><p class="indent"> <span class="ec-lmtt-10x-x-109">classical_mds(D, n_components)</span>; <span class="ec-lmtt-10x-x-109">MetricMDS(n_components,
+method="smacof" or "classical", dissimilarity="euclidean" or
+"precomputed")</span>; <span class="ec-lmtt-10x-x-109">NonMetricMDS(n_components, dissimilarity)</span>;
+<span class="ec-lmtt-10x-x-109">SammonMapping(n_components, dissimilarity, init="pca")</span>;
+<span class="ec-lmtt-10x-x-109">LocalityPreservingProjection(n_components, k, t) </span>with <span class="ec-lmtt-10x-x-109">transform</span>;
+<span class="ec-lmtt-10x-x-109">SelfOrganizingMap(grid=(rows, cols), topology="hexagonal", n_epochs)</span>
+with <span class="ec-lmtt-10x-x-109">nodes_</span>, <span class="ec-lmtt-10x-x-109">grid_positions_</span>, <span class="ec-lmtt-10x-x-109">umatrix()</span>; <span class="ec-lmtt-10x-x-109">IncrementalGridGrowing(max_nodes,
+...)</span>. All mappings store <span class="ec-lmtt-10x-x-109">embedding_ </span>and have <span class="ec-lmtt-10x-x-109">fit_transform</span>.
+</p>
+</div>
+<!-- l. 98 --><pre class="lstinputlisting" id="listing-7"><span class="label"><a id="x9-108002r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">maps</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
+</span><span class="label"><a id="x9-108003r26"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">PCA</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">PCA(2).fit_transform(X),</span> 
+</span><span class="label"><a id="x9-108004r27"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">metric</span></span><span style="color:#008662"> <span class="ec-lmtt-9">MDS"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">MetricMDS(random_state=0).fit_transform(X),</span> 
+</span><span class="label"><a id="x9-108005r28"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Sammon</span></span><span style="color:#008662"> <span class="ec-lmtt-9">mapping"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">SammonMapping().fit_transform(X),</span> 
+</span><span class="label"><a id="x9-108006r29"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">non</span></span><span style="color:#008662"><span class="ec-lmtt-9">-</span></span><span style="color:#008662"><span class="ec-lmtt-9">metric</span></span><span style="color:#008662"> <span class="ec-lmtt-9">MDS"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">NonMetricMDS(random_state=0).fit_transform(X),</span> 
+</span><span class="label"><a id="x9-108007r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span>
+   </pre>
+<!-- l. 100 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">7.4   </span> <a id="x9-1090007.4"></a>Examples</h3>
+<!-- l. 102 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">7.4.1   </span> <a id="x9-1100007.4.1"></a>Distance-based maps of the Wine data</h4>
+<!-- l. 104 --><p class="noindent">Figure <a href="#x9-110001r2">7.2</a> maps the standardized Wine data with PCA, metric MDS, Sammon’s
+mapping, and non-metric MDS. All four show the three cultivars as overlapping
+groups. Metric MDS and Sammon’s mapping reach the lowest Sammon stress
+(about 0.06, against 0.15 for PCA) and the highest trustworthiness; non-metric
+MDS gives the best residual variance, as it optimizes the order of the distances
+rather than their values.
+</p>
+<figure class="figure">
+<!-- l. 106 --><p class="noindent"><img alt="Figure 7.2" class="exfig" src="figures/06_classical_maps/plot_01_distance_maps_1.png"/> <a id="x9-110001r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.2.          </span></span><span class="content"><span class="ec-lmr-10">Distance-based          maps          of          the          Wine
+data,          with          Sammon          stress          and          trustworthiness
+(</span><!-- l. 106 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>10</mn></mrow></math><span class="ec-lmr-10">)
+in the titles.</span> </span></figcaption><!-- tex4ht:label?: x9-110001r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/06_classical_maps/plot_01_distance_maps.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/06_classical_maps/plot_01_distance_maps.html" target="_blank" rel="noopener">Example <code>plot_01_distance_maps.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">7.4.2   </span> <a id="x9-1110007.4.2"></a>Neighborhood-based maps</h4>
+<!-- l. 110 --><p class="noindent">LPP projects the Wine data so that the cultivars form three groups along a curve
+(fig. <a href="#x9-111001r3">7.3</a>). The <!-- l. 110 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>12</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>16</mn></mrow></math>
+hexagonal SOM places the cultivars in different regions of the lattice, and its
+U-matrix shows the borders between them as lighter and darker bands.
+Incremental grid growing builds an irregular grid of forty nodes whose branches
+are dominated by single cultivars.
+</p>
+<figure class="figure">
+<!-- l. 112 --><p class="noindent"><img alt="Figure 7.3" class="exfig" src="figures/06_classical_maps/plot_02_neighborhood_maps_1.png"/> <a id="x9-111001r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.3.  </span></span><span class="content"><span class="ec-lmr-10">Neighborhood-based  maps  of  the  Wine  data:  locality  preserving
+projection,  a  self-organizing  map  with  its  U-matrix,  and  the  grid  learned  by
+incremental grid growing (nodes colored by the majority class of their samples).</span> </span></figcaption><!-- tex4ht:label?: x9-111001r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/06_classical_maps/plot_02_neighborhood_maps.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/06_classical_maps/plot_02_neighborhood_maps.html" target="_blank" rel="noopener">Example <code>plot_02_neighborhood_maps.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">7.5   </span> <a id="x9-1120007.5"></a>Further reading</h3>
+<!-- l. 116 --><p class="noindent">Borg and Groenen [<a id="x9-112001"></a><a href="bibliography.html#cite.0@borg:2005:mds">77</a>] treat all variants of MDS, including SMACOF and
+non-metric scaling. Jolliffe [<a id="x9-112002"></a><a href="bibliography.html#cite.0@jolliffe:2002">74</a>] is the standard reference for PCA. Kohonen [<a id="x9-112003"></a><a href="bibliography.html#cite.0@kohonen:2001:som">52</a>]
+describes the SOM and its variants. Lee and Verleysen [<a id="x9-112004"></a><a href="bibliography.html#cite.0@lee:2007:book">29</a>] compare distance-
+and neighborhood-preserving methods systematically.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch7.html"></a> </p>
+<nav class='pager'><a class='prev' href='06-visual-assessment-and-the-quality.html'><small>Previous</small>Visual assessment and the quality of maps</a><a class='next' href='08-topology-preserving-maps.html'><small>Next</small>Topology-preserving maps</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x9-1000007.1'>7.1 Problem and idea</a></li><li><a href='#x9-1010007.2'>7.2 Theory</a></li><li><a href='#x9-1080007.3'>7.3 Using it in graphclust</a></li><li><a href='#x9-1090007.4'>7.4 Examples</a></li><li><a href='#x9-1120007.5'>7.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Ágnes Vathy-Fogarassy and János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../graphclust-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">graphclust</a> (MIT) · <code>pip install graphclust</code></footer>
+</body>
+</html>

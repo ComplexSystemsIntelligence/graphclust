@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>4 Clustering with spanning trees · Graph-Based Clustering and Data Visualization in Python</title>
+<meta name="description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<meta name="author" content="Ágnes Vathy-Fogarassy, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/graphclust/book/04-clustering-with-spanning-trees.html" />
+<meta property="og:title" content="4 Clustering with spanning trees · Graph-Based Clustering and Data Visualization in Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/graphclust/book/04-clustering-with-spanning-trees.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/graphclust/book/cover.png" />
+<meta property="og:description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Graph-Based Clustering and Data Visualization in Python</b><small>The graphclust toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../graphclust-book.pdf'>PDF</a><a href='../graphclust-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/'>All books</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-graphs-as-a-language-for.html'><span class='num'>1</span>Graphs as a language for data</a></li><li><a href='02-graphs-from-data.html'><span class='num'>2</span>Graphs from data</a></li><li><a href='03-vector-quantization-and-topology-learning.html'><span class='num'>3</span>Vector quantization and topology learning</a></li><li class='current'><a href='04-clustering-with-spanning-trees.html'><span class='num'>4</span>Clustering with spanning trees</a></li><li><a href='05-shared-neighbors-densities-and-communities.html'><span class='num'>5</span>Shared neighbors, densities, and communities</a></li><li><a href='06-visual-assessment-and-the-quality.html'><span class='num'>6</span>Visual assessment and the quality of maps</a></li><li><a href='07-distance-and-neighborhood-preserving-maps.html'><span class='num'>7</span>Distance- and neighborhood-preserving maps</a></li><li><a href='08-topology-preserving-maps.html'><span class='num'>8</span>Topology-preserving maps</a></li><li><a href='09-neighbor-graph-embeddings.html'><span class='num'>9</span>Neighbor-graph embeddings</a></li><li><a href='10-comparative-studies-and-practical-guidance.html'><span class='num'>10</span>Comparative studies and practical guidance</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-matlab-toolbox-to.html'><span class='num'>B</span>From the MATLAB toolbox to graphclust</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 4</span><br/><a id="x6-500004"></a>Clustering with spanning trees</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   The minimal spanning tree connects all samples with the shortest possible
+set of edges, and removing its longest edges separates clusters of any
+shape. This chapter presents Zahn’s classical criteria for inconsistent
+edges, the cluster validity indices that judge tree partitions, the hybrid
+MST–Gath–Geva algorithm that cuts chains by a volume criterion and turns
+the tree clusters into a mixture of Gaussians, and HDBSCAN*, which
+builds the tree from density-corrected distances and selects clusters by
+their persistence. The density-based validity index DBCV completes the
+chapter.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">4.1   </span> <a id="x6-510004.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">Removing <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math> edges
+from a tree leaves <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math>
+subtrees, which are natural candidate clusters: every sample in a subtree
+can be reached from every other by short steps, and the subtrees are
+separated by at least the length of the removed edges. Since the tree has only
+<!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math>
+edges, finding a good partition reduces to choosing a few edges among
+<!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math>
+candidates. Zahn [<a id="x6-51001"></a><a href="bibliography.html#cite.0@zahn:1971">9</a>] called the edges to remove <span class="ec-lmri-10x-x-109">inconsistent </span>and proposed to
+recognize them by their length relative to the other edges, either all of them or
+those nearby.
+</p><!-- l. 10 --><p class="indent">   Two difficulties remain (fig. <a href="#x6-51004r1">4.1</a>). Groups of different density have tree edges
+of different typical length, so a global threshold either cuts the sparse group or
+leaves the dense groups merged; a local comparison helps. More seriously, a
+thin <span class="ec-lmri-10x-x-109">chain </span>of samples between two groups keeps every edge short, so no
+length criterion fires: the chaining effect of single linkage. The hybrid
+algorithm of Vathy-Fogarassy, Feil, and Abonyi [<a id="x6-51002"></a><a href="bibliography.html#cite.0@vathy:2005:mst">2</a>] breaks chains with a
+second criterion based on the volume of the clusters; HDBSCAN* [<a id="x6-51003"></a><a href="bibliography.html#cite.0@campello:2013:hdbscan">7</a>]
+breaks them by lengthening edges in sparse regions before the tree is
+built.
+                                                                     
+
+                                                                     
+</p>
+<figure class="figure">
+<!-- l. 13 --><p class="noindent"><img alt="Figure 4.1" src="main_web5x.svg"/>
+<a id="x6-51004r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.1. </span></span><span class="content"><span class="ec-lmr-10">The chaining effect and the volume criterion. A thin chain keeps all
+tree edges short; measuring the volume of the clusters reveals that the union of two
+groups and a chain is a poor cluster.</span>
+</span></figcaption><!-- tex4ht:label?: x6-51004r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">4.2   </span> <a id="x6-520004.2"></a>Theory</h3>
+<!-- l. 35 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">4.2.1   </span> <a id="x6-530004.2.1"></a>Zahn’s inconsistent edges</h4>
+<!-- l. 37 --><p class="noindent">Let <!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math>
+be the Euclidean MST of the data with edge lengths
+<!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>w</mi></mrow><mrow><mi>e</mi></mrow></msub></math>.
+Zahn’s first criterion declares an edge inconsistent if it is much longer than the
+average edge, </p><table class="equation"><tr><td>
+<!-- l. 38 --><p class="indent">
+</p><!-- l. 38 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x6-53001r1"></mstyle><!-- endlabel --><msub><mrow><mi>w</mi></mrow><mrow><mi>e</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mi>λ</mi><mspace class="thinspace" width="0.17em"></mspace> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></mfrac><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi mathvariant="italic">e′</mi><mo class="MathClass-rel" stretchy="false">∈</mo><mi>T</mi> </mrow></msub><msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">e′</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(4.1)</td></tr></table>
+<!-- l. 41 --><p class="indent">   with a user-chosen factor <!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>
+(typically 2 to 3). The second criterion compares the edge with the mean length
+<!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mover accent="true"><mrow><mi>w</mi></mrow><mo accent="true">¯</mo></mover></mrow><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>d</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup></math> of the tree
+edges within <!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>
+steps of its end points (the edge itself excluded) and declares it inconsistent if
+<!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>w</mi></mrow><mrow><mi>e</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mi>λ</mi><msubsup><mrow><mover accent="true"><mrow><mi>w</mi></mrow><mo accent="true">¯</mo></mover></mrow><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>d</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup></mrow></math>. The
+local criterion detects the boundary between a dense and a sparse group, because
+the edges around the boundary edge belong to the dense group. Both
+criteria remove edges in the order of decreasing length; the removal of the
+<!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math>
+longest edges without any criterion is single-linkage clustering [<a id="x6-53002"></a><a href="bibliography.html#cite.0@gower:1969:mst">38</a>].
+                                                                     
+
+                                                                     
+</p><!-- l. 43 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">4.2.2   </span> <a id="x6-540004.2.2"></a>Validity of tree partitions</h4>
+<!-- l. 45 --><p class="noindent">Because the tree can be cut at any number of places, the number of clusters must
+be decided by an index. Three indices fit tree clustering particularly
+well.
+</p>
+<!-- l. 47 --><p class="noindent"><span class="paragraphHead"><a id="x6-55000"></a><span class="ec-lmbx-10x-x-109">Dunn-like index with MST diameters.</span></span>
+   Dunn’s index [<a id="x6-55001"></a><a href="bibliography.html#cite.0@dunn:1974:validity">53</a>] divides the smallest distance between clusters by the largest
+cluster diameter. For elongated clusters the ordinary diameter (the largest
+within-cluster distance) is misleading; Pal and Biswas [<a id="x6-55002"></a><a href="bibliography.html#cite.0@pal:1997:graph">54</a>] replaced it by the
+length of the longest path in the minimal spanning tree of the cluster,
+</p><table class="equation"><tr><td>
+<!-- l. 48 --><p class="indent">
+</p><!-- l. 48 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x6-55003r2"></mstyle><!-- endlabel --><msub><mrow><mi>D</mi></mrow><mrow><mstyle mathvariant="normal"><mi>MST</mi></mstyle></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><mtext class="qopname"> min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mi>l</mi><mo class="MathClass-rel" stretchy="false">≠</mo><mi>m</mi></mrow></msub><mfrac><mrow><msub><mrow><mtext class="qopname"> min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-rel" stretchy="false">∈</mo><msub><mrow><mi>C</mi></mrow><mrow><mi>l</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mi>′</mi><mo class="MathClass-rel" stretchy="false">∈</mo><msub><mrow><mi>C</mi></mrow><mrow><mi>m</mi></mrow></msub></mrow></msub> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mi>′</mi></mrow><mo fence="true" form="postfix">‖</mo></mrow></mrow>
+<mrow><msub><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mi>l</mi></mrow></msub><msub><mrow><mstyle mathvariant="normal"><mi>diam</mi></mstyle></mrow><mrow><mstyle mathvariant="normal"><mi>MST</mi></mstyle></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>C</mi></mrow><mrow><mi>l</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(4.2)</td></tr></table>
+<!-- l. 51 --><p class="indent">   which measures the extent of a cluster along its own backbone. Large values
+indicate compact, well-separated clusters.
+</p>
+<!-- l. 53 --><p class="noindent"><span class="paragraphHead"><a id="x6-56000"></a><span class="ec-lmbx-10x-x-109">Fukuyama–Sugeno index.</span></span>
+                                                                     
+
+                                                                     
+   For a fuzzy or crisp partition with centers
+<!-- l. 53 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub></math> and
+memberships <!-- l. 53 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>μ</mi></mrow><mrow><mi mathvariant="italic">ik</mi></mrow></msub></math>,
+the index <!-- l. 53 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>k</mi></mrow></msub><msub><mrow><mo> ∑</mo>
+<!-- nolimits --></mrow><mrow><mi>i</mi></mrow></msub><msubsup><mrow><mi>μ</mi></mrow><mrow><mi mathvariant="italic">ik</mi></mrow><mrow><mi>m</mi></mrow></msubsup><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mrow><mo fence="true" form="prefix"> ‖</mo><mrow><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub></mrow><mo fence="true" form="postfix">‖</mo></mrow> </mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><msub><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mo accent="true">¯</mo></mover></mrow><mo fence="true" form="postfix">‖</mo></mrow></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+[<a id="x6-56001"></a><a href="bibliography.html#cite.0@fukuyama:1989:validity">55</a>] subtracts the separation of the centers from the compactness of the
+clusters; Varma and Simon [<a id="x6-56002"></a><a href="bibliography.html#cite.0@varma:2004:mst">56</a>] used it to decide which MST edge to
+remove.
+</p>
+<!-- l. 55 --><p class="noindent"><span class="paragraphHead"><a id="x6-57000"></a><span class="ec-lmbx-10x-x-109">Fuzzy hypervolume.</span></span>
+   With the fuzzy covariance matrices </p><table class="equation"><tr><td>
+<!-- l. 56 --><p class="indent">
+</p><!-- l. 56 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x6-57001r3"></mstyle><!-- endlabel --><msub><mrow><mstyle mathvariant="bold"><mi>F</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>k</mi></mrow></msub><msubsup><mrow><mi>μ</mi></mrow><mrow><mi mathvariant="italic">ik</mi></mrow><mrow><mi>m</mi></mrow></msubsup><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow>
+<mrow><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>k</mi></mrow></msub><msubsup><mrow><mi>μ</mi></mrow><mrow><mi mathvariant="italic">ik</mi></mrow><mrow><mi>m</mi></mrow></msubsup></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(4.3)</td></tr></table>
+<!-- l. 59 --><p class="indent">   the hypervolume of cluster <!-- l. 59 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>
+is <!-- l. 59 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>V</mi> </mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msqrt><mrow><mtext class="qopname">det</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><msub><mrow> <mstyle mathvariant="bold"> <mi>F</mi></mstyle> </mrow><mrow><mi>i</mi></mrow></msub></mrow></msqrt></mrow></math> and the total fuzzy
+hypervolume is <!-- l. 59 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="normal"><mi>FHV</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mi>V</mi> </mrow><mrow><mi>i</mi></mrow></msub></mrow></math> [<a id="x6-57002"></a><a href="bibliography.html#cite.0@gath:1989">57</a>].
+For a crisp partition <!-- l. 59 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>μ</mi></mrow><mrow><mi mathvariant="italic">ik</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">{</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">}</mo></mrow></math>
+and <!-- l. 59 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>,
+<!-- l. 59 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>F</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub></math>
+is the ordinary covariance matrix of the cluster. A compact Gaussian
+group has a small volume; the union of two groups, with or without
+a chain between them, has a large one. Small FHV indicates a good
+partition.
+</p><!-- l. 61 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">4.2.3   </span> <a id="x6-580004.2.3"></a>The hybrid MST–Gath–Geva algorithm</h4>
+<!-- l. 63 --><p class="noindent">The hybrid algorithm [<a id="x6-58001"></a><a href="bibliography.html#cite.0@vathy:2005:mst">2</a>] grows a binary tree of clusters by repeated splitting of
+the MST (algorithm <a href="#x6-58005r1">4.1</a>). In every step it selects the current cluster with
+the largest hypervolume and splits it by one of three criteria, tried in
+order: Zahn’s global criterion, Zahn’s local criterion, and—if neither finds
+an inconsistent edge—the edge of the cluster’s subtree whose removal
+yields the smallest total hypervolume. The third criterion evaluates all
+<!-- l. 63 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>N</mi></mrow><mrow><mi>l</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math>
+edges of the selected subtree. With running sums of
+<!-- l. 63 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>x</mi></mstyle></math> and
+<!-- l. 63 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle><msup><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math>
+accumulated over the subtrees of a rooted tree, the covariance
+matrices of both sides of every possible cut are obtained in
+<!-- l. 63 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>N</mi></mrow><mrow><mi>l</mi></mrow></msub><msup><mrow><mi>D</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> time
+together, so the exhaustive search is cheap.
+</p><!-- l. 65 --><p class="indent">   Cutting continues until a maximal number of clusters
+<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>c</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub></math> is reached. If the true
+number is unknown, <!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>c</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub></math>
+is chosen somewhat larger and the clusters are merged afterwards, for
+instance by single linkage of the cluster centers. The tree partition can
+be used directly, but it is crisp and nonparametric. When a compact
+description is wanted, it initializes Gath–Geva clustering [<a id="x6-58002"></a><a href="bibliography.html#cite.0@gath:1989">57</a>], the fuzzy
+counterpart of a Gaussian mixture, in which the distance of sample
+<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> from
+cluster <!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>
+is inversely proportional to the Gaussian likelihood, </p><table class="equation"><tr><td>
+<!-- l. 66 --><p class="indent">
+</p><!-- l. 66 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x6-58003r4"></mstyle><!-- endlabel --><msubsup><mrow><mi>D</mi></mrow><mrow><mi mathvariant="italic">ik</mi></mrow><mrow><mn>2</mn></mrow></msubsup> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><msqrt><mrow><mtext class="qopname">det</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><msub><mrow> <mstyle mathvariant="bold"> <mi>F</mi></mstyle> </mrow><mrow><mi>i</mi></mrow></msub></mrow></msqrt></mrow>
+<mrow><msub><mrow><mi>α</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow></mfrac> <mtext class="qopname"> exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> (</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><mstyle displaystyle="false"><mfrac><mrow><mn>1</mn>
+</mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><msubsup><mrow><mstyle mathvariant="bold"><mi>F</mi></mstyle></mrow><mrow>
+<mi>i</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msubsup><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow>
+<mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> )</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mi>α</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle displaystyle="false"><mfrac><mrow> <mn>1</mn>
+</mrow><mrow><mi>N</mi> </mrow></mfrac></mstyle><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>k</mi></mrow></msub><msub><mrow><mi>μ</mi></mrow><mrow><mi mathvariant="italic">ik</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(4.4)</td></tr></table>
+<!-- l. 69 --><p class="indent">   and memberships and parameters are updated alternately, with </p><table class="equation"><tr><td>
+<!-- l. 70 --><p class="indent">
+</p><!-- l. 70 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x6-58004r5"></mstyle><!-- endlabel --><msub><mrow><mi>μ</mi></mrow><mrow><mi mathvariant="italic">ik</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> [</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><munderover accent="false" accentunder="false"><mrow><mo>∑</mo>
+</mrow><mrow><mi>j</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>c</mi></mrow></munderover><mstyle mathsize="1.19em"><mrow><mo fence="true" form="prefix"> (</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><msub><mrow><mi>D</mi></mrow><mrow>
+<mi mathvariant="italic">ik</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>D</mi></mrow><mrow><mi mathvariant="italic">jk</mi></mrow></msub><msup><mrow><mstyle mathsize="1.19em"><mrow><mo fence="true" form="prefix"> )</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle></mrow><mrow><mn>2</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>m</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></msup><msup><mrow><mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> ]</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(4.5)</td></tr></table>
+<!-- l. 72 --><p class="indent">   Gath–Geva converges quickly but is notoriously sensitive to its starting
+partition; the tree partition, whose clusters are by construction compact and
+pure, is an excellent start.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web6x.svg"/><a id="x6-58005r1"></a><a id="x6-58006r3"></a><a id="x6-58007r1"></a><a id="x6-58008r2"></a><a id="x6-58009r3"></a><a id="x6-58010r4"></a><a id="x6-58011r5"></a><a id="x6-58012r6"></a><a id="x6-58013r7"></a><a id="x6-58014r8"></a><a id="x6-58015r9"></a><a id="x6-58016r10"></a>
+</p><div class="box summarybox">
+<!-- l. 90 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Hybrid MST–Gath–Geva clustering</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Combines the shape freedom of the MST with the compact parametric
+     description of a Gaussian mixture.
+     </li>
+<li class="itemize">Zahn’s criteria separate well-separated groups; the volume criterion
+     cuts chains and bends that no length criterion detects.
+     </li>
+<li class="itemize">Parameters: <!-- l. 94 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>c</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub></math>
+     (choose generously and merge), <!-- l. 94 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>,
+     a minimal cluster size, the fuzziness <!-- l. 94 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>m</mi></math>
+     of Gath–Geva.
+     </li>
+<li class="itemize">The tree partition solves the initialization problem of Gath–Geva; the
+     Gath–Geva result adds memberships and covariance matrices.</li></ul>
+</div>
+<!-- l. 99 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">4.2.4   </span> <a id="x6-590004.2.4"></a>HDBSCAN*: a density-corrected tree</h4>
+<!-- l. 101 --><p class="noindent">Density-based clustering, in the tradition of DBSCAN [<a id="x6-59001"></a><a href="bibliography.html#cite.0@ester:1996:dbscan">58</a>], defines clusters as
+regions of high density separated by regions of low density. Campello, Moulavi, and
+Sander [<a id="x6-59002"></a><a href="bibliography.html#cite.0@campello:2013:hdbscan">7</a>, <a id="x6-59003"></a><a href="bibliography.html#cite.0@campello:2015:hdbscan">10</a>] showed that the entire hierarchy of DBSCAN partitions over all
+density thresholds is encoded in one minimal spanning tree. Let the <span class="ec-lmri-10x-x-109">core distance</span>
+<!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>κ</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> be the
+distance of <!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>x</mi></mstyle></math>
+to its <!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>m</mi></mrow><mrow><mi>s</mi></mrow></msub></math>-th
+nearest neighbor (the sample itself counted) and define the <span class="ec-lmri-10x-x-109">mutual reachability
+distance</span> </p><table class="equation"><tr><td>
+<!-- l. 102 --><p class="indent">
+</p><!-- l. 102 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x6-59004r6"></mstyle><!-- endlabel --><msub><mrow><mi>d</mi></mrow><mrow><mstyle mathvariant="normal"><mi>mr</mi></mstyle></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mi>′</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><mo class="MathClass-open" stretchy="false">{</mo><mi>κ</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>κ</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mi>′</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mi>′</mi></mrow><mo fence="true" form="postfix">‖</mo></mrow><mo class="MathClass-close" stretchy="false">}</mo><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(4.6)</td></tr></table>
+<!-- l. 105 --><p class="indent">   In dense regions <!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>d</mi></mrow><mrow><mstyle mathvariant="normal"><mi>mr</mi></mstyle></mrow></msub></math>
+equals the Euclidean distance; in sparse regions it is inflated to the
+local core distance. The MST of the complete graph with weights
+<!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>d</mi></mrow><mrow><mstyle mathvariant="normal"><mi>mr</mi></mstyle></mrow></msub></math> is the
+single-linkage hierarchy of this density-adjusted distance. A chain of samples
+between two groups is sparse, its core distances are large, and its edges become
+long: exactly what Zahn’s criteria lacked.
+</p><!-- l. 107 --><p class="indent">   The hierarchy is then simplified. Proceeding from the root
+(all samples) towards the leaves with increasing density level
+<!-- l. 107 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>d</mi></mrow><mrow><mstyle mathvariant="normal"><mi>mr</mi></mstyle></mrow></msub></mrow></math>, a split that cuts
+off fewer than <!-- l. 107 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>m</mi></mrow><mrow><mi>c</mi></mrow></msub></math>
+samples (the minimal cluster size) is interpreted as samples <span class="ec-lmri-10x-x-109">leaving </span>the cluster
+rather than a new cluster appearing. In the resulting <span class="ec-lmri-10x-x-109">condensed tree </span>every cluster
+<!-- l. 107 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>C</mi></math> is born at some
+level <!-- l. 107 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>λ</mi></mrow><mrow><mstyle mathvariant="normal"><mi>birth</mi></mstyle></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>C</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> and loses its
+samples at levels <!-- l. 107 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>λ</mi></mrow><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow></msub></math>;
+its stability is </p><table class="equation"><tr><td>
+<!-- l. 108 --><p class="indent">
+</p><!-- l. 108 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x6-59005r7"></mstyle><!-- endlabel --><mi>S</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>C</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-rel" stretchy="false">∈</mo><mi>C</mi></mrow></msub><mstyle mathsize="1.19em"><mrow><mo fence="true" form="prefix"> (</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><msub><mrow><mi>λ</mi></mrow><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>λ</mi></mrow><mrow><mstyle mathvariant="normal"><mi>birth</mi></mstyle></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>C</mi><mo class="MathClass-close" stretchy="false">)</mo><mstyle mathsize="1.19em"><mrow><mo fence="true" form="prefix"> )</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(4.7)</td></tr></table>
+<!-- l. 111 --><p class="indent">   Clusters are selected bottom-up by <span class="ec-lmri-10x-x-109">excess of mass</span>: a cluster is kept if its
+stability exceeds the summed stability of its selected descendants, otherwise the
+descendants are kept. Samples that do not belong to any selected cluster are
+labeled noise. HDBSCAN* thus answers three questions that Zahn’s method
+leaves open: which edges to cut (by density level), how many clusters (by
+stability), and which samples are outliers.
+</p>
+<div class="box summarybox">
+<!-- l. 113 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: HDBSCAN*</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">The MST of mutual reachability distances encodes all density-based
+     partitions at once.
+     </li>
+<li class="itemize">Clusters are chosen by stability over density levels; the number of
+     clusters follows.
+     </li>
+<li class="itemize">Parameters: minimal cluster size <!-- l. 117 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>m</mi></mrow><mrow><mi>c</mi></mrow></msub></math>
+     and the neighbor count <!-- l. 117 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>m</mi></mrow><mrow><mi>s</mi></mrow></msub></math>
+     of the core distance (default <!-- l. 117 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>m</mi></mrow><mrow><mi>s</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>m</mi></mrow><mrow><mi>c</mi></mrow></msub></mrow></math>).
+     </li>
+<li class="itemize">Returns noise labels and membership strengths; works on any distance
+     and in moderate dimension.</li></ul>
+</div>
+<!-- l. 122 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">4.2.5   </span> <a id="x6-600004.2.5"></a>Density-based validity</h4>
+<!-- l. 124 --><p class="noindent">Indices built on centers and variances reward spherical clusters. DBCV [<a id="x6-60001"></a><a href="bibliography.html#cite.0@moulavi:2014:dbcv">11</a>]
+evaluates density-separated clusters of any shape with the same machinery as
+HDBSCAN*. Within each cluster an <span class="ec-lmri-10x-x-109">all-points core distance </span>is computed (an
+average of inverse distances to all other members raised to the power of the
+dimension), the mutual reachability MST of the cluster is built, and
+its largest internal edge measures the <span class="ec-lmri-10x-x-109">density sparseness </span>of the cluster.
+The smallest mutual reachability distance between internal nodes of two
+clusters measures their <span class="ec-lmri-10x-x-109">density separation</span>. The validity of cluster
+<!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>C</mi></mrow><mrow><mi>l</mi></mrow></msub></math> is
+</p><table class="equation"><tr><td>
+<!-- l. 125 --><p class="indent">
+</p><!-- l. 125 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x6-60002r8"></mstyle><!-- endlabel --><mi>V</mi> <mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>C</mi></mrow><mrow><mi>l</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mstyle mathvariant="normal"><mi>sep</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>C</mi></mrow><mrow><mi>l</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="normal"><mi>sparse</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>C</mi></mrow><mrow><mi>l</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow>
+<mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><mo class="MathClass-open" stretchy="false">{</mo><mstyle mathvariant="normal"><mi>sep</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>C</mi></mrow><mrow><mi>l</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="normal"><mi>sparse</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>C</mi></mrow><mrow><mi>l</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">}</mo></mrow></mfrac><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(4.8)</td></tr></table>
+<!-- l. 128 --><p class="indent">   with <!-- l. 128 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="normal"><mi>sep</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>C</mi></mrow><mrow><mi>l</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+the separation to the nearest other cluster, and DBCV is the size-weighted average
+of <!-- l. 128 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi> <mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>C</mi></mrow><mrow><mi>l</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+with noise samples counted in the total. It ranges from
+<!-- l. 128 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math> to
+<!-- l. 128 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mn>1</mn></math>;
+larger is better.
+</p><!-- l. 130 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">4.3   </span> <a id="x6-610004.3"></a>Using it in graphclust</h3>
+<div class="box apibox">
+<!-- l. 132 --><p class="noindent"><span class="ec-lmtk-10x-x-109">graphclust.cluster</span>
+</p><!-- l. 133 --><p class="indent"> <span class="ec-lmtt-10x-x-109">MSTClustering(n_clusters=None, lambda_=2.0, criterion="both",
+depth=2, min_cluster_size=1)</span>: Zahn’s method; <span class="ec-lmtt-10x-x-109">criterion=None </span>with <span class="ec-lmtt-10x-x-109">n_clusters</span>
+gives single linkage. <span class="ec-lmtt-10x-x-109">HybridMSTGG(max_clusters, lambda_=2.0, depth=2,
+min_cluster_size=None, gath_geva=True, m=2.0)</span>: attributes <span class="ec-lmtt-10x-x-109">tree_labels_</span>,
+<span class="ec-lmtt-10x-x-109">labels_</span>, <span class="ec-lmtt-10x-x-109">membership_</span>, <span class="ec-lmtt-10x-x-109">cluster_centers_</span>, <span class="ec-lmtt-10x-x-109">covariances_</span>, <span class="ec-lmtt-10x-x-109">split_history_</span>.
+<span class="ec-lmtt-10x-x-109">HDBSCANStar(min_cluster_size=5, min_samples=None)</span>: <span class="ec-lmtt-10x-x-109">labels_ </span>(noise
+<!-- l. 133 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math>),
+<span class="ec-lmtt-10x-x-109">probabilities_</span>, <span class="ec-lmtt-10x-x-109">mst_</span>, <span class="ec-lmtt-10x-x-109">condensed_tree_</span>. <span class="ec-lmtt-10x-x-109">GathGeva </span>is in <span class="ec-lmtt-10x-x-109">graphclust.fuzzy</span>;
+<span class="ec-lmtt-10x-x-109">dunn_mst_index</span>, <span class="ec-lmtt-10x-x-109">fukuyama_sugeno</span>, <span class="ec-lmtt-10x-x-109">fuzzy_hypervolume</span>, <span class="ec-lmtt-10x-x-109">dbcv</span>, <span class="ec-lmtt-10x-x-109">clustering_rate</span>
+in <span class="ec-lmtt-10x-x-109">graphclust.validity</span>.
+</p>
+</div>
+<!-- l. 136 --><p class="indent">   The hybrid algorithm reports which criterion produced each split:
+</p>
+<!-- l. 138 --><pre class="lstinputlisting" id="listing-4"><span class="label"><a id="x6-61002r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= HybridMSTGG(max_clusters=4, lambda_=2.5, m=2.0).fit(X)</span> 
+</span><span class="label"><a id="x6-61003r27"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">step</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">model.split_history_:</span> 
+</span><span class="label"><a id="x6-61004r28"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">step</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">criterion</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">cut</span></span><span style="color:#008662"> <span class="ec-lmtt-9">of cluster"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">step[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">cluster</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">volumes</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">step</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">volumes</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">4))</span> 
+</span><span class="label"><a id="x6-61005r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">clustering</span></span><span style="color:#008662"> <span class="ec-lmtt-9">rate:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">clustering_rate(y, model.labels_))</span></span>
+   </pre>
+<!-- l. 140 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">4.4   </span> <a id="x6-620004.4"></a>Examples</h3>
+<!-- l. 142 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">4.4.1   </span> <a id="x6-630004.4.1"></a>The chaining effect</h4>
+<!-- l. 144 --><p class="noindent">The ChainLink data (<span class="ec-lmtt-10x-x-109">make_chainlink</span>) consist of three compact
+groups, two of which are connected by a chain of fifteen samples.
+Figure <a href="#x6-63001r2">4.2</a> shows the MST and two classical results. Zahn’s criteria with
+<!-- l. 144 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math> detach
+the lower group, broken into two pieces, but leave the two chained groups together;
+                                                                     
+
+                                                                     
+increasing <!-- l. 144 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>
+only reduces the number of pieces. Removing the three longest edges (single
+linkage with four clusters) isolates individual samples instead of cutting the
+chain.
+</p>
+<figure class="figure">
+<!-- l. 146 --><p class="noindent"><img alt="Figure 4.2" class="exfig" src="figures/03_trees/plot_01_mst_zahn_1.png"/> <a id="x6-63001r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.2.  </span></span><span class="content"><span class="ec-lmr-10">Classical  MST  clustering  of  the  ChainLink  data.  Neither  Zahn’s
+criteria nor single linkage cut the chain between the two groups on the left and
+right.</span> </span></figcaption><!-- tex4ht:label?: x6-63001r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/03_trees/plot_01_mst_zahn.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/03_trees/plot_01_mst_zahn.html" target="_blank" rel="noopener">Example <code>plot_01_mst_zahn.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">4.4.2   </span> <a id="x6-640004.4.2"></a>Hybrid MST–Gath–Geva clustering</h4>
+<!-- l. 150 --><p class="noindent">With <!-- l. 150 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>c</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>4</mn></mrow></math>
+and <!-- l. 150 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2.5</mn></mrow></math>
+the hybrid algorithm first removes the long edge to the lower group (global
+criterion) and then cuts the chained cluster twice by the volume criterion, once at
+each end of the chain (fig. <a href="#x6-64001r3">4.3</a>). Gath–Geva started from this partition describes
+the two groups, the lower group, and the chain by Gaussians; 74 of the 75
+samples are assigned correctly (98.7%).
+</p>
+<figure class="figure">
+<!-- l. 152 --><p class="noindent"><img alt="Figure 4.3" class="exfig" src="figures/03_trees/plot_02_hybrid_mst_gg_1.png"/> <a id="x6-64001r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.3.  </span></span><span class="content"><span class="ec-lmr-10">Hybrid  MST–Gath–Geva  clustering  of  the  ChainLink  data.  The
+volume criterion cuts the chain at both ends; Gath–Geva turns the crisp partition
+into fuzzy Gaussian clusters, drawn as membership contours.</span> </span></figcaption><!-- tex4ht:label?: x6-64001r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/03_trees/plot_02_hybrid_mst_gg.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/03_trees/plot_02_hybrid_mst_gg.html" target="_blank" rel="noopener">Example <code>plot_02_hybrid_mst_gg.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">4.4.3   </span> <a id="x6-650004.4.3"></a>Initialization of Gaussian mixtures for curved clusters</h4>
+<!-- l. 156 --><p class="noindent">The Curves data contain four arcs. Run with
+<!-- l. 156 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>c</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>10</mn></mrow></math>, the
+hybrid algorithm separates the arcs by Zahn’s criteria and continues to split the
+most voluminous pieces, so that every arc is covered by two or three roughly
+ellipsoidal clusters. All pieces are pure; after Gath–Geva fine tuning,
+98.4% of the samples are in a cluster dominated by their own arc, against
+87.0% when Gath–Geva starts from random memberships (fig. <a href="#x6-65001r4">4.4</a>). The
+single linkage dendrogram of the ten centers shows which pieces belong
+together.
+</p>
+<figure class="figure">
+<!-- l. 158 --><p class="noindent"><img alt="Figure 4.4" class="exfig" src="figures/03_trees/plot_03_curves_initialization_1.png"/> <a id="x6-65001r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.4. </span></span><span class="content"><span class="ec-lmr-10">Hybrid initialization of Gath–Geva on curved clusters. Started from
+the tree partition, the Gaussian clusters respect the arcs; started at random, several
+clusters straddle two arcs.</span> </span></figcaption><!-- tex4ht:label?: x6-65001r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/03_trees/plot_03_curves_initialization.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/03_trees/plot_03_curves_initialization.html" target="_blank" rel="noopener">Example <code>plot_03_curves_initialization.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">4.4.4   </span> <a id="x6-660004.4.4"></a>The Iris data</h4>
+<!-- l. 162 --><p class="noindent">On the four Iris measurements, the global criterion separates <span class="ec-lmri-10x-x-109">setosa</span>, and the
+volume criterion divides the remaining cluster into <span class="ec-lmri-10x-x-109">versicolor </span>and <span class="ec-lmri-10x-x-109">virginica</span>. With
+a minimal cluster size of ten samples, 145 of the 150 flowers are grouped
+correctly (96.7%), both by the tree partition and after Gath–Geva (fig. <a href="#x6-66001r5">4.5</a>);
+without the size limit the volume criterion splits off eight border samples
+instead.
+</p>
+<figure class="figure">
+<!-- l. 164 --><p class="noindent"><img alt="Figure 4.5" class="exfig" src="figures/03_trees/plot_04_iris_1.png"/> <a id="x6-66001r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.5. </span></span><span class="content"><span class="ec-lmr-10">Hybrid MST–Gath–Geva clustering of the Iris data, shown by classical
+MDS. The two overlapping species are separated by the volume criterion.</span> </span></figcaption><!-- tex4ht:label?: x6-66001r5  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/03_trees/plot_04_iris.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/03_trees/plot_04_iris.html" target="_blank" rel="noopener">Example <code>plot_04_iris.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">4.4.5   </span> <a id="x6-670004.4.5"></a>HDBSCAN* and DBCV</h4>
+<!-- l. 168 --><p class="noindent">Figure <a href="#x6-67001r6">4.6</a> applies HDBSCAN* to the Variety data. The MST of mutual
+reachability distances links the outlier and the sparse group by long edges.
+With a minimal cluster size of eight, three clusters are selected and the
+outlier is labeled noise; counting the noise label as an error, 98% of the
+samples are clustered correctly. DBCV rates this partition at 0.42, while
+Zahn’s partition of the same data, which splits off small fragments, scores
+0.04.
+</p>
+<figure class="figure">
+<!-- l. 170 --><p class="noindent"><img alt="Figure 4.6" class="exfig" src="figures/03_trees/plot_05_hdbscan_1.png"/> <a id="x6-67001r6"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.6.  </span></span><span class="content"><span class="ec-lmr-10">HDBSCAN*  on  the  Variety  data.  Density-corrected  edge  lengths
+make the outlier and the sparse group stand out; noise samples are gray.</span> </span></figcaption><!-- tex4ht:label?: x6-67001r6  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/03_trees/plot_05_hdbscan.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/03_trees/plot_05_hdbscan.html" target="_blank" rel="noopener">Example <code>plot_05_hdbscan.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">4.5   </span> <a id="x6-680004.5"></a>Further reading</h3>
+<!-- l. 174 --><p class="noindent">Zahn’s paper [<a id="x6-68001"></a><a href="bibliography.html#cite.0@zahn:1971">9</a>] discusses many more criteria than the two used here, and Gower
+and Ross [<a id="x6-68002"></a><a href="bibliography.html#cite.0@gower:1969:mst">38</a>] establish the link to single linkage. The hybrid algorithm and its
+fuzzy similarity of clusters are described by Vathy-Fogarassy, Feil, and
+Abonyi [<a id="x6-68003"></a><a href="bibliography.html#cite.0@vathy:2005:mst">2</a>]; Gath and Geva [<a id="x6-68004"></a><a href="bibliography.html#cite.0@gath:1989">57</a>] introduce the fuzzy maximum likelihood
+estimates and the hypervolume. Campello et al. [<a id="x6-68005"></a><a href="bibliography.html#cite.0@campello:2015:hdbscan">10</a>] give the full theory of
+HDBSCAN*, including outlier scores; McInnes, Healy, and Astels [<a id="x6-68006"></a><a href="bibliography.html#cite.0@mcinnes:2017:hdbscan">59</a>]
+describe an efficient implementation. DBCV is introduced by Moulavi et al.
+[<a id="x6-68007"></a><a href="bibliography.html#cite.0@moulavi:2014:dbcv">11</a>].
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch4.html"></a> </p>
+<nav class='pager'><a class='prev' href='03-vector-quantization-and-topology-learning.html'><small>Previous</small>Vector quantization and topology learning</a><a class='next' href='05-shared-neighbors-densities-and-communities.html'><small>Next</small>Shared neighbors, densities, and communities</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x6-510004.1'>4.1 Problem and idea</a></li><li><a href='#x6-520004.2'>4.2 Theory</a></li><li><a href='#x6-610004.3'>4.3 Using it in graphclust</a></li><li><a href='#x6-620004.4'>4.4 Examples</a></li><li><a href='#x6-680004.5'>4.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Ágnes Vathy-Fogarassy and János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../graphclust-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">graphclust</a> (MIT) · <code>pip install graphclust</code></footer>
+</body>
+</html>

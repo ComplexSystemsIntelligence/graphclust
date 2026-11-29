@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Index &#8212; graphclust</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=2d839c49" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="_static/documentation_options.js?v=f2a433a1"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'genindex';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="_static/new-tab.js?v=4c3773f5"></script>
+    <link rel="icon" href="_static/favicon.png"/>
+    <link rel="index" title="Index" href="#" />
+    <link rel="search" title="Search" href="search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="1.0" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/logo.svg" class="logo__image only-light" alt=""/>
+    <img src="_static/logo.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">graphclust</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="auto_examples/index.html">
+    Example gallery
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="book.html">
+    The book
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="migration.html">
+    Migrating from the MATLAB toolbox
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="citing.html">
+    Citing
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-external" href="https://complexsystemsintelligence.github.io/">
+    All books
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ComplexSystemsIntelligence/graphclust" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="auto_examples/index.html">
+    Example gallery
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="book.html">
+    The book
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="migration.html">
+    Migrating from the MATLAB toolbox
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="citing.html">
+    Citing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://complexsystemsintelligence.github.io/">
+    All books
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ComplexSystemsIntelligence/graphclust" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none"></div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+
+<h1 id="index">Index</h1>
+
+<div class="genindex-jumpbox">
+ <a href="#A"><strong>A</strong></a>
+ | <a href="#B"><strong>B</strong></a>
+ | <a href="#C"><strong>C</strong></a>
+ | <a href="#D"><strong>D</strong></a>
+ | <a href="#E"><strong>E</strong></a>
+ | <a href="#F"><strong>F</strong></a>
+ | <a href="#G"><strong>G</strong></a>
+ | <a href="#H"><strong>H</strong></a>
+ | <a href="#I"><strong>I</strong></a>
+ | <a href="#J"><strong>J</strong></a>
+ | <a href="#K"><strong>K</strong></a>
+ | <a href="#L"><strong>L</strong></a>
+ | <a href="#M"><strong>M</strong></a>
+ | <a href="#N"><strong>N</strong></a>
+ | <a href="#O"><strong>O</strong></a>
+ | <a href="#P"><strong>P</strong></a>
+ | <a href="#Q"><strong>Q</strong></a>
+ | <a href="#R"><strong>R</strong></a>
+ | <a href="#S"><strong>S</strong></a>
+ | <a href="#T"><strong>T</strong></a>
+ | <a href="#U"><strong>U</strong></a>
+ | <a href="#V"><strong>V</strong></a>
+ | <a href="#W"><strong>W</strong></a>
+ 
+</div>
+<h2 id="A">A</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.metrics.auc_rnx.html#graphclust.metrics.auc_rnx">auc_rnx() (in module graphclust.metrics)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="B">B</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.vq.BaseTopologyLearner.html#graphclust.vq.BaseTopologyLearner">BaseTopologyLearner (class in graphclust.vq)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="C">C</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.manifold.classical_mds.html#graphclust.manifold.classical_mds">classical_mds() (in module graphclust.manifold)</a>
+</li>
+      <li><a href="api/generated/graphclust.validity.clustering_rate.html#graphclust.validity.clustering_rate">clustering_rate() (in module graphclust.validity)</a>
+</li>
+      <li><a href="api/generated/graphclust.graphs.competitive_hebbian_graph.html#graphclust.graphs.competitive_hebbian_graph">competitive_hebbian_graph() (in module graphclust.graphs)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.graphs.connect_components.html#graphclust.graphs.connect_components">connect_components() (in module graphclust.graphs)</a>
+</li>
+      <li><a href="api/generated/graphclust.metrics.coranking_matrix.html#graphclust.metrics.coranking_matrix">coranking_matrix() (in module graphclust.metrics)</a>
+</li>
+      <li><a href="api/generated/graphclust.manifold.CurvilinearComponentAnalysis.html#graphclust.manifold.CurvilinearComponentAnalysis">CurvilinearComponentAnalysis (class in graphclust.manifold)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="D">D</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.validity.dbcv.html#graphclust.validity.dbcv">dbcv() (in module graphclust.validity)</a>
+</li>
+      <li><a href="api/generated/graphclust.graphs.delaunay_graph.html#graphclust.graphs.delaunay_graph">delaunay_graph() (in module graphclust.graphs)</a>
+</li>
+      <li><a href="api/generated/graphclust.cluster.DensityPeaks.html#graphclust.cluster.DensityPeaks">DensityPeaks (class in graphclust.cluster)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.manifold.DiffusionMap.html#graphclust.manifold.DiffusionMap">DiffusionMap (class in graphclust.manifold)</a>
+</li>
+      <li><a href="api/generated/graphclust.validity.dunn_mst_index.html#graphclust.validity.dunn_mst_index">dunn_mst_index() (in module graphclust.validity)</a>
+</li>
+      <li><a href="api/generated/graphclust.vq.DynamicTopologyRepresentingNetwork.html#graphclust.vq.DynamicTopologyRepresentingNetwork">DynamicTopologyRepresentingNetwork (class in graphclust.vq)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="E">E</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.graphs.edges_of.html#graphclust.graphs.edges_of">edges_of() (in module graphclust.graphs)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.validity.eigengap.html#graphclust.validity.eigengap">eigengap() (in module graphclust.validity)</a>
+</li>
+      <li><a href="api/generated/graphclust.graphs.epsilon_graph.html#graphclust.graphs.epsilon_graph">epsilon_graph() (in module graphclust.graphs)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="F">F</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.validity.fukuyama_sugeno.html#graphclust.validity.fukuyama_sugeno">fukuyama_sugeno() (in module graphclust.validity)</a>
+</li>
+      <li><a href="api/generated/graphclust.fuzzy.fuzzy_covariances.html#graphclust.fuzzy.fuzzy_covariances">fuzzy_covariances() (in module graphclust.fuzzy)</a>
+</li>
+      <li><a href="api/generated/graphclust.fuzzy.fuzzy_hypervolume.html#graphclust.fuzzy.fuzzy_hypervolume">fuzzy_hypervolume() (in module graphclust.fuzzy)</a>
+
+      <ul>
+        <li><a href="api/generated/graphclust.validity.fuzzy_hypervolume.html#graphclust.validity.fuzzy_hypervolume">(in module graphclust.validity)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.cluster.fuzzy_neighborhood_similarity.html#graphclust.cluster.fuzzy_neighborhood_similarity">fuzzy_neighborhood_similarity() (in module graphclust.cluster)</a>
+</li>
+      <li><a href="api/generated/graphclust.cluster.FuzzyNeighborhoodClustering.html#graphclust.cluster.FuzzyNeighborhoodClustering">FuzzyNeighborhoodClustering (class in graphclust.cluster)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="G">G</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.graphs.gabriel_graph.html#graphclust.graphs.gabriel_graph">gabriel_graph() (in module graphclust.graphs)</a>
+</li>
+      <li><a href="api/generated/graphclust.fuzzy.GathGeva.html#graphclust.fuzzy.GathGeva">GathGeva (class in graphclust.fuzzy)</a>
+</li>
+      <li><a href="api/generated/graphclust.graphs.geodesic_distances.html#graphclust.graphs.geodesic_distances">geodesic_distances() (in module graphclust.graphs)</a>
+</li>
+      <li><a href="api/generated/graphclust.manifold.GeodesicNLPNG.html#graphclust.manifold.GeodesicNLPNG">GeodesicNLPNG (class in graphclust.manifold)</a>
+</li>
+      <li><a href="api/generated/graphclust.vq.BaseTopologyLearner.html#graphclust.vq.BaseTopologyLearner.graph_distances">graph_distances() (graphclust.vq.BaseTopologyLearner method)</a>
+</li>
+      <li>
+    graphclust.cluster
+
+      <ul>
+        <li><a href="api/cluster.html#module-graphclust.cluster">module</a>
+</li>
+      </ul></li>
+      <li>
+    graphclust.datasets
+
+      <ul>
+        <li><a href="api/datasets.html#module-graphclust.datasets">module</a>
+</li>
+      </ul></li>
+      <li>
+    graphclust.fuzzy
+
+      <ul>
+        <li><a href="api/fuzzy.html#module-graphclust.fuzzy">module</a>
+</li>
+      </ul></li>
+      <li>
+    graphclust.graphs
+
+      <ul>
+        <li><a href="api/graphs.html#module-graphclust.graphs">module</a>
+</li>
+      </ul></li>
+      <li>
+    graphclust.manifold
+
+      <ul>
+        <li><a href="api/manifold.html#module-graphclust.manifold">module</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li>
+    graphclust.metrics
+
+      <ul>
+        <li><a href="api/metrics.html#module-graphclust.metrics">module</a>
+</li>
+      </ul></li>
+      <li>
+    graphclust.plotting
+
+      <ul>
+        <li><a href="api/plotting.html#module-graphclust.plotting">module</a>
+</li>
+      </ul></li>
+      <li>
+    graphclust.validity
+
+      <ul>
+        <li><a href="api/validity.html#module-graphclust.validity">module</a>
+</li>
+      </ul></li>
+      <li>
+    graphclust.vat
+
+      <ul>
+        <li><a href="api/vat.html#module-graphclust.vat">module</a>
+</li>
+      </ul></li>
+      <li>
+    graphclust.vq
+
+      <ul>
+        <li><a href="api/vq.html#module-graphclust.vq">module</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/graphclust.cluster.GraphCommunityClustering.html#graphclust.cluster.GraphCommunityClustering">GraphCommunityClustering (class in graphclust.cluster)</a>
+</li>
+      <li><a href="api/generated/graphclust.vq.GrowingNeuralGas.html#graphclust.vq.GrowingNeuralGas">GrowingNeuralGas (class in graphclust.vq)</a>
+</li>
+      <li><a href="api/generated/graphclust.vq.GrowWhenRequired.html#graphclust.vq.GrowWhenRequired">GrowWhenRequired (class in graphclust.vq)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="H">H</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.cluster.HDBSCANStar.html#graphclust.cluster.HDBSCANStar">HDBSCANStar (class in graphclust.cluster)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.cluster.HybridMSTGG.html#graphclust.cluster.HybridMSTGG">HybridMSTGG (class in graphclust.cluster)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="I">I</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.manifold.IncrementalGridGrowing.html#graphclust.manifold.IncrementalGridGrowing">IncrementalGridGrowing (class in graphclust.manifold)</a>
+</li>
+      <li><a href="api/generated/graphclust.manifold.Isomap.html#graphclust.manifold.Isomap">Isomap (class in graphclust.manifold)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.manifold.Isotop.html#graphclust.manifold.Isotop">Isotop (class in graphclust.manifold)</a>
+</li>
+      <li><a href="api/generated/graphclust.vat.ivat.html#graphclust.vat.ivat">ivat() (in module graphclust.vat)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="J">J</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.cluster.jaccard_knn_graph.html#graphclust.cluster.jaccard_knn_graph">jaccard_knn_graph() (in module graphclust.cluster)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.cluster.JarvisPatrick.html#graphclust.cluster.JarvisPatrick">JarvisPatrick (class in graphclust.cluster)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="K">K</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.graphs.knn_graph.html#graphclust.graphs.knn_graph">knn_graph() (in module graphclust.graphs)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.graphs.knn_indices.html#graphclust.graphs.knn_indices">knn_indices() (in module graphclust.graphs)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="L">L</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.fuzzy.labels_to_membership.html#graphclust.fuzzy.labels_to_membership">labels_to_membership() (in module graphclust.fuzzy)</a>
+</li>
+      <li><a href="api/generated/graphclust.manifold.LaplacianEigenmap.html#graphclust.manifold.LaplacianEigenmap">LaplacianEigenmap (class in graphclust.manifold)</a>
+</li>
+      <li><a href="api/generated/graphclust.vq.LBG.html#graphclust.vq.LBG">LBG (class in graphclust.vq)</a>
+</li>
+      <li><a href="api/generated/graphclust.metrics.lcmc_curve.html#graphclust.metrics.lcmc_curve">lcmc_curve() (in module graphclust.metrics)</a>
+</li>
+      <li><a href="api/generated/graphclust.datasets.load_boxlinecircle.html#graphclust.datasets.load_boxlinecircle">load_boxlinecircle() (in module graphclust.datasets)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.datasets.load_breast_cancer.html#graphclust.datasets.load_breast_cancer">load_breast_cancer() (in module graphclust.datasets)</a>
+</li>
+      <li><a href="api/generated/graphclust.datasets.load_digits.html#graphclust.datasets.load_digits">load_digits() (in module graphclust.datasets)</a>
+</li>
+      <li><a href="api/generated/graphclust.datasets.load_iris.html#graphclust.datasets.load_iris">load_iris() (in module graphclust.datasets)</a>
+</li>
+      <li><a href="api/generated/graphclust.datasets.load_wine.html#graphclust.datasets.load_wine">load_wine() (in module graphclust.datasets)</a>
+</li>
+      <li><a href="api/generated/graphclust.manifold.LocalityPreservingProjection.html#graphclust.manifold.LocalityPreservingProjection">LocalityPreservingProjection (class in graphclust.manifold)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="M">M</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.datasets.make_boxlinecircle.html#graphclust.datasets.make_boxlinecircle">make_boxlinecircle() (in module graphclust.datasets)</a>
+</li>
+      <li><a href="api/generated/graphclust.datasets.make_chainlink.html#graphclust.datasets.make_chainlink">make_chainlink() (in module graphclust.datasets)</a>
+</li>
+      <li><a href="api/generated/graphclust.datasets.make_curves.html#graphclust.datasets.make_curves">make_curves() (in module graphclust.datasets)</a>
+</li>
+      <li><a href="api/generated/graphclust.datasets.make_s_curve.html#graphclust.datasets.make_s_curve">make_s_curve() (in module graphclust.datasets)</a>
+</li>
+      <li><a href="api/generated/graphclust.datasets.make_swiss_roll.html#graphclust.datasets.make_swiss_roll">make_swiss_roll() (in module graphclust.datasets)</a>
+</li>
+      <li><a href="api/generated/graphclust.datasets.make_variety.html#graphclust.datasets.make_variety">make_variety() (in module graphclust.datasets)</a>
+</li>
+      <li><a href="api/generated/graphclust.metrics.mapping_quality.html#graphclust.metrics.mapping_quality">mapping_quality() (in module graphclust.metrics)</a>
+</li>
+      <li><a href="api/generated/graphclust.metrics.mds_stress.html#graphclust.metrics.mds_stress">mds_stress() (in module graphclust.metrics)</a>
+</li>
+      <li><a href="api/generated/graphclust.manifold.MetricMDS.html#graphclust.manifold.MetricMDS">MetricMDS (class in graphclust.manifold)</a>
+</li>
+      <li><a href="api/generated/graphclust.graphs.minimum_spanning_tree.html#graphclust.graphs.minimum_spanning_tree">minimum_spanning_tree() (in module graphclust.graphs)</a>
+</li>
+      <li><a href="api/generated/graphclust.datasets.minmax_scale.html#graphclust.datasets.minmax_scale">minmax_scale() (in module graphclust.datasets)</a>
+</li>
+      <li>
+    module
+
+      <ul>
+        <li><a href="api/cluster.html#module-graphclust.cluster">graphclust.cluster</a>
+</li>
+        <li><a href="api/datasets.html#module-graphclust.datasets">graphclust.datasets</a>
+</li>
+        <li><a href="api/fuzzy.html#module-graphclust.fuzzy">graphclust.fuzzy</a>
+</li>
+        <li><a href="api/graphs.html#module-graphclust.graphs">graphclust.graphs</a>
+</li>
+        <li><a href="api/manifold.html#module-graphclust.manifold">graphclust.manifold</a>
+</li>
+        <li><a href="api/metrics.html#module-graphclust.metrics">graphclust.metrics</a>
+</li>
+        <li><a href="api/plotting.html#module-graphclust.plotting">graphclust.plotting</a>
+</li>
+        <li><a href="api/validity.html#module-graphclust.validity">graphclust.validity</a>
+</li>
+        <li><a href="api/vat.html#module-graphclust.vat">graphclust.vat</a>
+</li>
+        <li><a href="api/vq.html#module-graphclust.vq">graphclust.vq</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.cluster.MSTClustering.html#graphclust.cluster.MSTClustering">MSTClustering (class in graphclust.cluster)</a>
+</li>
+      <li><a href="api/generated/graphclust.graphs.mutual_knn_graph.html#graphclust.graphs.mutual_knn_graph">mutual_knn_graph() (in module graphclust.graphs)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="N">N</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.graphs.nearest_neighbor_graph.html#graphclust.graphs.nearest_neighbor_graph">nearest_neighbor_graph() (in module graphclust.graphs)</a>
+</li>
+      <li><a href="api/generated/graphclust.graphs.neighborhood_chain.html#graphclust.graphs.neighborhood_chain">neighborhood_chain() (in module graphclust.graphs)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.vq.NeuralGas.html#graphclust.vq.NeuralGas">NeuralGas (class in graphclust.vq)</a>
+</li>
+      <li><a href="api/generated/graphclust.manifold.NonMetricMDS.html#graphclust.manifold.NonMetricMDS">NonMetricMDS (class in graphclust.manifold)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="O">O</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.manifold.OnlineVisualizationNG.html#graphclust.manifold.OnlineVisualizationNG">OnlineVisualizationNG (class in graphclust.manifold)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="P">P</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.plotting.PALETTE.html#graphclust.plotting.PALETTE">PALETTE (in module graphclust.plotting)</a>
+</li>
+      <li><a href="api/generated/graphclust.plotting.plot_component_planes.html#graphclust.plotting.plot_component_planes">plot_component_planes() (in module graphclust.plotting)</a>
+</li>
+      <li><a href="api/generated/graphclust.plotting.plot_decision_graph.html#graphclust.plotting.plot_decision_graph">plot_decision_graph() (in module graphclust.plotting)</a>
+</li>
+      <li><a href="api/generated/graphclust.plotting.plot_dendrogram.html#graphclust.plotting.plot_dendrogram">plot_dendrogram() (in module graphclust.plotting)</a>
+</li>
+      <li><a href="api/generated/graphclust.plotting.plot_embedding.html#graphclust.plotting.plot_embedding">plot_embedding() (in module graphclust.plotting)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.plotting.plot_graph.html#graphclust.plotting.plot_graph">plot_graph() (in module graphclust.plotting)</a>
+</li>
+      <li><a href="api/generated/graphclust.plotting.plot_partition.html#graphclust.plotting.plot_partition">plot_partition() (in module graphclust.plotting)</a>
+</li>
+      <li><a href="api/generated/graphclust.plotting.plot_quality_curves.html#graphclust.plotting.plot_quality_curves">plot_quality_curves() (in module graphclust.plotting)</a>
+</li>
+      <li><a href="api/generated/graphclust.plotting.plot_vat.html#graphclust.plotting.plot_vat">plot_vat() (in module graphclust.plotting)</a>
+</li>
+      <li><a href="api/generated/graphclust.vq.BaseTopologyLearner.html#graphclust.vq.BaseTopologyLearner.predict">predict() (graphclust.vq.BaseTopologyLearner method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="Q">Q</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.metrics.qnx_curve.html#graphclust.metrics.qnx_curve">qnx_curve() (in module graphclust.metrics)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.vq.BaseTopologyLearner.html#graphclust.vq.BaseTopologyLearner.quantization_error">quantization_error() (graphclust.vq.BaseTopologyLearner method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="R">R</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.graphs.relative_neighborhood_graph.html#graphclust.graphs.relative_neighborhood_graph">relative_neighborhood_graph() (in module graphclust.graphs)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.metrics.residual_variance.html#graphclust.metrics.residual_variance">residual_variance() (in module graphclust.metrics)</a>
+</li>
+      <li><a href="api/generated/graphclust.metrics.rnx_curve.html#graphclust.metrics.rnx_curve">rnx_curve() (in module graphclust.metrics)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="S">S</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.metrics.sammon_stress.html#graphclust.metrics.sammon_stress">sammon_stress() (in module graphclust.metrics)</a>
+</li>
+      <li><a href="api/generated/graphclust.manifold.SammonMapping.html#graphclust.manifold.SammonMapping">SammonMapping (class in graphclust.manifold)</a>
+</li>
+      <li><a href="api/generated/graphclust.manifold.SelfOrganizingMap.html#graphclust.manifold.SelfOrganizingMap">SelfOrganizingMap (class in graphclust.manifold)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.graphs.shared_neighbor_counts.html#graphclust.graphs.shared_neighbor_counts">shared_neighbor_counts() (in module graphclust.graphs)</a>
+</li>
+      <li><a href="api/generated/graphclust.cluster.SharedNearestNeighborClustering.html#graphclust.cluster.SharedNearestNeighborClustering">SharedNearestNeighborClustering (class in graphclust.cluster)</a>
+</li>
+      <li><a href="api/generated/graphclust.cluster.SpectralGraphClustering.html#graphclust.cluster.SpectralGraphClustering">SpectralGraphClustering (class in graphclust.cluster)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="T">T</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.graphs.to_networkx.html#graphclust.graphs.to_networkx">to_networkx() (in module graphclust.graphs)</a>
+</li>
+      <li><a href="api/generated/graphclust.metrics.topographic_error.html#graphclust.metrics.topographic_error">topographic_error() (in module graphclust.metrics)</a>
+</li>
+      <li><a href="api/generated/graphclust.metrics.topographic_product.html#graphclust.metrics.topographic_product">topographic_product() (in module graphclust.metrics)</a>
+</li>
+      <li><a href="api/generated/graphclust.vq.TopologyRepresentingNetwork.html#graphclust.vq.TopologyRepresentingNetwork">TopologyRepresentingNetwork (class in graphclust.vq)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.vq.BaseTopologyLearner.html#graphclust.vq.BaseTopologyLearner.transform">transform() (graphclust.vq.BaseTopologyLearner method)</a>
+</li>
+      <li><a href="api/generated/graphclust.manifold.TRNMap.html#graphclust.manifold.TRNMap">TRNMap (class in graphclust.manifold)</a>
+</li>
+      <li><a href="api/generated/graphclust.metrics.trustworthiness_continuity.html#graphclust.metrics.trustworthiness_continuity">trustworthiness_continuity() (in module graphclust.metrics)</a>
+</li>
+      <li><a href="api/generated/graphclust.manifold.tsne.html#graphclust.manifold.tsne">tsne() (in module graphclust.manifold)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="U">U</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.manifold.UMAPEmbedding.html#graphclust.manifold.UMAPEmbedding">UMAPEmbedding (class in graphclust.manifold)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.manifold.SelfOrganizingMap.html#graphclust.manifold.SelfOrganizingMap.umatrix">umatrix() (graphclust.manifold.SelfOrganizingMap method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="V">V</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.vat.vat.html#graphclust.vat.vat">vat() (in module graphclust.vat)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.vat.vat_order.html#graphclust.vat.vat_order">vat_order() (in module graphclust.vat)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="W">W</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/graphclust.vq.WeightedIncrementalNetwork.html#graphclust.vq.WeightedIncrementalNetwork">WeightedIncrementalNetwork (class in graphclust.vq)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, Ágnes Vathy-Fogarassy, János Abonyi.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

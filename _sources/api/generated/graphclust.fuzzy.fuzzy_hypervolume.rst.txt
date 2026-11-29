@@ -1,0 +1,12 @@
+﻿graphclust.fuzzy.fuzzy\_hypervolume
+===================================
+
+.. currentmodule:: graphclust.fuzzy
+
+.. autofunction:: fuzzy_hypervolume
+
+.. include:: graphclust.fuzzy.fuzzy_hypervolume.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

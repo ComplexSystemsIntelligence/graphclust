@@ -1,0 +1,12 @@
+﻿graphclust.cluster.fuzzy\_neighborhood\_similarity
+==================================================
+
+.. currentmodule:: graphclust.cluster
+
+.. autofunction:: fuzzy_neighborhood_similarity
+
+.. include:: graphclust.cluster.fuzzy_neighborhood_similarity.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

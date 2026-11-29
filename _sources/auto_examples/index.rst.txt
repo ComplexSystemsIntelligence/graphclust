@@ -1,0 +1,770 @@
+:orphan:
+
+Example gallery
+===============
+
+Every example is a self-contained script that generates or loads its data,
+explains the idea of the method and shows the effect of its parameters.
+The same scripts are rendered here, downloadable as Jupyter notebooks, and
+quoted in the book; every computed figure of the book comes from one of them.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Graphs from data
+----------------
+
+Proximity graphs (nearest neighbor graph, minimal spanning tree, relative
+neighborhood and Gabriel graphs, Delaunay triangulation), k-nearest-neighbor
+graphs and geodesic distances.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A graph turns a cloud of samples into a structure: who is whose neighbor. The classical proximity graphs differ in how strict &quot;neighbor&quot; is:">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_graphs/images/thumb/sphx_glr_plot_01_proximity_graphs_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_graphs/plot_01_proximity_graphs`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Proximity graphs and their nesting</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a curved manifold the Euclidean distance cuts through empty space. The length of the shortest path in a neighborhood graph, with edges weighted by their Euclidean length, follows the data instead: it approximates the geodesic distance along the manifold. Too few neighbors split the graph, too many create short-circuit edges between the windings of the swiss roll.">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_graphs/images/thumb/sphx_glr_plot_02_geodesic_distances_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_graphs/plot_02_geodesic_distances`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Geodesic distances on a neighborhood graph</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Vector quantization and topology learning
+-----------------------------------------
+
+Neural gas, topology representing networks and the growing networks (GNG,
+GWR, DTRN, WINN) that learn a graph of representatives.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Neural gas moves all representatives towards every drawn sample, with steps that decay exponentially with their distance rank. Early on, when the neighborhood range is large, the codebook contracts towards the data mean; as the range shrinks the representatives spread out and finally cover the data with roughly equal probability mass. The data set combines a noisy cube, a bent line and a circle: shapes of three different intrinsic dimensions.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_topology/images/thumb/sphx_glr_plot_01_neural_gas_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_topology/plot_01_neural_gas`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Neural gas learns the shape of the data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A topology representing network adds competitive Hebbian learning to neural gas: whenever a sample is drawn, its two nearest nodes are linked. Links that are not refreshed for a while die. The graph that survives connects nodes whose Voronoi cells meet inside the data, so it captures the topology of the manifold, here a 2-D sheet bent into an S and a rolled-up swiss roll. More nodes give a finer approximation.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_topology/images/thumb/sphx_glr_plot_02_trn_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_topology/plot_02_trn`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Topology representing networks</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Neural gas and the TRN need the number of nodes in advance. Growing networks start small and insert nodes where the representation is poor:">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_topology/images/thumb/sphx_glr_plot_03_growing_networks_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_topology/plot_03_growing_networks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Growing networks: GNG, GWR, DTRN and WINN</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="All topology learners delete links that have not been refreshed for a given number of steps. A long lifetime keeps transient links created while the nodes were still moving and links that jump between neighboring windings of the swiss roll; a short lifetime keeps only the links supported by the data. The suggestion of the WINN paper, a maximal age of N/10, is far too large for a curved manifold.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_topology/images/thumb/sphx_glr_plot_04_edge_lifetime_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_topology/plot_04_edge_lifetime`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Edge lifetime decides which links survive</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Clustering with spanning trees
+------------------------------
+
+Zahn's MST clustering, the hybrid MST--Gath--Geva algorithm and HDBSCAN*.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Deleting the inconsistent edges of the minimal spanning tree separates clusters of arbitrary shape. Zahn&#x27;s global criterion calls an edge inconsistent when it is λ times longer than the average tree edge; his local criterion compares it with the edges around it, which also works for clusters of different density. Neither can cut a chain of points between two groups, because every edge of the chain is short: this is the chaining effect known from single linkage.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_trees/images/thumb/sphx_glr_plot_01_mst_zahn_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_trees/plot_01_mst_zahn`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Zahn's MST clustering and the chaining effect</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The hybrid algorithm always splits the cluster with the largest hypervolume \sqrt{\det\mathbf{F}_i}. If Zahn&#x27;s criteria find an inconsistent edge in it, that edge goes; otherwise the edge whose removal gives the smallest total fuzzy hypervolume is cut. Two compact groups joined by a chain have a far larger volume than the groups and the chain separately, so the volume criterion breaks the chain. The crisp partition then initializes Gath--Geva clustering, which returns memberships and a Gaussian description of every cluster.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_trees/images/thumb/sphx_glr_plot_02_hybrid_mst_gg_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_trees/plot_02_hybrid_mst_gg`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Hybrid MST--Gath--Geva clustering cuts the chain</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Curved clusters cannot be described by one Gaussian each, but by several. Run with a generous maximal number of clusters, the hybrid algorithm first separates the curves (Zahn&#x27;s criteria) and then keeps splitting the most voluminous pieces, so that every piece is roughly ellipsoidal and contains samples of one curve only. Gath--Geva started from this partition converges to a clean mixture; started from random memberships it mixes the curves. A dendrogram of the cluster centers shows which pieces belong together.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_trees/images/thumb/sphx_glr_plot_03_curves_initialization_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_trees/plot_03_curves_initialization`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Volume-based splitting as initialization of Gaussian mixtures</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On the four-dimensional Iris measurements the tree cuts separate setosa right away (a long edge), while versicolor and virginica touch and are split by the volume criterion. A minimal cluster size of ten samples keeps the volume criterion from splitting off a handful of border samples. The result is displayed by classical MDS of the scaled data.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_trees/images/thumb/sphx_glr_plot_04_iris_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_trees/plot_04_iris`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Hybrid MST--GG on the Iris data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="HDBSCAN (Campello, Moulavi and Sander 2013) keeps the spanning tree of the MST methods but measures distances in a density-aware way: the mutual reachability distance* of two samples is at least the distance of each to its min_samples-th neighbor. Sparse regions are pushed apart, the MST of these distances is turned into a hierarchy, and the clusters that persist longest (largest stability) are selected. Samples in sparse regions become noise. The density-based validity index DBCV, computed on mutual reachability trees as well, scores the result without using labels.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_trees/images/thumb/sphx_glr_plot_05_hdbscan_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_trees/plot_05_hdbscan`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">HDBSCAN*: density-corrected spanning trees</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Clustering with shared neighbors and graph communities
+------------------------------------------------------
+
+Jarvis--Patrick clustering, the fuzzy neighborhood similarity, SNN density
+clustering, density peaks, spectral clustering and modularity communities.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Jarvis--Patrick clustering links two samples when each is among the other&#x27;s k nearest neighbors and they share at least l of them; clusters are the connected components. The method finds clusters of different density, but its crisp threshold makes the result jump with both parameters: the same data give six, five, three or four groups, and only some settings separate the outlier from the three clusters.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_neighborhoods/images/thumb/sphx_glr_plot_01_jarvis_patrick_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_neighborhoods/plot_01_jarvis_patrick`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Jarvis--Patrick clustering and its two integer parameters</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The fuzzy neighborhood similarity replaces the crisp Jarvis--Patrick test by the share of common neighbors, |A_i\cap A_j|/|A_i\cup A_j|, and spreads it over r-order neighborhoods (neighbors of neighbors) with a first-order filter. The resulting distance 1-s_{ij} can be fed to any distance-based tool. Here MDS separates the three clusters and the outlier, the VAT image shows three dark blocks and a single isolated sample, and the single linkage dendrogram suggests the cut at d=0.75.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_neighborhoods/images/thumb/sphx_glr_plot_02_fuzzy_similarity_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_neighborhoods/plot_02_fuzzy_similarity`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Fuzzy neighborhood similarity: MDS, VAT and dendrogram</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On the 13-dimensional Wine data, MDS of the Euclidean distances (after standardization) shows three overlapping groups. MDS of the fuzzy neighborhood distances pulls the cultivars apart, and an average-linkage dendrogram of the same distances recovers them with few errors, whereas Jarvis--Patrick clustering depends strongly on its parameters.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_neighborhoods/images/thumb/sphx_glr_plot_03_wine_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_neighborhoods/plot_03_wine`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Fuzzy neighborhood distances on the Wine data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Two density-based relatives of the shared-neighbor idea:">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_neighborhoods/images/thumb/sphx_glr_plot_04_snn_density_peaks_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_neighborhoods/plot_04_snn_density_peaks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Shared-neighbor density and density peaks</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Global graph methods partition the whole neighborhood graph at once. Normalized spectral clustering embeds the samples with the leading eigenvectors of the normalized affinity matrix, where the clusters become compact, and the eigengap suggests their number. Community detection maximizes modularity: more edges inside the groups than expected by chance. The Jaccard-weighted kNN graph used here (the PhenoGraph construction) is exactly the first-order fuzzy neighborhood similarity restricted to the kNN pairs. With a fine graph and the standard resolution, modularity prefers many small communities; a coarser resolution recovers the three groups.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_neighborhoods/images/thumb/sphx_glr_plot_05_spectral_communities_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_neighborhoods/plot_05_spectral_communities`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Spectral clustering and graph communities</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Visual assessment and map quality
+---------------------------------
+
+VAT and iVAT images, trustworthiness, continuity and the co-ranking framework.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="VAT reorders a dissimilarity matrix in the order in which Prim&#x27;s algorithm grows the minimal spanning tree, so samples of one cluster become consecutive and appear as a dark block on the diagonal. iVAT replaces every dissimilarity by the largest edge on the tree path between the two samples (the minimax distance); the blocks become crisp for elongated clusters, where plain VAT shows only faint structure. Minimax distances are single-linkage distances, however, so groups joined by a chain still form one block.">
+
+.. only:: html
+
+  .. image:: /auto_examples/05_assessment/images/thumb/sphx_glr_plot_01_vat_ivat_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/05_assessment/plot_01_vat_ivat`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">VAT and iVAT images</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Distance-based measures (Sammon stress, metric MDS stress, residual variance) ask whether the map distances reproduce the input distances. Rank-based measures ask whether neighbors stay neighbors: trustworthiness penalizes samples that look close in the map but are not, continuity penalizes neighbors torn apart. Both are computed from the co-ranking matrix, which also yields the R_{NX}(K) curve and its area (AUC), the summary used in most recent comparisons. On the swiss roll, PCA folds the roll (low trustworthiness), whereas Isomap with geodesic distances unrolls it. Note that the distance-based measures, computed against Euclidean input distances, punish the unrolling: they should be computed against geodesic distances when the aim is to unfold a manifold.">
+
+.. only:: html
+
+  .. image:: /auto_examples/05_assessment/images/thumb/sphx_glr_plot_02_quality_measures_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/05_assessment/plot_02_quality_measures`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Measuring the quality of a map</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Distance- and neighborhood-based maps
+-------------------------------------
+
+PCA, Sammon mapping, metric and non-metric MDS, locality preserving
+projections, the self-organizing map and incremental grid growing.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The distance-based maps differ in which distances they care about. PCA (or classical MDS on Euclidean distances) preserves the large-scale variance, metric MDS minimizes the raw squared error of all distances, Sammon&#x27;s mapping divides each error by the input distance and therefore favors local structure, and non-metric MDS only keeps the rank order of the dissimilarities. On the standardized Wine data all four give a similar picture with overlapping cultivars.">
+
+.. only:: html
+
+  .. image:: /auto_examples/06_classical_maps/images/thumb/sphx_glr_plot_01_distance_maps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06_classical_maps/plot_01_distance_maps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">PCA, Sammon mapping and MDS</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Neighborhood-based maps preserve who is next to whom. Locality preserving projections find the linear projection that keeps the kNN graph&#x27;s neighbors together. The self-organizing map fits a fixed lattice of prototypes into the data; the U-matrix (mean distance of a node to its lattice neighbors) reveals cluster borders as ridges. Incremental grid growing lets the lattice grow from 2 x 2 nodes where the error is largest and cut lattice links that span gaps in the data.">
+
+.. only:: html
+
+  .. image:: /auto_examples/06_classical_maps/images/thumb/sphx_glr_plot_02_neighborhood_maps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06_classical_maps/plot_02_neighborhood_maps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">LPP, the self-organizing map and incremental grid growing</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Topology-preserving maps
+------------------------
+
+Isomap, Isotop, curvilinear component and distance analysis, OVI-NG, GNLP-NG
+and the topology representing network map (TRNMap).
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Three ways to map geodesic distances:">
+
+.. only:: html
+
+  .. image:: /auto_examples/07_topology_maps/images/thumb/sphx_glr_plot_01_isomap_isotop_cda_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/07_topology_maps/plot_01_isomap_isotop_cda`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Isomap, Isotop and curvilinear distance analysis</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="All three map the nodes of a neural-gas-type network:">
+
+.. only:: html
+
+  .. image:: /auto_examples/07_topology_maps/images/thumb/sphx_glr_plot_02_ovi_gnlp_trnmap_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/07_topology_maps/plot_02_ovi_gnlp_trnmap`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">OVI-NG, GNLP-NG and TRNMap</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The nodes of a TRNMap carry codebook vectors in the original space. Drawing the map once per variable, with the nodes shaded by that variable, gives component planes: correlated variables produce similar shadings, and cluster borders show up as sharp changes. Here the map of the S curve is shaded by its three coordinates; the vertical coordinate varies along the unrolled sheet, the depth across it.">
+
+.. only:: html
+
+  .. image:: /auto_examples/07_topology_maps/images/thumb/sphx_glr_plot_03_component_planes_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/07_topology_maps/plot_03_component_planes`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">TRNMap component planes</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The most influential parameter of TRNMap is the number of nodes. With too few nodes the node spacing exceeds the gap between the windings of the roll, the competitive Hebbian links bridge the gap, and the map folds; with enough nodes the links stay on the sheet and the roll is unrolled. Trustworthiness and continuity of the node maps, computed with geodesic distances as the reference, quantify the result.">
+
+.. only:: html
+
+  .. image:: /auto_examples/07_topology_maps/images/thumb/sphx_glr_plot_04_number_of_nodes_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/07_topology_maps/plot_04_number_of_nodes`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Number of nodes in TRNMap and the mapping quality</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Neighbor-graph embeddings
+-------------------------
+
+Laplacian eigenmaps, diffusion maps, t-SNE and UMAP.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Spectral embeddings use the eigenvectors of a graph operator: Laplacian eigenmaps take the smoothest non-constant functions on the kNN graph, diffusion maps the leading eigenvectors of a random walk on the data, scaled by their eigenvalues so that map distances approximate diffusion distances. Both are global, deterministic and fast, and both serve as initialization of the neighbor-embedding methods (UMAP starts from a spectral layout).">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_neighbor_embedding/images/thumb/sphx_glr_plot_01_spectral_embeddings_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_neighbor_embedding/plot_01_spectral_embeddings`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Laplacian eigenmaps and diffusion maps</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Neighbor-embedding methods build a weighted kNN graph and lay it out so that graph neighbors attract and random pairs repel. t-SNE uses Gaussian neighborhoods of fixed perplexity and heavy-tailed Student-t similarities in the map; UMAP uses a fuzzy union of local neighborhoods and a tunable curve. Both separate the ten digit classes far better than PCA or Isomap, at the price of distorting large distances (the arrangement of the clusters relative to each other is not reliable).">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_neighbor_embedding/images/thumb/sphx_glr_plot_02_umap_tsne_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_neighbor_embedding/plot_02_umap_tsne`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">UMAP and t-SNE on handwritten digits</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Comparative case studies
+------------------------
+
+Combinations of quantization, distance and mapping, and a quantitative
+comparison of the mappings on manifold and real data.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A graph-based map is assembled from three choices: how the data are reduced to representatives (k-means or neural gas), how dissimilarities between them are measured (Euclidean, geodesic on a kNN graph, or geodesic on the TRN), and how the dissimilarities are mapped (metric MDS, non-metric MDS or Sammon). On the swiss roll, every combination with Euclidean distances folds the roll; geodesic distances unfold it, and the TRN graph is as good as a carefully chosen kNN graph without a neighborhood size to tune.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_case_studies/images/thumb/sphx_glr_plot_01_combinations_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_case_studies/plot_01_combinations`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Combining quantization, distance and mapping</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="OVI-NG, GNLP-NG, the two TRNMap variants and CDA are run on the swiss roll with 150 nodes and identical common parameters; each learns its own nodes, and every node map is evaluated against geodesic distances on the competitive Hebbian graph of its nodes. Isomap is applied to the TRNMap nodes for reference. Methods that use geodesic distances reach trustworthiness and continuity close to one at all neighborhood sizes; OVI-NG, which uses Euclidean distances, keeps the roll folded and loses continuity. TRNMap is run without its internal rescaling (``normalize=False``) so that all maps live in the same distance scale.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_case_studies/images/thumb/sphx_glr_plot_02_compare_maps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_case_studies/plot_02_compare_maps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Quantitative comparison of topology-based maps</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On real data there is no manifold to unroll, but the comparison of the mappings still tells which ones keep local neighborhoods (trustworthiness) and which keep the global arrangement (continuity, stress). The data are standardized, every method uses 20% of the samples as nodes, and the node maps are evaluated against geodesic distances on the competitive Hebbian graph of the nodes. UMAP and t-SNE, applied to all samples, are evaluated against Euclidean distances. TRNMap is run without its internal rescaling (``normalize=False``) so that all maps live in the same distance scale.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_case_studies/images/thumb/sphx_glr_plot_03_real_data_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_case_studies/plot_03_real_data`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Mapping real data: Wine and Wisconsin breast cancer</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+   :includehidden:
+
+
+   /auto_examples/01_graphs/index.rst
+   /auto_examples/02_topology/index.rst
+   /auto_examples/03_trees/index.rst
+   /auto_examples/04_neighborhoods/index.rst
+   /auto_examples/05_assessment/index.rst
+   /auto_examples/06_classical_maps/index.rst
+   /auto_examples/07_topology_maps/index.rst
+   /auto_examples/08_neighbor_embedding/index.rst
+   /auto_examples/09_case_studies/index.rst
+
+
+.. only:: html
+
+  .. container:: sphx-glr-footer sphx-glr-footer-gallery
+
+    .. container:: sphx-glr-download sphx-glr-download-python
+
+      :download:`Download all examples in Python source code: auto_examples_python.zip </auto_examples/auto_examples_python.zip>`
+
+    .. container:: sphx-glr-download sphx-glr-download-jupyter
+
+      :download:`Download all examples in Jupyter notebooks: auto_examples_jupyter.zip </auto_examples/auto_examples_jupyter.zip>`
+
+
+.. only:: html
+
+ .. rst-class:: sphx-glr-signature
+
+    `Gallery generated by Sphinx-Gallery <https://sphinx-gallery.github.io>`_

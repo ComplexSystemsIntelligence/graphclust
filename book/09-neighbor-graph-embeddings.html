@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>9 Neighbor-graph embeddings · Graph-Based Clustering and Data Visualization in Python</title>
+<meta name="description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<meta name="author" content="Ágnes Vathy-Fogarassy, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/graphclust/book/09-neighbor-graph-embeddings.html" />
+<meta property="og:title" content="9 Neighbor-graph embeddings · Graph-Based Clustering and Data Visualization in Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/graphclust/book/09-neighbor-graph-embeddings.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/graphclust/book/cover.png" />
+<meta property="og:description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Graph-Based Clustering and Data Visualization in Python</b><small>The graphclust toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../graphclust-book.pdf'>PDF</a><a href='../graphclust-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/'>All books</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-graphs-as-a-language-for.html'><span class='num'>1</span>Graphs as a language for data</a></li><li><a href='02-graphs-from-data.html'><span class='num'>2</span>Graphs from data</a></li><li><a href='03-vector-quantization-and-topology-learning.html'><span class='num'>3</span>Vector quantization and topology learning</a></li><li><a href='04-clustering-with-spanning-trees.html'><span class='num'>4</span>Clustering with spanning trees</a></li><li><a href='05-shared-neighbors-densities-and-communities.html'><span class='num'>5</span>Shared neighbors, densities, and communities</a></li><li><a href='06-visual-assessment-and-the-quality.html'><span class='num'>6</span>Visual assessment and the quality of maps</a></li><li><a href='07-distance-and-neighborhood-preserving-maps.html'><span class='num'>7</span>Distance- and neighborhood-preserving maps</a></li><li><a href='08-topology-preserving-maps.html'><span class='num'>8</span>Topology-preserving maps</a></li><li class='current'><a href='09-neighbor-graph-embeddings.html'><span class='num'>9</span>Neighbor-graph embeddings</a></li><li><a href='10-comparative-studies-and-practical-guidance.html'><span class='num'>10</span>Comparative studies and practical guidance</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-matlab-toolbox-to.html'><span class='num'>B</span>From the MATLAB toolbox to graphclust</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 9</span><br/><a id="x11-1280009"></a>Neighbor-graph embeddings</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Since the late 2000s, the most widely used visualization methods start from a
+weighted nearest-neighbor graph and lay it out in the plane. This chapter
+presents the spectral embeddings (Laplacian eigenmaps and diffusion maps)
+and the neighbor embeddings t-SNE and UMAP, explains them in the
+common language of attraction along graph edges and repulsion between
+random pairs, and discusses what their maps can and cannot be trusted
+for. It connects them to the graph-based maps of the previous chapter,
+whose concern was the preservation of geodesic distances rather than of
+neighborhoods.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">9.1   </span> <a id="x11-1290009.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">Topology-based maps such as Isomap and TRNMap try to reproduce geodesic
+distances. For data that are not a single smooth manifold—several clusters,
+branching structures, high intrinsic dimension—no planar map can preserve
+these distances, and the stress of the solution is spread over all of them.
+Neighbor-graph embeddings give up on long distances altogether. They keep only
+the graph of local neighbors and look for a layout in which linked samples are
+close, while unlinked samples are pushed apart just enough to avoid collapse. The
+resulting maps show clusters with striking clarity, at the price that distances
+between clusters, cluster sizes, and densities in the map carry little information
+[<a id="x11-129001"></a><a href="bibliography.html#cite.0@chari:2023:specious">23</a>].
+</p>
+<figure class="figure">
+<!-- l. 11 --><p class="noindent"><img alt="Figure 9.1" src="main_web15x.svg"/>
+<a id="x11-129002r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 9.1. </span></span><span class="content"><span class="ec-lmr-10">Attraction and repulsion in neighbor embeddings. Graph edges pull
+samples together, random pairs push them apart; spectral methods solve the same
+problem with a quadratic objective.</span>
+</span></figcaption><!-- tex4ht:label?: x11-129002r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">9.2   </span> <a id="x11-1300009.2"></a>Theory</h3>
+<!-- l. 27 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">9.2.1   </span> <a id="x11-1310009.2.1"></a>Laplacian eigenmaps</h4>
+<!-- l. 29 --><p class="noindent">Belkin and Niyogi [<a id="x11-131001"></a><a href="bibliography.html#cite.0@belkin:2003:laplacian">88</a>] weight the edges of the kNN graph by the heat kernel
+<!-- l. 29 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-bin" stretchy="false">−</mo><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mn>2</mn></mrow></msubsup><mo class="MathClass-bin" stretchy="false">∕</mo><mi>τ</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> and look for coordinates
+<!-- l. 29 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>y</mi></mstyle></math> that vary slowly over
+the graph, minimizing <!-- l. 29 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>y</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>y</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn><msup><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>L</mi></mstyle><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow></math>
+with <!-- l. 29 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>L</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold"><mi>G</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>A</mi></mstyle></mrow></math> under the scale
+constraint <!-- l. 29 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>G</mi></mstyle><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>. The solutions
+are the eigenvectors of <!-- l. 29 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>L</mi></mstyle><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>λ</mi><mstyle mathvariant="bold"><mi>G</mi></mstyle><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow></math>
+with the smallest non-zero eigenvalues—the smoothest non-constant functions on
+the graph. The objective is purely attractive; the constraint plays the role of
+repulsion. The method is deterministic and fast and is the nonlinear counterpart
+of the locality preserving projections of chapter <a href="07-distance-and-neighborhood-preserving-maps.html#x9-990007">7</a>.
+</p><!-- l. 31 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">9.2.2   </span> <a id="x11-1320009.2.2"></a>Diffusion maps</h4>
+<!-- l. 33 --><p class="noindent">Coifman and Lafon [<a id="x11-132001"></a><a href="bibliography.html#cite.0@coifman:2006:diffusion">89</a>] interpret the normalized kernel matrix as the transition matrix
+<!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>P</mi></mstyle></math> of a random
+walk on the data. After normalizing the kernel by the estimated density raised to
+the power <!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>α</mi></math>
+(with <!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>
+the walk approximates the Laplace–Beltrami operator of the manifold,
+independently of how densely it is sampled), the eigenvectors
+<!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ψ</mi></mstyle></mstyle></mrow><mrow><mi>l</mi></mrow></msub></math> of
+<!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>P</mi></mstyle></math> and its
+eigenvalues <!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>λ</mi></mrow><mrow><mi>l</mi></mrow></msub></math> define
+the embedding <!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><msubsup><mrow><mi>λ</mi></mrow><mrow><mn>1</mn></mrow><mrow><mi>t</mi></mrow></msubsup><msub><mrow><mi>ψ</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>i</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msubsup><mrow><mi>λ</mi></mrow><mrow><mi>q</mi></mrow><mrow><mi>t</mi></mrow></msubsup><msub><mrow><mi>ψ</mi></mrow><mrow><mi>q</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>i</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.
+Euclidean distances in this map equal the <span class="ec-lmri-10x-x-109">diffusion distances </span>after
+                                                                     
+
+                                                                     
+<!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>t</mi></math>
+steps of the walk, which are robust to noise because they average over
+all paths between two samples instead of following the single shortest
+one.
+</p><!-- l. 35 --><p class="indent">   Both spectral methods share a limitation on elongated manifolds: if the
+manifold is much longer than it is wide, the second non-trivial eigenvector is a
+higher harmonic of the first rather than a coordinate across the manifold, and
+the map shows a curve instead of a sheet. The phenomenon appears in
+fig. <a href="#x11-138001r2">9.2</a>.
+</p><!-- l. 37 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">9.2.3   </span> <a id="x11-1330009.2.3"></a>t-SNE</h4>
+<!-- l. 39 --><p class="noindent">t-distributed stochastic neighbor embedding [<a id="x11-133001"></a><a href="bibliography.html#cite.0@vandermaaten:2008:tsne">19</a>] converts
+the distances from each sample into conditional probabilities
+<!-- l. 39 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>p</mi></mrow><mrow><mi>j</mi><mo class="MathClass-rel" stretchy="false">|</mo><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">∝</mo><mtext class="qopname">exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-bin" stretchy="false">−</mo><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mn>2</mn></mrow></msubsup><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn><msubsup><mrow><mi>σ</mi></mrow><mrow><mi>i</mi></mrow><mrow><mn>2</mn></mrow></msubsup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, with
+<!-- l. 39 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>σ</mi></mrow><mrow><mi>i</mi></mrow></msub></math>
+chosen so that the distribution has a prescribed perplexity
+(an effective number of neighbors), and symmetrizes them,
+<!-- l. 39 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>p</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>p</mi></mrow><mrow><mi>j</mi><mo class="MathClass-rel" stretchy="false">|</mo><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>p</mi></mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">|</mo><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn><mi>N</mi></mrow></math>. Because the Gaussian
+tails decay fast, <!-- l. 39 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>p</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math>
+is effectively a weighted kNN graph. In the map, similarities follow a heavy-tailed Student-t
+kernel, <!-- l. 39 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>q</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">∝</mo><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo><msup><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>i</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>j</mi> </mrow><mo fence="true" form="postfix">‖</mo></mrow> </mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></mrow></math>,
+and the layout minimizes the Kullback–Leibler divergence
+<!-- l. 39 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><msub><mrow><mi>p</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><mtext class="qopname"> log</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>p</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>q</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>. Its
+gradient consists of an attractive term along the graph edges and a repulsive term
+between all pairs, which Barnes–Hut or interpolation schemes approximate for
+large <!-- l. 39 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>.
+</p><!-- l. 41 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">9.2.4   </span> <a id="x11-1340009.2.4"></a>UMAP</h4>
+<!-- l. 43 --><p class="noindent">UMAP [<a id="x11-134001"></a><a href="bibliography.html#cite.0@mcinnes:2018:umap">8</a>] builds the graph differently and optimizes a different loss, but with the
+same structure (algorithm <a href="#x11-134003r1">9.1</a>). For each sample, the distances to its
+<!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+                                                                     
+
+                                                                     
+nearest neighbors are shifted by the distance
+<!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>ρ</mi></mrow><mrow><mi>i</mi></mrow></msub></math> to the nearest one and
+scaled by <!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>σ</mi></mrow><mrow><mi>i</mi></mrow></msub></math>, chosen so
+that the memberships <!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-bin" stretchy="false">−</mo><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>ρ</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>σ</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+sum to <!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mtext class="qopname">log</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow><mn>2</mn></mrow></msub><mi>k</mi></mrow></math>;
+the directed memberships are symmetrized by the probabilistic union
+<!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">ji</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">ji</mi></mrow></msub></mrow></math>. In the map the
+similarity is <!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>a</mi><msup><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>i</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>j</mi> </mrow><mo fence="true" form="postfix">‖</mo></mrow> </mrow><mrow><mn>2</mn><mi>b</mi></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>
+with <!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>b</mi></mrow></math>
+fitted to a minimum distance parameter, and the layout minimizes the fuzzy
+cross-entropy between the two graphs by stochastic gradient descent: each
+edge, sampled in proportion to its weight, attracts its end points, and
+a few random samples per edge are repelled. Starting from a spectral
+layout, UMAP preserves more of the global arrangement than t-SNE
+started at random, although Kobak and Linderman [<a id="x11-134002"></a><a href="bibliography.html#cite.0@kobak:2021:init">22</a>] showed that this is
+mostly due to the initialization: t-SNE initialized with PCA behaves
+similarly.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web16x.svg"/><a id="x11-134003r1"></a><a id="x11-134004r8"></a><a id="x11-134005r1"></a><a id="x11-134006r2"></a><a id="x11-134007r3"></a><a id="x11-134008r4"></a><a id="x11-134009r5"></a><a id="x11-134010r6"></a><a id="x11-134011r7"></a>
+</p><!-- l. 61 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">9.2.5   </span> <a id="x11-1350009.2.5"></a>One family</h4>
+<!-- l. 63 --><p class="noindent">Böhm, Berens, and Kobak [<a id="x11-135001"></a><a href="bibliography.html#cite.0@bohm:2022:spectrum">90</a>] showed that Laplacian eigenmaps, UMAP, and
+t-SNE lie on a single <span class="ec-lmri-10x-x-109">attraction–repulsion spectrum</span>: increasing the strength of
+attraction relative to repulsion moves from t-SNE (weak attraction, many
+small well-separated clusters) through UMAP to Laplacian eigenmaps
+(strong attraction, continuous structures). Wang et al. [<a id="x11-135002"></a><a href="bibliography.html#cite.0@wang:2021:pacmap">91</a>] reached a
+similar conclusion empirically and designed PaCMAP to balance local and
+global structure with mid-range pairs. In this light, the choice among
+neighbor embeddings is a choice of how strongly the map should emphasize
+clusters over continuity, not a choice between fundamentally different
+methods.
+</p>
+<div class="box summarybox">
+<!-- l. 65 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Neighbor-graph embeddings</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">All  start  from  a  weighted  kNN  graph;  spectral  methods  solve  a
+     quadratic problem, t-SNE and UMAP balance attraction along edges
+     and repulsion between random pairs.
+     </li>
+<li class="itemize">They preserve local neighborhoods very well (high trustworthiness)
+     and show clusters clearly; distances between clusters and cluster sizes
+     are not reliable.
+     </li>
+<li class="itemize">Initialization (spectral or PCA) matters for global structure; the graph
+     of UMAP can be clustered directly, for example with Leiden.
+     </li>
+<li class="itemize">For  manifolds  whose  geometry  matters,  geodesic  maps  (Isomap,
+     TRNMap) remain the better choice.</li></ul>
+</div>
+<!-- l. 74 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">9.3   </span> <a id="x11-1360009.3"></a>Using it in graphclust</h3>
+<div class="box apibox">
+<!-- l. 76 --><p class="noindent"><span class="ec-lmtk-10x-x-109">graphclust.manifold</span>
+</p><!-- l. 77 --><p class="indent"> <span class="ec-lmtt-10x-x-109">LaplacianEigenmap(n_components, k=10, t=None)</span>; <span class="ec-lmtt-10x-x-109">DiffusionMap(n_components,
+k=10, epsilon=None, alpha=1.0, t=1)</span>; <span class="ec-lmtt-10x-x-109">UMAPEmbedding(n_components,
+k=15, min_dist=0.1, spread=1.0, n_epochs=None, init="spectral") </span>with
+<span class="ec-lmtt-10x-x-109">graph_</span>; <span class="ec-lmtt-10x-x-109">tsne(X, n_components, perplexity=30, metric="euclidean")</span>, a
+wrapper of scikit-learn’s Barnes–Hut implementation that also accepts
+precomputed (e.g. geodesic) distances. The UMAP implementation is written in
+NumPy and updates all edges of an epoch at once; for data beyond a few ten
+thousand samples the <span class="ec-lmtt-10x-x-109">umap-learn </span>package implements the same algorithm with
+approximate neighbors.
+</p>
+</div>
+<!-- l. 80 --><pre class="lstinputlisting" id="listing-9"><span class="label"><a id="x11-136002r24"></a></span><span style="color:#000000"><span class="ec-lmtt-9">umap</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= UMAPEmbedding(k=15, min_dist=0.1, random_state=0).fit(X)</span> 
+</span><span class="label"><a id="x11-136003r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Y_tsne</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= tsne(X, perplexity=30, random_state=0)</span></span>
+   </pre>
+<!-- l. 82 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">9.4   </span> <a id="x11-1370009.4"></a>Examples</h3>
+<!-- l. 84 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">9.4.1   </span> <a id="x11-1380009.4.1"></a>Spectral embeddings of manifolds</h4>
+<!-- l. 86 --><p class="noindent">Figure <a href="#x11-138001r2">9.2</a> applies Laplacian eigenmaps and diffusion maps to the S curve
+and the swiss roll. Both methods order the samples correctly along the
+length of the sheets, so the first coordinate is an excellent parametrization
+of the long direction. The second coordinate, however, is a quadratic
+                                                                     
+
+                                                                     
+function of the first instead of a coordinate across the sheet: the sheets
+are much longer than wide, and the second eigenvector is the second
+harmonic along the length. Isomap and TRNMap do not have this problem
+(chapter <a href="08-topology-preserving-maps.html#x10-1130008">8</a>).
+</p>
+<figure class="figure">
+<!-- l. 88 --><p class="noindent"><img alt="Figure 9.2" class="exfig" src="figures/08_neighbor_embedding/plot_01_spectral_embeddings_1.png"/> <a id="x11-138001r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 9.2. </span></span><span class="content"><span class="ec-lmr-10">Laplacian eigenmaps and diffusion maps of the S curve and the swiss
+roll. The first coordinate follows the length of the sheets; the second is a harmonic
+of the first, so the sheets appear as arcs.</span> </span></figcaption><!-- tex4ht:label?: x11-138001r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/08_neighbor_embedding/plot_01_spectral_embeddings.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/08_neighbor_embedding/plot_01_spectral_embeddings.html" target="_blank" rel="noopener">Example <code>plot_01_spectral_embeddings.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">9.4.2   </span> <a id="x11-1390009.4.2"></a>Handwritten digits</h4>
+<!-- l. 92 --><p class="noindent">On 1797 handwritten digits (64 pixels each), PCA and Isomap
+produce overlapping clouds (fig. <a href="#x11-139001r3">9.3</a>); their trustworthiness at
+<!-- l. 92 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>10</mn></mrow></math> is
+0.83–0.84. t-SNE and UMAP separate the ten classes into distinct islands and
+reach trustworthiness 0.99 and continuity close to 0.99; t-SNE has the highest
+<!-- l. 92 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>R</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub></math> area
+(0.54 versus 0.41 for UMAP and 0.25 for Isomap). The relative positions of the
+islands differ between the two maps, a reminder that inter-cluster distances in
+neighbor embeddings should not be interpreted.
+</p>
+<figure class="figure">
+<!-- l. 94 --><p class="noindent"><img alt="Figure 9.3" class="exfig" src="figures/08_neighbor_embedding/plot_02_umap_tsne_1.png"/> <a id="x11-139001r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 9.3.    </span></span><span class="content"><span class="ec-lmr-10">PCA,    Isomap,    t-SNE,    and    UMAP    of    handwritten
+digits,   colored   by   digit   class,   with   trustworthiness   and   continuity   at</span>
+<!-- l. 94 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>10</mn></mrow></math><span class="ec-lmr-10">.</span></span></figcaption><!-- tex4ht:label?: x11-139001r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/08_neighbor_embedding/plot_02_umap_tsne.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/08_neighbor_embedding/plot_02_umap_tsne.html" target="_blank" rel="noopener">Example <code>plot_02_umap_tsne.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">9.5   </span> <a id="x11-1400009.5"></a>Further reading</h3>
+<!-- l. 98 --><p class="noindent">Belkin and Niyogi [<a id="x11-140001"></a><a href="bibliography.html#cite.0@belkin:2003:laplacian">88</a>] and Coifman and Lafon [<a id="x11-140002"></a><a href="bibliography.html#cite.0@coifman:2006:diffusion">89</a>] introduce the spectral
+embeddings; van der Maaten and Hinton [<a id="x11-140003"></a><a href="bibliography.html#cite.0@vandermaaten:2008:tsne">19</a>] t-SNE; McInnes, Healy, and
+Melville [<a id="x11-140004"></a><a href="bibliography.html#cite.0@mcinnes:2018:umap">8</a>] UMAP. Böhm, Berens, and Kobak [<a id="x11-140005"></a><a href="bibliography.html#cite.0@bohm:2022:spectrum">90</a>] unify them, Kobak and
+Linderman [<a id="x11-140006"></a><a href="bibliography.html#cite.0@kobak:2021:init">22</a>] discuss initialization, and Chari and Pachter [<a id="x11-140007"></a><a href="bibliography.html#cite.0@chari:2023:specious">23</a>] warn against
+over-interpreting such maps.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch9.html"></a> </p>
+<nav class='pager'><a class='prev' href='08-topology-preserving-maps.html'><small>Previous</small>Topology-preserving maps</a><a class='next' href='10-comparative-studies-and-practical-guidance.html'><small>Next</small>Comparative studies and practical guidance</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x11-1290009.1'>9.1 Problem and idea</a></li><li><a href='#x11-1300009.2'>9.2 Theory</a></li><li><a href='#x11-1360009.3'>9.3 Using it in graphclust</a></li><li><a href='#x11-1370009.4'>9.4 Examples</a></li><li><a href='#x11-1400009.5'>9.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Ágnes Vathy-Fogarassy and János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../graphclust-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">graphclust</a> (MIT) · <code>pip install graphclust</code></footer>
+</body>
+</html>

@@ -1,0 +1,12 @@
+﻿graphclust.graphs.geodesic\_distances
+=====================================
+
+.. currentmodule:: graphclust.graphs
+
+.. autofunction:: geodesic_distances
+
+.. include:: graphclust.graphs.geodesic_distances.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

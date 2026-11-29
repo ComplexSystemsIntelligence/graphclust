@@ -1,0 +1,68 @@
+
+
+.. _sphx_glr_auto_examples_05_assessment:
+
+Visual assessment and map quality
+---------------------------------
+
+VAT and iVAT images, trustworthiness, continuity and the co-ranking framework.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="VAT reorders a dissimilarity matrix in the order in which Prim&#x27;s algorithm grows the minimal spanning tree, so samples of one cluster become consecutive and appear as a dark block on the diagonal. iVAT replaces every dissimilarity by the largest edge on the tree path between the two samples (the minimax distance); the blocks become crisp for elongated clusters, where plain VAT shows only faint structure. Minimax distances are single-linkage distances, however, so groups joined by a chain still form one block.">
+
+.. only:: html
+
+  .. image:: /auto_examples/05_assessment/images/thumb/sphx_glr_plot_01_vat_ivat_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/05_assessment/plot_01_vat_ivat`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">VAT and iVAT images</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Distance-based measures (Sammon stress, metric MDS stress, residual variance) ask whether the map distances reproduce the input distances. Rank-based measures ask whether neighbors stay neighbors: trustworthiness penalizes samples that look close in the map but are not, continuity penalizes neighbors torn apart. Both are computed from the co-ranking matrix, which also yields the R_{NX}(K) curve and its area (AUC), the summary used in most recent comparisons. On the swiss roll, PCA folds the roll (low trustworthiness), whereas Isomap with geodesic distances unrolls it. Note that the distance-based measures, computed against Euclidean input distances, punish the unrolling: they should be computed against geodesic distances when the aim is to unfold a manifold.">
+
+.. only:: html
+
+  .. image:: /auto_examples/05_assessment/images/thumb/sphx_glr_plot_02_quality_measures_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/05_assessment/plot_02_quality_measures`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Measuring the quality of a map</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/05_assessment/plot_01_vat_ivat
+   /auto_examples/05_assessment/plot_02_quality_measures
+

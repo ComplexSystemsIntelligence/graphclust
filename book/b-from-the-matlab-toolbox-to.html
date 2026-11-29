@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>B From the MATLAB toolbox to graphclust · Graph-Based Clustering and Data Visualization in Python</title>
+<meta name="description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<meta name="author" content="Ágnes Vathy-Fogarassy, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/graphclust/book/b-from-the-matlab-toolbox-to.html" />
+<meta property="og:title" content="B From the MATLAB toolbox to graphclust · Graph-Based Clustering and Data Visualization in Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/graphclust/book/b-from-the-matlab-toolbox-to.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/graphclust/book/cover.png" />
+<meta property="og:description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Graph-Based Clustering and Data Visualization in Python</b><small>The graphclust toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../graphclust-book.pdf'>PDF</a><a href='../graphclust-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/'>All books</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-graphs-as-a-language-for.html'><span class='num'>1</span>Graphs as a language for data</a></li><li><a href='02-graphs-from-data.html'><span class='num'>2</span>Graphs from data</a></li><li><a href='03-vector-quantization-and-topology-learning.html'><span class='num'>3</span>Vector quantization and topology learning</a></li><li><a href='04-clustering-with-spanning-trees.html'><span class='num'>4</span>Clustering with spanning trees</a></li><li><a href='05-shared-neighbors-densities-and-communities.html'><span class='num'>5</span>Shared neighbors, densities, and communities</a></li><li><a href='06-visual-assessment-and-the-quality.html'><span class='num'>6</span>Visual assessment and the quality of maps</a></li><li><a href='07-distance-and-neighborhood-preserving-maps.html'><span class='num'>7</span>Distance- and neighborhood-preserving maps</a></li><li><a href='08-topology-preserving-maps.html'><span class='num'>8</span>Topology-preserving maps</a></li><li><a href='09-neighbor-graph-embeddings.html'><span class='num'>9</span>Neighbor-graph embeddings</a></li><li><a href='10-comparative-studies-and-practical-guidance.html'><span class='num'>10</span>Comparative studies and practical guidance</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li class='current'><a href='b-from-the-matlab-toolbox-to.html'><span class='num'>B</span>From the MATLAB toolbox to graphclust</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="appendixHead"><span class="titlemark">Appendix B</span><br/><a id="x14-163000B"></a>From the MATLAB toolbox to graphclust</h2>
+<!-- l. 3 --><p class="noindent">The algorithms of the 2013 monograph were distributed as a MATLAB toolbox
+organized in one folder per method. Table <a href="#x14-163001r1">B.1</a> relates its functions to the classes
+and functions of <span class="ec-lmtt-10x-x-109">graphclust</span>. Three conventions differ throughout. First, data
+matrices have one row per sample, as in scikit-learn; several MATLAB
+functions expected one column per sample. Second, parameters with an
+initial and a final value are passed as tuples, for example <span class="ec-lmtt-10x-x-109">eps=(0.3,
+0.05) </span>instead of <span class="ec-lmtt-10x-x-109">epszi, epszf</span>, and the number of iterations defaults to
+<!-- l. 3 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>200</mn><mi>n</mi></mrow></math>.
+Third, randomness is controlled by <span class="ec-lmtt-10x-x-109">random_state </span>rather than by the global
+generator, so that every result is reproducible.
+<a id="x14-163001r1"></a>
+</p> <!-- l. 6 --><div class="longtable"> <table class="longtable" id="TBL-17"><colgroup id="TBL-17-1g"><col id="TBL-17-1"/><col id="TBL-17-2"/></colgroup>
+<tr id="TBL-17-1-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-1-1" style="text-align:left;">
+<caption class="longtable">
+<!-- l. 6 --><p class="noindent"><span class="id">Table B.1: </span><span class="content">MATLAB
+functions
+and
+their
+counterparts
+in
+<span class="ec-lmtt-10x-x-109">graphclust</span>.</span></p></caption>
+<!-- l. 7 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-17-2-" style="vertical-align:baseline;"><td class="td01" colspan="2" id="TBL-17-2-1" style="text-align:left;"></td></tr><tr id="TBL-17-3-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-3-1" style="text-align:left;">
+<!-- l. 8 --><p class="noindent">MATLAB
+toolbox                        </p></td><td class="td10" id="TBL-17-3-2" style="text-align:left;">
+<!-- l. 8 --><p class="noindent">graphclust                                             </p></td>
+</tr><tr id="TBL-17-4-" style="vertical-align:baseline;"><td class="td01" colspan="2" id="TBL-17-4-1" style="text-align:left;"></td></tr><tr id="TBL-17-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-5-1" style="text-align:left;">
+<!-- l. 9 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-17-6-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-6-1" style="text-align:left;"> </td><td class="td10" id="TBL-17-6-2" style="text-align:left;"></td></tr>
+<tr id="TBL-17-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-15-1" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"><span class="ec-lmtt-10x-x-109">kmeans</span> </p></td><td class="td10" id="TBL-17-15-2" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"><span class="ec-lmtt-10x-x-109">sklearn.cluster.KMeans</span>;
+  <span class="ec-lmtt-10x-x-109">graphclust.LBG</span>
+ for
+  codebook
+  splitting                                                </p></td>
+</tr><tr id="TBL-17-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-16-1" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><span class="ec-lmtt-10x-x-109">neural_gas</span>,
+<span class="ec-lmtt-10x-x-109">nglearning</span> </p></td><td class="td10" id="TBL-17-16-2" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><span class="ec-lmtt-10x-x-109">NeuralGas</span> </p></td>
+</tr><tr id="TBL-17-17-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-17-1" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmtt-10x-x-109">trn</span> </p></td><td class="td10" id="TBL-17-17-2" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmtt-10x-x-109">TopologyRepresentingNetwork</span>
+ (additionally
+  <span class="ec-lmtt-10x-x-109">prune</span>
+ and
+  <span class="ec-lmtt-10x-x-109">edge_strength_</span>)                                    </p></td>
+</tr><tr id="TBL-17-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-18-1" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><span class="ec-lmtt-10x-x-109">dtrn</span> </p></td><td class="td10" id="TBL-17-18-2" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><span class="ec-lmtt-10x-x-109">DynamicTopologyRepresentingNetwork</span> </p></td>
+</tr><tr id="TBL-17-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-19-1" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"><span class="ec-lmtt-10x-x-109">winn</span> </p></td><td class="td10" id="TBL-17-19-2" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"><span class="ec-lmtt-10x-x-109">WeightedIncrementalNetwork</span>
+ (node
+  and
+  edge
+  weights
+  returned)                                               </p></td>
+</tr><tr id="TBL-17-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-20-1" style="text-align:left;">
+<!-- l. 17 --><p class="noindent">—                               </p></td><td class="td10" id="TBL-17-20-2" style="text-align:left;">
+<!-- l. 17 --><p class="noindent"><span class="ec-lmtt-10x-x-109">GrowingNeuralGas</span>,
+  <span class="ec-lmtt-10x-x-109">GrowWhenRequired</span>
+ (new)                                                    </p></td>
+</tr><tr id="TBL-17-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-21-1" style="text-align:left;">
+<!-- l. 18 --><p class="noindent"><span class="ec-lmtt-10x-x-109">mst_gg</span>,
+<span class="ec-lmtt-10x-x-109">mst</span>,
+<span class="ec-lmtt-10x-x-109">GGclust</span> </p></td><td class="td10" id="TBL-17-21-2" style="text-align:left;">
+<!-- l. 18 --><p class="noindent"><span class="ec-lmtt-10x-x-109">HybridMSTGG</span>,
+  <span class="ec-lmtt-10x-x-109">graphs.minimum_spanning_tree</span>,
+  <span class="ec-lmtt-10x-x-109">fuzzy.GathGeva</span> </p></td>
+</tr><tr id="TBL-17-22-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-22-1" style="text-align:left;">
+<!-- l. 19 --><p class="noindent"><span class="ec-lmtt-10x-x-109">MST_Clustering</span>
+(<span class="ec-lmtt-10x-x-109">treeclust</span>,
+<span class="ec-lmtt-10x-x-109">iterclust</span>)                   </p></td><td class="td10" id="TBL-17-22-2" style="text-align:left;">
+<!-- l. 19 --><p class="noindent"><span class="ec-lmtt-10x-x-109">MSTClustering</span> </p></td>
+</tr><tr id="TBL-17-23-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-23-1" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"><span class="ec-lmtt-10x-x-109">validity</span>,
+<span class="ec-lmtt-10x-x-109">clustmeas</span> </p></td><td class="td10" id="TBL-17-23-2" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"><span class="ec-lmtt-10x-x-109">validity.dunn_mst_index</span>,
+  <span class="ec-lmtt-10x-x-109">fukuyama_sugeno</span>,
+  <span class="ec-lmtt-10x-x-109">fuzzy_hypervolume</span>,
+  <span class="ec-lmtt-10x-x-109">clustering_rate</span> </p></td>
+</tr><tr id="TBL-17-24-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-24-1" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"><span class="ec-lmtt-10x-x-109">improve_JP</span>,
+<span class="ec-lmtt-10x-x-109">jarpat</span> </p></td><td class="td10" id="TBL-17-24-2" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"><span class="ec-lmtt-10x-x-109">fuzzy_neighborhood_similarity</span>,
+  <span class="ec-lmtt-10x-x-109">FuzzyNeighborhoodClustering</span>,
+  <span class="ec-lmtt-10x-x-109">JarvisPatrick</span> </p></td>
+</tr><tr id="TBL-17-25-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-25-1" style="text-align:left;">
+<!-- l. 22 --><p class="noindent"><span class="ec-lmtt-10x-x-109">knngraph2</span> </p></td><td class="td10" id="TBL-17-25-2" style="text-align:left;">
+<!-- l. 22 --><p class="noindent"><span class="ec-lmtt-10x-x-109">graphs.knn_graph</span>,
+  <span class="ec-lmtt-10x-x-109">graphs.shared_neighbor_counts</span> </p></td>
+</tr><tr id="TBL-17-26-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-26-1" style="text-align:left;">
+<!-- l. 23 --><p class="noindent"><span class="ec-lmtt-10x-x-109">displayVAT</span> </p></td><td class="td10" id="TBL-17-26-2" style="text-align:left;">
+<!-- l. 23 --><p class="noindent"><span class="ec-lmtt-10x-x-109">vat.vat</span>,
+  <span class="ec-lmtt-10x-x-109">vat.ivat</span> </p></td>
+</tr><tr id="TBL-17-27-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-27-1" style="text-align:left;">
+<!-- l. 24 --><p class="noindent"><span class="ec-lmtt-10x-x-109">dijk</span>,
+<span class="ec-lmtt-10x-x-109">dijkstra</span>,
+<span class="ec-lmtt-10x-x-109">geo_dist</span> </p></td><td class="td10" id="TBL-17-27-2" style="text-align:left;">
+<!-- l. 24 --><p class="noindent"><span class="ec-lmtt-10x-x-109">graphs.geodesic_distances</span> </p></td>
+</tr><tr id="TBL-17-28-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-28-1" style="text-align:left;">
+<!-- l. 25 --><p class="noindent"><span class="ec-lmtt-10x-x-109">conn</span> </p></td><td class="td10" id="TBL-17-28-2" style="text-align:left;">
+<!-- l. 25 --><p class="noindent"><span class="ec-lmtt-10x-x-109">graphs.connect_components</span> </p></td>
+</tr><tr id="TBL-17-29-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-29-1" style="text-align:left;">
+<!-- l. 26 --><p class="noindent"><span class="ec-lmtt-10x-x-109">cmdscale</span>,
+<span class="ec-lmtt-10x-x-109">mdscale</span>,
+<span class="ec-lmtt-10x-x-109">mds</span> </p></td><td class="td10" id="TBL-17-29-2" style="text-align:left;">
+<!-- l. 26 --><p class="noindent"><span class="ec-lmtt-10x-x-109">classical_mds</span>,
+  <span class="ec-lmtt-10x-x-109">MetricMDS</span>,
+  <span class="ec-lmtt-10x-x-109">NonMetricMDS</span> </p></td>
+</tr><tr id="TBL-17-30-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-30-1" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><span class="ec-lmtt-10x-x-109">sammon</span> </p></td><td class="td10" id="TBL-17-30-2" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><span class="ec-lmtt-10x-x-109">SammonMapping</span> </p></td>
+</tr><tr id="TBL-17-31-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-31-1" style="text-align:left;">
+<!-- l. 28 --><p class="noindent"><span class="ec-lmtt-10x-x-109">LPP</span>,
+<span class="ec-lmtt-10x-x-109">constructW</span> </p></td><td class="td10" id="TBL-17-31-2" style="text-align:left;">
+<!-- l. 28 --><p class="noindent"><span class="ec-lmtt-10x-x-109">LocalityPreservingProjection</span> </p></td>
+</tr><tr id="TBL-17-32-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-32-1" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"><span class="ec-lmtt-10x-x-109">Isomap</span>,
+<span class="ec-lmtt-10x-x-109">IsomapII</span> </p></td><td class="td10" id="TBL-17-32-2" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"><span class="ec-lmtt-10x-x-109">Isomap</span> </p></td>
+</tr><tr id="TBL-17-33-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-33-1" style="text-align:left;">
+<!-- l. 30 --><p class="noindent"><span class="ec-lmtt-10x-x-109">isotop</span> </p></td><td class="td10" id="TBL-17-33-2" style="text-align:left;">
+<!-- l. 30 --><p class="noindent"><span class="ec-lmtt-10x-x-109">Isotop</span>
+ (re-implemented
+  from
+  the
+  original
+  publication)                                           </p></td>
+</tr><tr id="TBL-17-34-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-34-1" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"><span class="ec-lmtt-10x-x-109">cca</span> </p></td><td class="td10" id="TBL-17-34-2" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"><span class="ec-lmtt-10x-x-109">CurvilinearComponentAnalysis</span>,
+  <span class="ec-lmtt-10x-x-109">geodesic=True</span>
+ for
+  CDA                                                     </p></td>
+</tr><tr id="TBL-17-35-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-35-1" style="text-align:left;">
+<!-- l. 32 --><p class="noindent"><span class="ec-lmtt-10x-x-109">oving</span>,
+<span class="ec-lmtt-10x-x-109">oving_mds</span> </p></td><td class="td10" id="TBL-17-35-2" style="text-align:left;">
+<!-- l. 32 --><p class="noindent"><span class="ec-lmtt-10x-x-109">OnlineVisualizationNG</span> </p></td>
+</tr><tr id="TBL-17-36-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-36-1" style="text-align:left;">
+<!-- l. 33 --><p class="noindent"><span class="ec-lmtt-10x-x-109">gnlp</span> </p></td><td class="td10" id="TBL-17-36-2" style="text-align:left;">
+<!-- l. 33 --><p class="noindent"><span class="ec-lmtt-10x-x-109">GeodesicNLPNG</span> </p></td>
+</tr><tr id="TBL-17-37-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-37-1" style="text-align:left;">
+<!-- l. 34 --><p class="noindent"><span class="ec-lmtt-10x-x-109">trnmap_comp</span>,
+<span class="ec-lmtt-10x-x-109">np_trnmap</span> </p></td><td class="td10" id="TBL-17-37-2" style="text-align:left;">
+<!-- l. 34 --><p class="noindent"><span class="ec-lmtt-10x-x-109">TRNMap(mapping="metric")</span>,
+  <span class="ec-lmtt-10x-x-109">TRNMap(mapping="nonmetric")</span>,
+  <span class="ec-lmtt-10x-x-109">fine_tune=True</span> </p></td>
+</tr><tr id="TBL-17-38-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-38-1" style="text-align:left;">
+<!-- l. 35 --><p class="noindent"><span class="ec-lmtt-10x-x-109">trustcont</span> </p></td><td class="td10" id="TBL-17-38-2" style="text-align:left;">
+<!-- l. 35 --><p class="noindent"><span class="ec-lmtt-10x-x-109">metrics.trustworthiness_continuity</span> </p></td>
+</tr><tr id="TBL-17-39-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-39-1" style="text-align:left;">
+<!-- l. 36 --><p class="noindent"><span class="ec-lmtt-10x-x-109">stress_sammon</span>,
+<span class="ec-lmtt-10x-x-109">stress_mds</span>,
+<span class="ec-lmtt-10x-x-109">stress_metr_mds</span> </p></td><td class="td10" id="TBL-17-39-2" style="text-align:left;">
+<!-- l. 36 --><p class="noindent"><span class="ec-lmtt-10x-x-109">metrics.sammon_stress</span>,
+  <span class="ec-lmtt-10x-x-109">metrics.mds_stress</span>,
+  <span class="ec-lmtt-10x-x-109">metrics.residual_variance</span> </p></td>
+</tr><tr id="TBL-17-40-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-40-1" style="text-align:left;">
+<!-- l. 37 --><p class="noindent"><span class="ec-lmtt-10x-x-109">figdrawn</span> </p></td><td class="td10" id="TBL-17-40-2" style="text-align:left;">
+<!-- l. 37 --><p class="noindent"><span class="ec-lmtt-10x-x-109">plotting.plot_graph</span>,
+  <span class="ec-lmtt-10x-x-109">plotting.plot_component_planes</span> </p></td>
+</tr><tr id="TBL-17-41-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-41-1" style="text-align:left;">
+<!-- l. 38 --><p class="noindent"><span class="ec-lmtt-10x-x-109">dataloading</span>,
+data
+files                             </p></td><td class="td10" id="TBL-17-41-2" style="text-align:left;">
+<!-- l. 38 --><p class="noindent"><span class="ec-lmtt-10x-x-109">datasets</span>
+ (<span class="ec-lmtt-10x-x-109">load_boxlinecircle</span>
+ ships
+  the
+  original
+  data)                                                    </p></td>
+</tr><tr id="TBL-17-44-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-44-1" style="text-align:left;">
+<!-- l. 39 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-17-45-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-45-1" style="text-align:left;">
+<!-- l. 39 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-17-46-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-46-1" style="text-align:left;">
+<!-- l. 39 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-17-12-" style="vertical-align:baseline;"><td class="td01" colspan="2" id="TBL-17-12-1" style="text-align:left;"></td></tr><tr id="TBL-17-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-13-1" style="text-align:left;">
+<!-- l. 11 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-17-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-17-14-1" style="text-align:left;">
+<!-- l. 11 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 41 --><p class="indent">   The data sets Variety, ChainLink, and Curves of the monograph are replaced
+by generators with the same characteristics (<span class="ec-lmtt-10x-x-109">make_variety</span>, <span class="ec-lmtt-10x-x-109">make_chainlink</span>,
+<span class="ec-lmtt-10x-x-109">make_curves</span>); the numbers of samples agree, but the samples themselves differ,
+so results reported in this book do not reproduce the figures of the monograph
+point by point. The breast cancer data of scikit-learn is the 30-feature diagnostic
+version of the Wisconsin data, and the scikit-learn digits replace the Semeion
+digits.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webap2.html"></a> </p>
+<nav class='pager'><a class='prev' href='a-api-reference.html'><small>Previous</small>API reference</a><a class='next' href='c-the-example-gallery.html'><small>Next</small>The example gallery</a></nav>
+</main>
+<aside class="right"></aside>
+</div>
+<footer class='foot'>© 2026 Ágnes Vathy-Fogarassy and János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../graphclust-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">graphclust</a> (MIT) · <code>pip install graphclust</code></footer>
+</body>
+</html>

@@ -1,0 +1,105 @@
+
+
+.. _sphx_glr_auto_examples_07_topology_maps:
+
+Topology-preserving maps
+------------------------
+
+Isomap, Isotop, curvilinear component and distance analysis, OVI-NG, GNLP-NG
+and the topology representing network map (TRNMap).
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Three ways to map geodesic distances:">
+
+.. only:: html
+
+  .. image:: /auto_examples/07_topology_maps/images/thumb/sphx_glr_plot_01_isomap_isotop_cda_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/07_topology_maps/plot_01_isomap_isotop_cda`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Isomap, Isotop and curvilinear distance analysis</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="All three map the nodes of a neural-gas-type network:">
+
+.. only:: html
+
+  .. image:: /auto_examples/07_topology_maps/images/thumb/sphx_glr_plot_02_ovi_gnlp_trnmap_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/07_topology_maps/plot_02_ovi_gnlp_trnmap`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">OVI-NG, GNLP-NG and TRNMap</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The nodes of a TRNMap carry codebook vectors in the original space. Drawing the map once per variable, with the nodes shaded by that variable, gives component planes: correlated variables produce similar shadings, and cluster borders show up as sharp changes. Here the map of the S curve is shaded by its three coordinates; the vertical coordinate varies along the unrolled sheet, the depth across it.">
+
+.. only:: html
+
+  .. image:: /auto_examples/07_topology_maps/images/thumb/sphx_glr_plot_03_component_planes_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/07_topology_maps/plot_03_component_planes`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">TRNMap component planes</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The most influential parameter of TRNMap is the number of nodes. With too few nodes the node spacing exceeds the gap between the windings of the roll, the competitive Hebbian links bridge the gap, and the map folds; with enough nodes the links stay on the sheet and the roll is unrolled. Trustworthiness and continuity of the node maps, computed with geodesic distances as the reference, quantify the result.">
+
+.. only:: html
+
+  .. image:: /auto_examples/07_topology_maps/images/thumb/sphx_glr_plot_04_number_of_nodes_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/07_topology_maps/plot_04_number_of_nodes`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Number of nodes in TRNMap and the mapping quality</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/07_topology_maps/plot_01_isomap_isotop_cda
+   /auto_examples/07_topology_maps/plot_02_ovi_gnlp_trnmap
+   /auto_examples/07_topology_maps/plot_03_component_planes
+   /auto_examples/07_topology_maps/plot_04_number_of_nodes
+

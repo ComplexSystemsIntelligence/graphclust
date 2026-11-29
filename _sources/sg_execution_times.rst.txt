@@ -1,0 +1,121 @@
+
+:orphan:
+
+.. _sphx_glr_sg_execution_times:
+
+
+Computation times
+=================
+**00:54.416** total execution time for 29 files **from all galleries**:
+
+.. container::
+
+  .. raw:: html
+
+    <style scoped>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    </style>
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script type="text/javascript" class="init">
+    $(document).ready( function () {
+        $('table.sg-datatable').DataTable({order: [[1, 'desc']]});
+    } );
+    </script>
+
+  .. list-table::
+   :header-rows: 1
+   :class: table table-striped sg-datatable
+
+   * - Example
+     - Time
+     - Mem (MB)
+   * - :ref:`sphx_glr_auto_examples_08_neighbor_embedding_plot_02_umap_tsne.py` (``../examples/08_neighbor_embedding/plot_02_umap_tsne.py``)
+     - 00:08.795
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_topology_plot_04_edge_lifetime.py` (``../examples/02_topology/plot_04_edge_lifetime.py``)
+     - 00:06.590
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_topology_plot_03_growing_networks.py` (``../examples/02_topology/plot_03_growing_networks.py``)
+     - 00:06.484
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_09_case_studies_plot_03_real_data.py` (``../examples/09_case_studies/plot_03_real_data.py``)
+     - 00:05.161
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_09_case_studies_plot_02_compare_maps.py` (``../examples/09_case_studies/plot_02_compare_maps.py``)
+     - 00:04.337
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_07_topology_maps_plot_04_number_of_nodes.py` (``../examples/07_topology_maps/plot_04_number_of_nodes.py``)
+     - 00:03.664
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_07_topology_maps_plot_01_isomap_isotop_cda.py` (``../examples/07_topology_maps/plot_01_isomap_isotop_cda.py``)
+     - 00:03.404
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_topology_plot_02_trn.py` (``../examples/02_topology/plot_02_trn.py``)
+     - 00:03.022
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_07_topology_maps_plot_02_ovi_gnlp_trnmap.py` (``../examples/07_topology_maps/plot_02_ovi_gnlp_trnmap.py``)
+     - 00:02.791
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_topology_plot_01_neural_gas.py` (``../examples/02_topology/plot_01_neural_gas.py``)
+     - 00:02.223
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_05_assessment_plot_02_quality_measures.py` (``../examples/05_assessment/plot_02_quality_measures.py``)
+     - 00:01.460
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_01_graphs_plot_02_geodesic_distances.py` (``../examples/01_graphs/plot_02_geodesic_distances.py``)
+     - 00:01.372
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_09_case_studies_plot_01_combinations.py` (``../examples/09_case_studies/plot_01_combinations.py``)
+     - 00:01.327
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_07_topology_maps_plot_03_component_planes.py` (``../examples/07_topology_maps/plot_03_component_planes.py``)
+     - 00:00.786
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_08_neighbor_embedding_plot_01_spectral_embeddings.py` (``../examples/08_neighbor_embedding/plot_01_spectral_embeddings.py``)
+     - 00:00.622
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_neighborhoods_plot_05_spectral_communities.py` (``../examples/04_neighborhoods/plot_05_spectral_communities.py``)
+     - 00:00.611
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_06_classical_maps_plot_01_distance_maps.py` (``../examples/06_classical_maps/plot_01_distance_maps.py``)
+     - 00:00.276
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_06_classical_maps_plot_02_neighborhood_maps.py` (``../examples/06_classical_maps/plot_02_neighborhood_maps.py``)
+     - 00:00.264
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_neighborhoods_plot_03_wine.py` (``../examples/04_neighborhoods/plot_03_wine.py``)
+     - 00:00.203
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_neighborhoods_plot_04_snn_density_peaks.py` (``../examples/04_neighborhoods/plot_04_snn_density_peaks.py``)
+     - 00:00.176
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_trees_plot_03_curves_initialization.py` (``../examples/03_trees/plot_03_curves_initialization.py``)
+     - 00:00.154
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_neighborhoods_plot_02_fuzzy_similarity.py` (``../examples/04_neighborhoods/plot_02_fuzzy_similarity.py``)
+     - 00:00.140
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_01_graphs_plot_01_proximity_graphs.py` (``../examples/01_graphs/plot_01_proximity_graphs.py``)
+     - 00:00.112
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_trees_plot_04_iris.py` (``../examples/03_trees/plot_04_iris.py``)
+     - 00:00.104
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_05_assessment_plot_01_vat_ivat.py` (``../examples/05_assessment/plot_01_vat_ivat.py``)
+     - 00:00.087
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_trees_plot_02_hybrid_mst_gg.py` (``../examples/03_trees/plot_02_hybrid_mst_gg.py``)
+     - 00:00.068
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_neighborhoods_plot_01_jarvis_patrick.py` (``../examples/04_neighborhoods/plot_01_jarvis_patrick.py``)
+     - 00:00.066
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_trees_plot_05_hdbscan.py` (``../examples/03_trees/plot_05_hdbscan.py``)
+     - 00:00.059
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_trees_plot_01_mst_zahn.py` (``../examples/03_trees/plot_01_mst_zahn.py``)
+     - 00:00.057
+     - 0.0

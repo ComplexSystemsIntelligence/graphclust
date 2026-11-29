@@ -1,0 +1,122 @@
+
+
+.. _sphx_glr_auto_examples_03_trees:
+
+Clustering with spanning trees
+------------------------------
+
+Zahn's MST clustering, the hybrid MST--Gath--Geva algorithm and HDBSCAN*.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Deleting the inconsistent edges of the minimal spanning tree separates clusters of arbitrary shape. Zahn&#x27;s global criterion calls an edge inconsistent when it is λ times longer than the average tree edge; his local criterion compares it with the edges around it, which also works for clusters of different density. Neither can cut a chain of points between two groups, because every edge of the chain is short: this is the chaining effect known from single linkage.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_trees/images/thumb/sphx_glr_plot_01_mst_zahn_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_trees/plot_01_mst_zahn`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Zahn's MST clustering and the chaining effect</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The hybrid algorithm always splits the cluster with the largest hypervolume \sqrt{\det\mathbf{F}_i}. If Zahn&#x27;s criteria find an inconsistent edge in it, that edge goes; otherwise the edge whose removal gives the smallest total fuzzy hypervolume is cut. Two compact groups joined by a chain have a far larger volume than the groups and the chain separately, so the volume criterion breaks the chain. The crisp partition then initializes Gath--Geva clustering, which returns memberships and a Gaussian description of every cluster.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_trees/images/thumb/sphx_glr_plot_02_hybrid_mst_gg_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_trees/plot_02_hybrid_mst_gg`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Hybrid MST--Gath--Geva clustering cuts the chain</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Curved clusters cannot be described by one Gaussian each, but by several. Run with a generous maximal number of clusters, the hybrid algorithm first separates the curves (Zahn&#x27;s criteria) and then keeps splitting the most voluminous pieces, so that every piece is roughly ellipsoidal and contains samples of one curve only. Gath--Geva started from this partition converges to a clean mixture; started from random memberships it mixes the curves. A dendrogram of the cluster centers shows which pieces belong together.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_trees/images/thumb/sphx_glr_plot_03_curves_initialization_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_trees/plot_03_curves_initialization`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Volume-based splitting as initialization of Gaussian mixtures</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On the four-dimensional Iris measurements the tree cuts separate setosa right away (a long edge), while versicolor and virginica touch and are split by the volume criterion. A minimal cluster size of ten samples keeps the volume criterion from splitting off a handful of border samples. The result is displayed by classical MDS of the scaled data.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_trees/images/thumb/sphx_glr_plot_04_iris_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_trees/plot_04_iris`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Hybrid MST--GG on the Iris data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="HDBSCAN (Campello, Moulavi and Sander 2013) keeps the spanning tree of the MST methods but measures distances in a density-aware way: the mutual reachability distance* of two samples is at least the distance of each to its min_samples-th neighbor. Sparse regions are pushed apart, the MST of these distances is turned into a hierarchy, and the clusters that persist longest (largest stability) are selected. Samples in sparse regions become noise. The density-based validity index DBCV, computed on mutual reachability trees as well, scores the result without using labels.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_trees/images/thumb/sphx_glr_plot_05_hdbscan_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_trees/plot_05_hdbscan`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">HDBSCAN*: density-corrected spanning trees</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/03_trees/plot_01_mst_zahn
+   /auto_examples/03_trees/plot_02_hybrid_mst_gg
+   /auto_examples/03_trees/plot_03_curves_initialization
+   /auto_examples/03_trees/plot_04_iris
+   /auto_examples/03_trees/plot_05_hdbscan
+

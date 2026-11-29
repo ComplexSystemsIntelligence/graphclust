@@ -1,0 +1,12 @@
+﻿graphclust.metrics.mds\_stress
+==============================
+
+.. currentmodule:: graphclust.metrics
+
+.. autofunction:: mds_stress
+
+.. include:: graphclust.metrics.mds_stress.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

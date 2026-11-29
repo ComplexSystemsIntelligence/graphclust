@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Preface · Graph-Based Clustering and Data Visualization in Python</title>
+<meta name="description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<meta name="author" content="Ágnes Vathy-Fogarassy, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/graphclust/book/preface.html" />
+<meta property="og:title" content="Preface · Graph-Based Clustering and Data Visualization in Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/graphclust/book/preface.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/graphclust/book/cover.png" />
+<meta property="og:description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Graph-Based Clustering and Data Visualization in Python</b><small>The graphclust toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../graphclust-book.pdf'>PDF</a><a href='../graphclust-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/'>All books</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li class='current'><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-graphs-as-a-language-for.html'><span class='num'>1</span>Graphs as a language for data</a></li><li><a href='02-graphs-from-data.html'><span class='num'>2</span>Graphs from data</a></li><li><a href='03-vector-quantization-and-topology-learning.html'><span class='num'>3</span>Vector quantization and topology learning</a></li><li><a href='04-clustering-with-spanning-trees.html'><span class='num'>4</span>Clustering with spanning trees</a></li><li><a href='05-shared-neighbors-densities-and-communities.html'><span class='num'>5</span>Shared neighbors, densities, and communities</a></li><li><a href='06-visual-assessment-and-the-quality.html'><span class='num'>6</span>Visual assessment and the quality of maps</a></li><li><a href='07-distance-and-neighborhood-preserving-maps.html'><span class='num'>7</span>Distance- and neighborhood-preserving maps</a></li><li><a href='08-topology-preserving-maps.html'><span class='num'>8</span>Topology-preserving maps</a></li><li><a href='09-neighbor-graph-embeddings.html'><span class='num'>9</span>Neighbor-graph embeddings</a></li><li><a href='10-comparative-studies-and-practical-guidance.html'><span class='num'>10</span>Comparative studies and practical guidance</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-matlab-toolbox-to.html'><span class='num'>B</span>From the MATLAB toolbox to graphclust</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="likechapterHead"><a id="x2-1000"></a>Preface</h2>
+<p><a id="x2-1000doc"></a>
+<a id="Q1-2-2"></a>
+</p><!-- l. 4 --><p class="noindent">A data set becomes a graph as soon as we decide which samples are neighbors.
+The decision sounds modest, yet it changes what can be seen: a cluster becomes a
+set of samples that can reach each other in short steps, the distance between two
+samples becomes the length of a path along the data instead of a straight line
+through empty space, and a two-dimensional map becomes a drawing of
+the graph that keeps neighbors together. This book develops clustering
+and visualization methods built on that decision and shows, for each
+of them, how to run it in Python and how its parameters change the
+result.
+</p>
+<!-- l. 6 --><p class="noindent"><span class="paragraphHead"><a id="x2-2000"></a><span class="ec-lmbx-10x-x-109">From the monograph to this book.</span></span>
+   In 2013 the authors published a short monograph on graph-based
+clustering and data visualization [<a id="x2-2001"></a><a href="bibliography.html#cite.0@vathy:2013:book">1</a>]. It summarized a line of research
+carried out at the University of Pannonia: the hybrid minimal spanning
+tree–Gath–Geva clustering algorithm [<a id="x2-2002"></a><a href="bibliography.html#cite.0@vathy:2005:mst">2</a>], the fuzzy neighborhood similarity that
+refines Jarvis–Patrick clustering [<a id="x2-2003"></a><a href="bibliography.html#cite.0@vathy:2007:jp">3</a>], and the topology representing network
+map [<a id="x2-2004"></a><a href="bibliography.html#cite.0@vathy:2008:trnmap">4</a>, <a id="x2-2005"></a><a href="bibliography.html#cite.0@vathy:2009:infsci">5</a>], together with the vector quantization, topology learning,
+and mapping methods they rest on. The algorithms were implemented
+as a MATLAB toolbox. The present book is a new text written from
+scratch. It re-derives the methods of the monograph in a unified notation,
+re-implements every one of them in the open-source Python package
+<span class="ec-lmtt-10x-x-109">graphclust</span>, and adds the main developments of the field since 2013:
+density-based hierarchies such as HDBSCAN* and the validity index DBCV,
+density peaks clustering, community detection with Louvain and Leiden on
+neighborhood graphs, the improved visual assessment of cluster tendency, the
+co-ranking framework for judging maps, and the neighbor-graph embeddings
+(Laplacian eigenmaps, diffusion maps, t-SNE, and UMAP) that now
+dominate data visualization. Where the newer methods turn out to be
+descendants of the older ones—HDBSCAN* is a density-corrected minimal
+spanning tree, and the edge weights of PhenoGraph-style community
+                                                                     
+
+                                                                     
+detection are the first-order fuzzy neighborhood similarity—the text says
+so.
+</p>
+<!-- l. 8 --><p class="noindent"><span class="paragraphHead"><a id="x2-3000"></a><span class="ec-lmbx-10x-x-109">Who the book is for.</span></span>
+   It addresses data scientists, engineers, and graduate students who know
+k-means and principal component analysis and want to understand what graphs
+add. The mathematics requires linear algebra, elementary probability, and the
+notion of a shortest path. Every algorithm is stated in a box and summarized
+in a few bullets; every example uses data whose structure is known, so
+that the reader can see whether a method finds it. Readers interested
+mainly in applications can read the <span class="ec-lmri-10x-x-109">Using it in graphclust </span>and <span class="ec-lmri-10x-x-109">Examples</span>
+sections of each chapter; readers interested in the methods can skip the
+code.
+</p>
+<!-- l. 10 --><p class="noindent"><span class="paragraphHead"><a id="x2-4000"></a><span class="ec-lmbx-10x-x-109">How to run the examples.</span></span>
+   The package is installed with <span class="ec-lmtt-10x-x-109">pip install graphclust</span>. The scripts that
+produce the figures are in the <span class="ec-lmtt-10x-x-109">examples/ </span>directory of the repository, grouped by
+chapter, and are listed in chapter <a href="c-the-example-gallery.html#x15-164000C">C</a>. The online documentation renders them as
+a gallery and offers each as a Jupyter notebook, so the experiments can be rerun
+and modified without a local installation. The code snippets printed in the
+chapters are cut out of the same scripts.
+</p>
+<!-- l. 12 --><p class="noindent"><span class="paragraphHead"><a id="x2-5000"></a><span class="ec-lmbx-10x-x-109">Acknowledgments.</span></span>
+   The methods of the monograph were developed together with Attila Kiss,
+Balázs Feil, Ágnes Werner-Stark, and Balázs Gál, whose contributions are
+cited in the chapters. The research summarized in this book was supported by
+the National Research, Development and Innovation Office of Hungary (NKFIH)
+through the OTKA 143482 project.
+</p><!-- l. 15 --><p class="noindent">Veszprém, November 2026               Ágnes Vathy-Fogarassy and János
+Abonyi
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webli1.html"></a> </p>
+<nav class='pager'><a class='prev' href='index.html'><small>Previous</small>Title page</a><a class='next' href='01-graphs-as-a-language-for.html'><small>Next</small>Graphs as a language for data</a></nav>
+</main>
+<aside class="right"></aside>
+</div>
+<footer class='foot'>© 2026 Ágnes Vathy-Fogarassy and János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../graphclust-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">graphclust</a> (MIT) · <code>pip install graphclust</code></footer>
+</body>
+</html>

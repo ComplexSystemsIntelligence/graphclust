@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>6 Visual assessment and the quality of maps · Graph-Based Clustering and Data Visualization in Python</title>
+<meta name="description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<meta name="author" content="Ágnes Vathy-Fogarassy, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/graphclust/book/06-visual-assessment-and-the-quality.html" />
+<meta property="og:title" content="6 Visual assessment and the quality of maps · Graph-Based Clustering and Data Visualization in Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/graphclust/book/06-visual-assessment-and-the-quality.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/graphclust/book/cover.png" />
+<meta property="og:description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Graph-Based Clustering and Data Visualization in Python</b><small>The graphclust toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../graphclust-book.pdf'>PDF</a><a href='../graphclust-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/'>All books</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-graphs-as-a-language-for.html'><span class='num'>1</span>Graphs as a language for data</a></li><li><a href='02-graphs-from-data.html'><span class='num'>2</span>Graphs from data</a></li><li><a href='03-vector-quantization-and-topology-learning.html'><span class='num'>3</span>Vector quantization and topology learning</a></li><li><a href='04-clustering-with-spanning-trees.html'><span class='num'>4</span>Clustering with spanning trees</a></li><li><a href='05-shared-neighbors-densities-and-communities.html'><span class='num'>5</span>Shared neighbors, densities, and communities</a></li><li class='current'><a href='06-visual-assessment-and-the-quality.html'><span class='num'>6</span>Visual assessment and the quality of maps</a></li><li><a href='07-distance-and-neighborhood-preserving-maps.html'><span class='num'>7</span>Distance- and neighborhood-preserving maps</a></li><li><a href='08-topology-preserving-maps.html'><span class='num'>8</span>Topology-preserving maps</a></li><li><a href='09-neighbor-graph-embeddings.html'><span class='num'>9</span>Neighbor-graph embeddings</a></li><li><a href='10-comparative-studies-and-practical-guidance.html'><span class='num'>10</span>Comparative studies and practical guidance</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-matlab-toolbox-to.html'><span class='num'>B</span>From the MATLAB toolbox to graphclust</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 6</span><br/><a id="x8-860006"></a>Visual assessment and the quality of maps</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Before clustering it is worth asking whether the data contain clusters at all, and
+after mapping, how faithful the map is. This chapter presents the VAT image,
+which reorders a dissimilarity matrix along the minimal spanning tree so that
+clusters appear as dark blocks, and its improved version iVAT. It then defines the
+measures used in the rest of the book to judge maps: distance-based stresses and
+the residual variance, trustworthiness and continuity, the co-ranking matrix with
+the <!-- l. 3 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>Q</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub></math>,
+<!-- l. 3 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>R</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub></math>, and
+LCMC curves, and the topographic error and product.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">6.1   </span> <a id="x8-870006.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">A dissimilarity matrix shown as a gray-scale image in an arbitrary order of the
+samples is noise. Ordered so that similar samples are adjacent, it shows clusters
+as dark squares on the diagonal. Bezdek and Hathaway [<a id="x8-87001"></a><a href="bibliography.html#cite.0@bezdek:2002:vat">66</a>] obtained such an
+order from Prim’s algorithm: start at an end of the largest dissimilarity and
+always append the sample closest to the samples already ordered. Because Prim’s
+algorithm builds the minimal spanning tree, a cluster—a subtree linked to the
+rest by a long edge—is visited completely before the algorithm jumps to the next
+one.
+</p><!-- l. 10 --><p class="indent">   Judging a map is a separate question with two sides (fig. <a href="#x8-87002r1">6.1</a>). A map should
+not create false neighborhoods: samples that are close in the display but not in
+the data mislead the viewer, and the map is then not <span class="ec-lmri-10x-x-109">trustworthy</span>. It
+also should not tear true neighborhoods apart: samples close in the data
+should stay close, or the map is not <span class="ec-lmri-10x-x-109">continuous</span>. No two-dimensional
+map of genuinely higher-dimensional data can achieve both perfectly;
+different methods choose different compromises, and both sides have to be
+measured.
+</p>
+<figure class="figure">
+<!-- l. 13 --><p class="noindent"><img alt="Figure 6.1" src="main_web9x.svg"/>
+<a id="x8-87002r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.1. </span></span><span class="content"><span class="ec-lmr-10">Two kinds of map errors. Folding a curve makes distant samples look
+close (false neighbors, low trustworthiness); tearing it separates true neighbors (low
+continuity).</span>
+</span></figcaption><!-- tex4ht:label?: x8-87002r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">6.2   </span> <a id="x8-880006.2"></a>Theory</h3>
+<!-- l. 40 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.2.1   </span> <a id="x8-890006.2.1"></a>VAT and iVAT</h4>
+<!-- l. 42 --><p class="noindent">Given a dissimilarity matrix <!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>D</mi></mstyle></math>,
+VAT [<a id="x8-89001"></a><a href="bibliography.html#cite.0@bezdek:2002:vat">66</a>] computes the order <!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>π</mi></math>
+of algorithm <a href="#x8-89003r1">6.1</a> and displays <!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>D</mi></mstyle></mrow><mrow><mi mathvariant="italic">ππ</mi></mrow></msub></math>
+as an image. Since the order is that of Prim’s algorithm, single-linkage clusters
+appear as contiguous diagonal blocks. For clusters that are elongated or
+connected by chains, the blocks are faint: the dissimilarities within a long cluster
+are large at its two ends. iVAT [<a id="x8-89002"></a><a href="bibliography.html#cite.0@havens:2012:ivat">67</a>] replaces every dissimilarity by the
+<span class="ec-lmri-10x-x-109">minimax path distance</span>, the largest edge on the MST path between the two
+samples. Within a cluster all such paths use only short edges, between
+clusters they must use a long one, so the blocks become uniform and crisp.
+In VAT order the transformed matrix can be computed row by row in
+<!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>N</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> time: the new
+row of the <!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi></math>-th
+sample is the elementwise maximum of its attaching edge and the row of the
+sample it attaches to.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web10x.svg"/><a id="x8-89003r1"></a><a id="x8-89004r5"></a><a id="x8-89005r1"></a><a id="x8-89006r2"></a><a id="x8-89007r3"></a><a id="x8-89008r4"></a><a id="x8-89009r5"></a><a id="x8-89010r6"></a><a id="x8-89011r7"></a>
+</p><!-- l. 59 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.2.2   </span> <a id="x8-900006.2.2"></a>Distance preservation</h4>
+<!-- l. 61 --><p class="noindent">Let <!-- l. 61 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup></math>
+be the dissimilarities in the input space (Euclidean or geodesic) and
+<!-- l. 61 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>i</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>y</mi></mstyle><mi>j</mi> </mrow><mo fence="true" form="postfix">‖</mo></mrow></mrow></math> the
+distances in the map. Three measures summarize how well distances are
+kept:
+</p><!-- tex4ht:inline --><!-- l. 66 --><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mtable class="align" columnalign="left" displaystyle="true">
+<mtr><mtd class="align-odd" columnalign="right"><msub><mrow><mi>E</mi></mrow><mrow><mstyle mathvariant="normal"><mi>S</mi></mstyle></mrow></msub></mtd> <mtd class="align-even"> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">&lt;</mo><mi>j</mi></mrow></msub><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup></mrow></mfrac><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">&lt;</mo><mi>j</mi></mrow></msub><mfrac><mrow><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow>
+<mrow><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">,</mo><mspace width="2em"></mspace></mtd> <mtd class="align-label" columnalign="right"><mstyle class="label" id="x8-90001r1"></mstyle><!-- endlabel --><mstyle class="maketag"><mtext>(6.1)</mtext></mstyle><mspace class="nbsp" width="0.33em"></mspace>
+</mtd></mtr><mtr><mtd class="align-odd" columnalign="right"><msub><mrow><mi>E</mi></mrow><mrow><mstyle mathvariant="normal"><mi>MDS</mi></mstyle></mrow></msub></mtd> <mtd class="align-even"> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">&lt;</mo><mi>j</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mover accent="true"><mrow><mi>d</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow>
+<mrow><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">&lt;</mo><mi>j</mi></mrow></msub><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo><mn>2</mn></mrow></msubsup></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">,</mo><mspace width="2em"></mspace></mtd> <mtd class="align-label" columnalign="right"><mstyle class="label" id="x8-90002r2"></mstyle><!-- endlabel --><mstyle class="maketag"><mtext>(6.2)</mtext></mstyle><mspace class="nbsp" width="0.33em"></mspace>
+</mtd></mtr><mtr><mtd class="align-odd" columnalign="right"><msub><mrow><mi>E</mi></mrow><mrow><mstyle mathvariant="normal"><mi>RV</mi></mstyle></mrow></msub></mtd> <mtd class="align-even"> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mstyle mathvariant="bold"><mi>D</mi></mstyle></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup><mo class="MathClass-punc" stretchy="false">,</mo><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>D</mi></mstyle></mrow><mo accent="true">^</mo></mover><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">.</mo><mspace width="2em"></mspace></mtd> <mtd class="align-label" columnalign="right"><mstyle class="label" id="x8-90003r3"></mstyle><!-- endlabel --><mstyle class="maketag"><mtext>(6.3)</mtext></mstyle><mspace class="nbsp" width="0.33em"></mspace>
+</mtd></mtr></mtable></math>
+<!-- l. 67 --><p class="noindent">Sammon’s stress [<a id="x8-90004"></a><a href="bibliography.html#cite.0@sammon:1969">68</a>] divides each error by the input dissimilarity and therefore
+emphasizes small distances; the normalized metric stress weighs all errors equally
+and is dominated by large distances; the residual variance [<a id="x8-90005"></a><a href="bibliography.html#cite.0@tenenbaum:2000:isomap">6</a>] uses the linear
+correlation of all pairs and is invariant to a rescaling of the map. When the
+purpose of a map is to unfold a manifold, the input dissimilarities should be
+geodesic distances: Euclidean distances penalize exactly the unrolling that the
+map is supposed to perform.
+</p><!-- l. 69 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.2.3   </span> <a id="x8-910006.2.3"></a>Neighborhood preservation: trustworthiness and continuity</h4>
+<!-- l. 71 --><p class="noindent">Let <!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>ρ</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math> be the
+rank of sample <!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>j</mi></math>
+in the ordering of all samples by their dissimilarity from
+<!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> in the input space
+(<!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>ρ</mi></mrow><mrow><mi mathvariant="italic">ii</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn></mrow></math>, the nearest neighbor
+has rank 1), and <!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>r</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math>
+the same rank in the map. For a neighborhood size
+<!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>, let
+<!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>U</mi></mrow><mrow><mi>k</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>i</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> be the samples among
+the <!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> nearest neighbors
+of <!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> in the map but not
+in the input space, and <!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>V</mi> </mrow><mrow><mi>k</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>i</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+the samples among the <!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+nearest in the input space but not in the map. Venna and Kaski [<a id="x8-91001"></a><a href="bibliography.html#cite.0@venna:2001:trust">69</a>]
+define
+                                                                     
+
+                                                                     
+</p><!-- tex4ht:inline --><!-- l. 75 --><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mtable class="align" columnalign="left" displaystyle="true">
+<mtr><mtd class="align-odd" columnalign="right"><msub><mrow><mi>M</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mtd> <mtd class="align-even"> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo> <mfrac><mrow><mn>2</mn></mrow>
+<mrow><mi mathvariant="italic">Nk</mi><mo class="MathClass-open" stretchy="false">(</mo><mn>2</mn><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></mfrac><munderover accent="false" accentunder="false"><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><msub><mrow><mtext> ∑</mtext></mrow><mrow>
+<mi>j</mi><mo class="MathClass-rel" stretchy="false">∈</mo><msub><mrow><mi>U</mi></mrow><mrow><mi>k</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>i</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>ρ</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mspace width="2em"></mspace></mtd> <mtd class="align-label" columnalign="right"><mstyle class="label" id="x8-91002r4"></mstyle><!-- endlabel --><mstyle class="maketag"><mtext>(6.4)</mtext></mstyle><mspace class="nbsp" width="0.33em"></mspace>
+</mtd></mtr><mtr><mtd class="align-odd" columnalign="right"><msub><mrow><mi>M</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mtd> <mtd class="align-even"> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo> <mfrac><mrow><mn>2</mn></mrow>
+<mrow><mi mathvariant="italic">Nk</mi><mo class="MathClass-open" stretchy="false">(</mo><mn>2</mn><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></mfrac><munderover accent="false" accentunder="false"><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><msub><mrow><mtext> ∑</mtext></mrow><mrow>
+<mi>j</mi><mo class="MathClass-rel" stretchy="false">∈</mo><msub><mrow><mi>V</mi> </mrow><mrow><mi>k</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>i</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>r</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">.</mo><mspace width="2em"></mspace></mtd> <mtd class="align-label" columnalign="right"><mstyle class="label" id="x8-91003r5"></mstyle><!-- endlabel --><mstyle class="maketag"><mtext>(6.5)</mtext></mstyle><mspace class="nbsp" width="0.33em"></mspace>
+</mtd></mtr></mtable></math>
+<!-- l. 76 --><p class="noindent">Trustworthiness <!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>M</mi></mrow><mrow><mn>1</mn></mrow></msub></math>
+penalizes false neighbors in the map by how far away they really are; continuity
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>M</mi></mrow><mrow><mn>2</mn></mrow></msub></math>
+penalizes missing neighbors by how far away the map puts them. Both lie in
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math> (one
+is perfect, random maps score about 0.5) and are computed for a range of
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>: small
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> tests local,
+large <!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+global structure.
+</p><!-- l. 78 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.2.4   </span> <a id="x8-920006.2.4"></a>The co-ranking framework</h4>
+<!-- l. 80 --><p class="noindent">Lee and Verleysen [<a id="x8-92001"></a><a href="bibliography.html#cite.0@lee:2009:coranking">20</a>] unified the rank-based measures with the co-ranking matrix
+<!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>Q</mi></mstyle></math>, whose entry
+<!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>Q</mi></mrow><mrow><mi mathvariant="italic">hl</mi></mrow></msub></math> counts the
+pairs <!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> with
+<!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>ρ</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>h</mi></mrow></math> and
+<!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>r</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>l</mi></mrow></math>. A perfect map
+has a diagonal <!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>Q</mi></mstyle></math>;
+entries below the diagonal are <span class="ec-lmri-10x-x-109">intrusions </span>(samples ranked closer in the map
+than in the data), entries above are <span class="ec-lmri-10x-x-109">extrusions</span>. Trustworthiness and
+continuity are weighted sums of the intrusions and extrusions in the upper-left
+<!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>k</mi></mrow></math> block. The average
+agreement of the <!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>K</mi></math>-ary
+neighborhoods, </p><table class="equation"><tr><td>
+<!-- l. 81 --><p class="indent">
+</p><!-- l. 81 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x8-92002r6"></mstyle><!-- endlabel --><msub><mrow><mi>Q</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mi mathvariant="italic">KN</mi></mrow></mfrac><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>h</mi><mo class="MathClass-rel" stretchy="false">≤</mo><mi>K</mi></mrow></msub><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>l</mi><mo class="MathClass-rel" stretchy="false">≤</mo><mi>K</mi></mrow></msub><msub><mrow><mi>Q</mi></mrow><mrow><mi mathvariant="italic">hl</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(6.6)</td></tr></table>
+<!-- l. 84 --><p class="indent">   is the fraction of the <!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>K</mi></math>
+nearest neighbors that are preserved. Because a random map already preserves a
+fraction <!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+the rescaled curve </p><table class="equation"><tr><td>
+<!-- l. 85 --><p class="indent">
+</p><!-- l. 85 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x8-92003r7"></mstyle><!-- endlabel --><msub><mrow><mi>R</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><msub><mrow><mi>Q</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mi>K</mi></mrow>
+<mrow><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mi>K</mi></mrow></mfrac>
+</mrow></math></td><td class="eq-no">(6.7)</td></tr></table>
+<!-- l. 88 --><p class="indent">   is zero for a random map and one for a perfect one, and the local continuity
+meta-criterion <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="normal"><mi>LCMC</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>Q</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mi>K</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+of Chen and Buja [<a id="x8-92004"></a><a href="bibliography.html#cite.0@chen:2009:lcmc">70</a>] subtracts the same baseline without rescaling. The area under
+<!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>R</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub></math> with a
+logarithmic <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>K</mi></math>
+axis, </p><table class="equation"><tr><td>
+<!-- l. 89 --><p class="indent">
+</p><!-- l. 89 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x8-92005r8"></mstyle><!-- endlabel --><mstyle mathvariant="normal"><mi>AUC</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>K</mi></mrow></msub><msub><mrow><mi>R</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mi>K</mi></mrow>
+<mrow><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>K</mi></mrow></msub><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mi>K</mi></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(6.8)</td></tr></table>
+<!-- l. 92 --><p class="indent">   summarizes a map by one number that weighs small neighborhoods more
+[<a id="x8-92006"></a><a href="bibliography.html#cite.0@lee:2015:auc">21</a>]; it is the most common single criterion in recent comparisons of
+embeddings.
+</p><!-- l. 94 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.2.5   </span> <a id="x8-930006.2.5"></a>Map topology</h4>
+<!-- l. 96 --><p class="noindent">For maps with a fixed or learned graph of nodes—self-organizing maps,
+TRNMap—two further measures check the graph itself. The topographic error
+[<a id="x8-93001"></a><a href="bibliography.html#cite.0@kiviluoto:1996:te">71</a>] is the fraction of samples whose nearest and second nearest nodes are not
+adjacent in the map graph. The topographic product of Bauer and Pawelzik [<a id="x8-93002"></a><a href="bibliography.html#cite.0@bauer:1992:tp">72</a>]
+compares, for every node, the order of its neighbors in the input space with their
+order in the map; values near zero indicate that the dimension of the map fits the
+data, negative values a map that is too small and folded, positive values one that
+is too large.
+</p>
+<div class="box summarybox">
+<!-- l. 98 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Quality of a map</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">VAT and iVAT reveal cluster tendency from any dissimilarity; iVAT
+     is clearer for chained and elongated clusters.
+     </li>
+<li class="itemize">Sammon stress, metric stress, and residual variance measure distance
+     preservation; use geodesic input distances for manifolds.
+     </li>
+<li class="itemize">Trustworthiness (false neighbors) and continuity (torn neighborhoods)
+                                                                     
+
+                                                                     
+     measure neighborhood preservation as a function of <!-- l. 102 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>.
+     </li>
+<li class="itemize">The co-ranking matrix yields <!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>Q</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub></math>,
+     <!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>R</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub></math>,
+     LCMC, and the AUC summary.</li></ul>
+</div>
+<!-- l. 107 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">6.3   </span> <a id="x8-940006.3"></a>Using it in graphclust</h3>
+<div class="box apibox">
+<!-- l. 109 --><p class="noindent"><span class="ec-lmtk-10x-x-109">graphclust.vat, graphclust.metrics</span>
+</p><!-- l. 110 --><p class="indent"> <span class="ec-lmtt-10x-x-109">vat(D) </span>and <span class="ec-lmtt-10x-x-109">ivat(D) </span>return the image and the order. <span class="ec-lmtt-10x-x-109">sammon_stress</span>,
+<span class="ec-lmtt-10x-x-109">mds_stress</span>, <span class="ec-lmtt-10x-x-109">residual_variance</span>, <span class="ec-lmtt-10x-x-109">trustworthiness_continuity(X_high, Y,
+k) </span>(<span class="ec-lmtt-10x-x-109">k </span>may be a list), <span class="ec-lmtt-10x-x-109">coranking_matrix</span>, <span class="ec-lmtt-10x-x-109">qnx_curve</span>, <span class="ec-lmtt-10x-x-109">rnx_curve</span>, <span class="ec-lmtt-10x-x-109">lcmc_curve</span>,
+<span class="ec-lmtt-10x-x-109">auc_rnx</span>, <span class="ec-lmtt-10x-x-109">mapping_quality </span>(all measures in a dictionary): the first argument is a
+data matrix or, with <span class="ec-lmtt-10x-x-109">precomputed=True</span>, a dissimilarity matrix such as
+geodesic distances. <span class="ec-lmtt-10x-x-109">topographic_error(X, nodes, map_adjacency)</span>,
+<span class="ec-lmtt-10x-x-109">topographic_product(nodes, positions)</span>.
+</p>
+</div>
+<!-- l. 113 --><p class="indent">   The co-ranking matrix is computed once and reused for all curves:
+</p>
+<!-- l. 115 --><pre class="lstinputlisting" id="listing-6"><span class="label"><a id="x8-94002r36"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">Q = metrics.coranking_matrix(X, Y)</span> 
+</span><span class="label"><a id="x8-94003r37"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">T[name], C[name] = metrics.trustworthiness_continuity(X, Y, ks, Q=Q)</span> 
+</span><span class="label"><a id="x8-94004r38"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">R[name] = metrics.rnx_curve(Q=Q)</span> 
+</span><span class="label"><a id="x8-94005r39"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">name</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">{k:</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">v</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">3)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k, v</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">metrics.mapping_quality(X, Y, k=(10,)).items()})</span> 
+</span><span class="label"><a id="x8-94006r40"></a></span><span style="color:#000000">    </span>
+   </pre>
+<!-- l. 117 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">6.4   </span> <a id="x8-950006.4"></a>Examples</h3>
+<!-- l. 119 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.4.1   </span> <a id="x8-960006.4.1"></a>VAT and iVAT</h4>
+<!-- l. 121 --><p class="noindent">Figure <a href="#x8-96001r2">6.2</a> shows VAT and iVAT images of the ChainLink and Curves data. For
+the four arcs of the Curves data, the VAT image is dominated by gradients
+within the elongated clusters, whereas the iVAT image shows four dark blocks.
+ChainLink shows the limits of both images: VAT has a faint block structure, and
+iVAT shows only two blocks, the lower group and the chained groups together.
+Minimax path distances are single-linkage distances, so they cannot see through
+the chain either; the volume criterion of chapter <a href="04-clustering-with-spanning-trees.html#x6-500004">4</a> or a density correction is
+needed for that.
+</p>
+<figure class="figure">
+<!-- l. 123 --><p class="noindent"><img alt="Figure 6.2" class="exfig" src="figures/05_assessment/plot_01_vat_ivat_1.png"/> <a id="x8-96001r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.2. </span></span><span class="content"><span class="ec-lmr-10">VAT and iVAT images of the ChainLink and Curves data. Minimax
+path distances turn the faint structure of the arcs into clear blocks, but, like single
+linkage, they keep the chained groups together.</span> </span></figcaption><!-- tex4ht:label?: x8-96001r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/05_assessment/plot_01_vat_ivat.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/05_assessment/plot_01_vat_ivat.html" target="_blank" rel="noopener">Example <code>plot_01_vat_ivat.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">6.4.2   </span> <a id="x8-970006.4.2"></a>Measuring maps of the swiss roll</h4>
+<!-- l. 127 --><p class="noindent">Figure <a href="#x8-97001r3">6.3</a> evaluates three maps of the swiss roll. The co-ranking matrix of PCA
+has many intrusions below the diagonal: PCA projects the roll onto a
+plane and puts samples of different windings on top of each other. Its
+trustworthiness is the lowest of the three, while its continuity is high, since
+a projection never tears neighborhoods. Sammon’s mapping improves
+trustworthiness slightly. Isomap, which uses geodesic distances, unrolls the
+sheet and reaches values close to one for both measures and the highest
+<!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>R</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub></math>
+curve. Its Sammon stress computed against Euclidean distances is nevertheless
+large (4.2 versus 0.06 for Sammon’s mapping), which illustrates why
+distance measures must use geodesic distances when unfolding is the
+goal.
+</p>
+<figure class="figure">
+<!-- l. 129 --><p class="noindent"><img alt="Figure 6.3" class="exfig" src="figures/05_assessment/plot_02_quality_measures_1.png"/> <a id="x8-97001r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.3. </span></span><span class="content"><span class="ec-lmr-10">Co-ranking matrix of the PCA map, and trustworthiness, continuity,
+and</span>
+<!-- l. 129 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>R</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-10">of PCA, Sammon’s mapping, and Isomap on the swiss roll.</span> </span></figcaption><!-- tex4ht:label?: x8-97001r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/05_assessment/plot_02_quality_measures.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/05_assessment/plot_02_quality_measures.html" target="_blank" rel="noopener">Example <code>plot_02_quality_measures.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">6.5   </span> <a id="x8-980006.5"></a>Further reading</h3>
+<!-- l. 133 --><p class="noindent">Bezdek and Hathaway [<a id="x8-98001"></a><a href="bibliography.html#cite.0@bezdek:2002:vat">66</a>] and Havens and Bezdek [<a id="x8-98002"></a><a href="bibliography.html#cite.0@havens:2012:ivat">67</a>] describe VAT
+and iVAT. Trustworthiness and continuity are introduced by Venna
+and Kaski [<a id="x8-98003"></a><a href="bibliography.html#cite.0@venna:2001:trust">69</a>]; Venna et al. [<a id="x8-98004"></a><a href="bibliography.html#cite.0@venna:2010:nerv">73</a>] give them an information retrieval
+interpretation as precision and recall of neighbors. The co-ranking
+framework is developed by Lee and Verleysen [<a id="x8-98005"></a><a href="bibliography.html#cite.0@lee:2009:coranking">20</a>], and the AUC of
+<!-- l. 133 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>R</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub></math> by
+Lee, Peluffo-Ordóñez, and Verleysen [<a id="x8-98006"></a><a href="bibliography.html#cite.0@lee:2015:auc">21</a>].
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch6.html"></a> </p>
+<nav class='pager'><a class='prev' href='05-shared-neighbors-densities-and-communities.html'><small>Previous</small>Shared neighbors, densities, and communities</a><a class='next' href='07-distance-and-neighborhood-preserving-maps.html'><small>Next</small>Distance- and neighborhood-preserving maps</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x8-870006.1'>6.1 Problem and idea</a></li><li><a href='#x8-880006.2'>6.2 Theory</a></li><li><a href='#x8-940006.3'>6.3 Using it in graphclust</a></li><li><a href='#x8-950006.4'>6.4 Examples</a></li><li><a href='#x8-980006.5'>6.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Ágnes Vathy-Fogarassy and János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../graphclust-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">graphclust</a> (MIT) · <code>pip install graphclust</code></footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+﻿graphclust.manifold.TRNMap
+==========================
+
+.. currentmodule:: graphclust.manifold
+
+.. autoclass:: TRNMap
+   :members:
+   :inherited-members:
+   :exclude-members: set_fit_request, set_predict_request, set_score_request, set_transform_request, set_partial_fit_request, set_output
+
+.. include:: graphclust.manifold.TRNMap.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

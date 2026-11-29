@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>C The example gallery · Graph-Based Clustering and Data Visualization in Python</title>
+<meta name="description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<meta name="author" content="Ágnes Vathy-Fogarassy, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/graphclust/book/c-the-example-gallery.html" />
+<meta property="og:title" content="C The example gallery · Graph-Based Clustering and Data Visualization in Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/graphclust/book/c-the-example-gallery.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/graphclust/book/cover.png" />
+<meta property="og:description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Graph-Based Clustering and Data Visualization in Python</b><small>The graphclust toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../graphclust-book.pdf'>PDF</a><a href='../graphclust-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/'>All books</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-graphs-as-a-language-for.html'><span class='num'>1</span>Graphs as a language for data</a></li><li><a href='02-graphs-from-data.html'><span class='num'>2</span>Graphs from data</a></li><li><a href='03-vector-quantization-and-topology-learning.html'><span class='num'>3</span>Vector quantization and topology learning</a></li><li><a href='04-clustering-with-spanning-trees.html'><span class='num'>4</span>Clustering with spanning trees</a></li><li><a href='05-shared-neighbors-densities-and-communities.html'><span class='num'>5</span>Shared neighbors, densities, and communities</a></li><li><a href='06-visual-assessment-and-the-quality.html'><span class='num'>6</span>Visual assessment and the quality of maps</a></li><li><a href='07-distance-and-neighborhood-preserving-maps.html'><span class='num'>7</span>Distance- and neighborhood-preserving maps</a></li><li><a href='08-topology-preserving-maps.html'><span class='num'>8</span>Topology-preserving maps</a></li><li><a href='09-neighbor-graph-embeddings.html'><span class='num'>9</span>Neighbor-graph embeddings</a></li><li><a href='10-comparative-studies-and-practical-guidance.html'><span class='num'>10</span>Comparative studies and practical guidance</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-matlab-toolbox-to.html'><span class='num'>B</span>From the MATLAB toolbox to graphclust</a></li><li class='current'><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="appendixHead"><span class="titlemark">Appendix C</span><br/><a id="x15-164000C"></a>The example gallery</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Every algorithm of the toolbox has at least one runnable example script. The
+scripts generate their own data, explain the method in their comments, and
+end with a study of the main parameters. The same scripts produce the
+gallery of the online documentation, the Jupyter notebooks, and every
+computed figure and code listing of this book. The tables below list them by
+folder of <span class="ec-lmtt-10x-x-109">examples/</span>, with the first figure of the book that each script
+produced.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">C.1   </span> <a id="x15-165000C.1"></a>Graphs from data</h3>
+<!-- l. 7 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/01_graphs/</span>. The methods are described in chapter <a href="02-graphs-from-data.html#x4-170002">2</a>.
+</p><!-- l. 9 --><p class="indent">
+<a id="x15-165001r1"></a></p> <!-- l. 10 --><div class="longtable"> <table class="longtable" id="TBL-18"><colgroup id="TBL-18-1g"><col id="TBL-18-1"/><col id="TBL-18-2"/><col id="TBL-18-3"/></colgroup>
+<tr id="TBL-18-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-18-1-1" style="text-align:left;"></td></tr><tr id="TBL-18-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-18-2-1" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-18-2-2" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-18-2-3" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-18-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-18-3-1" style="text-align:left;"></td></tr><tr id="TBL-18-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-18-4-1" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-18-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-18-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-18-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-18-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-18-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-18-14-1" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><span class="ec-lmtt-10">plot_01_proximity_graphs.py</span> </p></td><td class="td11" id="TBL-18-14-2" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><span class="ec-lmr-10">Proximity
+  graphs
+  and
+  their
+  nesting</span> </p></td><td class="td10" id="TBL-18-14-3" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><a href="02-graphs-from-data.html#x4-29001r2"><span class="ec-lmr-10">2.2</span><!-- tex4ht:ref: fig:graphs:proximity  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-18-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-18-15-1" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmtt-10">plot_02_geodesic_distances.py</span> </p> </td><td class="td11" id="TBL-18-15-2" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmr-10">Geodesic
+  distances
+  on
+  a
+  neighborhood
+  graph</span> </p></td><td class="td10" id="TBL-18-15-3" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><a href="02-graphs-from-data.html#x4-30001r3"><span class="ec-lmr-10">2.3</span><!-- tex4ht:ref: fig:graphs:geodesic  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-18-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-18-18-1" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-18-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-18-19-1" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-18-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-18-20-1" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-18-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-18-11-1" style="text-align:left;"></td></tr><tr id="TBL-18-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-18-12-1" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-18-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-18-13-1" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 17 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.2   </span> <a id="x15-166000C.2"></a>Vector quantization and topology learning</h3>
+<!-- l. 18 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/02_topology/</span>. The methods are described in chapter <a href="03-vector-quantization-and-topology-learning.html#x5-320003">3</a>.
+</p><!-- l. 20 --><p class="indent">
+<a id="x15-166001r2"></a></p> <!-- l. 21 --><div class="longtable"> <table class="longtable" id="TBL-19"><colgroup id="TBL-19-1g"><col id="TBL-19-1"/><col id="TBL-19-2"/><col id="TBL-19-3"/></colgroup>
+<tr id="TBL-19-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-19-1-1" style="text-align:left;"></td></tr><tr id="TBL-19-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-19-2-1" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-19-2-2" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-19-2-3" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-19-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-19-3-1" style="text-align:left;"></td></tr><tr id="TBL-19-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-19-4-1" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-19-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-19-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-19-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-19-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-19-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-19-14-1" style="text-align:left;">
+<!-- l. 24 --><p class="noindent"><span class="ec-lmtt-10">plot_01_neural_gas.py</span> </p></td><td class="td11" id="TBL-19-14-2" style="text-align:left;">
+<!-- l. 24 --><p class="noindent"><span class="ec-lmr-10">Neural
+  gas
+  learns
+  the
+  shape
+  of
+  the
+  data</span> </p></td><td class="td10" id="TBL-19-14-3" style="text-align:left;">
+<!-- l. 24 --><p class="noindent"><a href="03-vector-quantization-and-topology-learning.html#x5-45001r2"><span class="ec-lmr-10">3.2</span><!-- tex4ht:ref: fig:topology:ng  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-19-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-19-15-1" style="text-align:left;">
+<!-- l. 25 --><p class="noindent"><span class="ec-lmtt-10">plot_02_trn.py</span> </p></td><td class="td11" id="TBL-19-15-2" style="text-align:left;">
+<!-- l. 25 --><p class="noindent"><span class="ec-lmr-10">Topology
+  representing
+  networks</span> </p></td><td class="td10" id="TBL-19-15-3" style="text-align:left;">
+<!-- l. 25 --><p class="noindent"><a href="03-vector-quantization-and-topology-learning.html#x5-46001r3"><span class="ec-lmr-10">3.3</span><!-- tex4ht:ref: fig:topology:trn  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-19-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-19-16-1" style="text-align:left;">
+<!-- l. 26 --><p class="noindent"><span class="ec-lmtt-10">plot_03_growing_networks.py</span> </p></td><td class="td11" id="TBL-19-16-2" style="text-align:left;">
+<!-- l. 26 --><p class="noindent"><span class="ec-lmr-10">Growing
+  networks:
+  GNG,
+  GWR,
+  DTRN
+  and
+  WINN</span> </p></td><td class="td10" id="TBL-19-16-3" style="text-align:left;">
+<!-- l. 26 --><p class="noindent"><a href="03-vector-quantization-and-topology-learning.html#x5-47001r4"><span class="ec-lmr-10">3.4</span><!-- tex4ht:ref: fig:topology:growing  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-19-17-" style="vertical-align:baseline;"><td class="td01" id="TBL-19-17-1" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><span class="ec-lmtt-10">plot_04_edge_lifetime.py</span> </p></td><td class="td11" id="TBL-19-17-2" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><span class="ec-lmr-10">Edge
+  lifetime
+  decides
+  which
+  links
+  survive</span> </p></td><td class="td10" id="TBL-19-17-3" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><a href="03-vector-quantization-and-topology-learning.html#x5-48001r5"><span class="ec-lmr-10">3.5</span><!-- tex4ht:ref: fig:topology:age  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-19-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-19-20-1" style="text-align:left;">
+<!-- l. 28 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-19-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-19-21-1" style="text-align:left;">
+<!-- l. 28 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-19-22-" style="vertical-align:baseline;"><td class="td01" id="TBL-19-22-1" style="text-align:left;">
+<!-- l. 28 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-19-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-19-11-1" style="text-align:left;"></td></tr><tr id="TBL-19-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-19-12-1" style="text-align:left;">
+<!-- l. 23 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-19-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-19-13-1" style="text-align:left;">
+<!-- l. 23 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 30 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.3   </span> <a id="x15-167000C.3"></a>Clustering with spanning trees</h3>
+<!-- l. 31 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/03_trees/</span>. The methods are described in chapter <a href="04-clustering-with-spanning-trees.html#x6-500004">4</a>.
+</p><!-- l. 33 --><p class="indent">
+<a id="x15-167001r3"></a></p> <!-- l. 34 --><div class="longtable"> <table class="longtable" id="TBL-20"><colgroup id="TBL-20-1g"><col id="TBL-20-1"/><col id="TBL-20-2"/><col id="TBL-20-3"/></colgroup>
+<tr id="TBL-20-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-20-1-1" style="text-align:left;"></td></tr><tr id="TBL-20-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-20-2-1" style="text-align:left;">
+<!-- l. 34 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-20-2-2" style="text-align:left;">
+<!-- l. 34 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-20-2-3" style="text-align:left;">
+<!-- l. 34 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-20-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-20-3-1" style="text-align:left;"></td></tr><tr id="TBL-20-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-20-4-1" style="text-align:left;">
+<!-- l. 34 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-20-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-20-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-20-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-20-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-20-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-20-14-1" style="text-align:left;">
+<!-- l. 37 --><p class="noindent"><span class="ec-lmtt-10">plot_01_mst_zahn.py</span> </p></td><td class="td11" id="TBL-20-14-2" style="text-align:left;">
+<!-- l. 37 --><p class="noindent"><span class="ec-lmr-10">Zahn’s
+  MST
+  clustering
+  and
+  the
+  chaining
+  effect</span> </p></td><td class="td10" id="TBL-20-14-3" style="text-align:left;">
+<!-- l. 37 --><p class="noindent"><a href="04-clustering-with-spanning-trees.html#x6-63001r2"><span class="ec-lmr-10">4.2</span><!-- tex4ht:ref: fig:trees:zahn  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-20-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-20-15-1" style="text-align:left;">
+<!-- l. 38 --><p class="noindent"><span class="ec-lmtt-10">plot_02_hybrid_mst_gg.py</span> </p></td><td class="td11" id="TBL-20-15-2" style="text-align:left;">
+<!-- l. 38 --><p class="noindent"><span class="ec-lmr-10">Hybrid
+  MST–Gath–Geva
+  clustering
+  cuts
+  the
+  chain</span> </p></td><td class="td10" id="TBL-20-15-3" style="text-align:left;">
+<!-- l. 38 --><p class="noindent"><a href="04-clustering-with-spanning-trees.html#x6-64001r3"><span class="ec-lmr-10">4.3</span><!-- tex4ht:ref: fig:trees:hybrid  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-20-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-20-16-1" style="text-align:left;">
+<!-- l. 39 --><p class="noindent"><span class="ec-lmtt-10">plot_03_curves_initialization.py</span> </p> </td><td class="td11" id="TBL-20-16-2" style="text-align:left;">
+<!-- l. 39 --><p class="noindent"><span class="ec-lmr-10">Volume-based
+  splitting
+  as
+  initialization
+  of
+  Gaussian
+  mixtures</span> </p></td><td class="td10" id="TBL-20-16-3" style="text-align:left;">
+<!-- l. 39 --><p class="noindent"><a href="04-clustering-with-spanning-trees.html#x6-65001r4"><span class="ec-lmr-10">4.4</span><!-- tex4ht:ref: fig:trees:curves  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-20-17-" style="vertical-align:baseline;"><td class="td01" id="TBL-20-17-1" style="text-align:left;">
+<!-- l. 40 --><p class="noindent"><span class="ec-lmtt-10">plot_04_iris.py</span> </p></td><td class="td11" id="TBL-20-17-2" style="text-align:left;">
+<!-- l. 40 --><p class="noindent"><span class="ec-lmr-10">Hybrid
+  MST–GG
+  on
+  the
+  Iris
+  data</span> </p></td><td class="td10" id="TBL-20-17-3" style="text-align:left;">
+<!-- l. 40 --><p class="noindent"><a href="04-clustering-with-spanning-trees.html#x6-66001r5"><span class="ec-lmr-10">4.5</span><!-- tex4ht:ref: fig:trees:iris  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-20-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-20-18-1" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"><span class="ec-lmtt-10">plot_05_hdbscan.py</span> </p></td><td class="td11" id="TBL-20-18-2" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"><span class="ec-lmr-10">HDBSCAN*:
+  density-corrected
+  spanning
+  trees</span> </p></td><td class="td10" id="TBL-20-18-3" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"><a href="04-clustering-with-spanning-trees.html#x6-67001r6"><span class="ec-lmr-10">4.6</span><!-- tex4ht:ref: fig:trees:hdbscan  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-20-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-20-21-1" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-20-22-" style="vertical-align:baseline;"><td class="td01" id="TBL-20-22-1" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-20-23-" style="vertical-align:baseline;"><td class="td01" id="TBL-20-23-1" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-20-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-20-11-1" style="text-align:left;"></td></tr><tr id="TBL-20-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-20-12-1" style="text-align:left;">
+<!-- l. 36 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-20-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-20-13-1" style="text-align:left;">
+<!-- l. 36 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 44 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.4   </span> <a id="x15-168000C.4"></a>Shared neighbors, densities, and communities</h3>
+<!-- l. 45 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/04_neighborhoods/</span>. The methods are described in
+chapter <a href="05-shared-neighbors-densities-and-communities.html#x7-690005">5</a>.
+</p><!-- l. 47 --><p class="indent">
+<a id="x15-168001r4"></a></p> <!-- l. 48 --><div class="longtable"> <table class="longtable" id="TBL-21"><colgroup id="TBL-21-1g"><col id="TBL-21-1"/><col id="TBL-21-2"/><col id="TBL-21-3"/></colgroup>
+<tr id="TBL-21-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-21-1-1" style="text-align:left;"></td></tr><tr id="TBL-21-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-21-2-1" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-21-2-2" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-21-2-3" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-21-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-21-3-1" style="text-align:left;"></td></tr><tr id="TBL-21-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-21-4-1" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-21-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-21-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-21-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-21-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-21-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-21-14-1" style="text-align:left;">
+<!-- l. 51 --><p class="noindent"><span class="ec-lmtt-10">plot_01_jarvis_patrick.py</span> </p></td><td class="td11" id="TBL-21-14-2" style="text-align:left;">
+<!-- l. 51 --><p class="noindent"><span class="ec-lmr-10">Jarvis–Patrick
+  clustering
+  and
+  its
+  two
+  integer
+  parameters</span> </p></td><td class="td10" id="TBL-21-14-3" style="text-align:left;">
+<!-- l. 51 --><p class="noindent"><a href="05-shared-neighbors-densities-and-communities.html#x7-80001r2"><span class="ec-lmr-10">5.2</span><!-- tex4ht:ref: fig:neigh:jp  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-21-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-21-15-1" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"><span class="ec-lmtt-10">plot_02_fuzzy_similarity.py</span> </p></td><td class="td11" id="TBL-21-15-2" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"><span class="ec-lmr-10">Fuzzy
+  neighborhood
+  similarity:
+  MDS,
+  VAT
+  and
+  dendrogram</span> </p></td><td class="td10" id="TBL-21-15-3" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"><a href="05-shared-neighbors-densities-and-communities.html#x7-81001r3"><span class="ec-lmr-10">5.3</span><!-- tex4ht:ref: fig:neigh:fns  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-21-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-21-16-1" style="text-align:left;">
+<!-- l. 53 --><p class="noindent"><span class="ec-lmtt-10">plot_03_wine.py</span> </p></td><td class="td11" id="TBL-21-16-2" style="text-align:left;">
+<!-- l. 53 --><p class="noindent"><span class="ec-lmr-10">Fuzzy
+  neighborhood
+  distances
+  on
+  the
+  Wine
+  data</span> </p></td><td class="td10" id="TBL-21-16-3" style="text-align:left;">
+<!-- l. 53 --><p class="noindent"><a href="05-shared-neighbors-densities-and-communities.html#x7-82001r4"><span class="ec-lmr-10">5.4</span><!-- tex4ht:ref: fig:neigh:wine  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-21-17-" style="vertical-align:baseline;"><td class="td01" id="TBL-21-17-1" style="text-align:left;">
+<!-- l. 54 --><p class="noindent"><span class="ec-lmtt-10">plot_04_snn_density_peaks.py</span> </p></td><td class="td11" id="TBL-21-17-2" style="text-align:left;">
+<!-- l. 54 --><p class="noindent"><span class="ec-lmr-10">Shared-neighbor
+  density
+  and
+  density
+  peaks</span> </p></td><td class="td10" id="TBL-21-17-3" style="text-align:left;">
+<!-- l. 54 --><p class="noindent"><a href="05-shared-neighbors-densities-and-communities.html#x7-83001r5"><span class="ec-lmr-10">5.5</span><!-- tex4ht:ref: fig:neigh:density  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-21-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-21-18-1" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"><span class="ec-lmtt-10">plot_05_spectral_communities.py</span> </p> </td><td class="td11" id="TBL-21-18-2" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"><span class="ec-lmr-10">Spectral
+  clustering
+  and
+  graph
+  communities</span> </p></td><td class="td10" id="TBL-21-18-3" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"><a href="05-shared-neighbors-densities-and-communities.html#x7-84001r6"><span class="ec-lmr-10">5.6</span><!-- tex4ht:ref: fig:neigh:spectral  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-21-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-21-21-1" style="text-align:left;">
+<!-- l. 56 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-21-22-" style="vertical-align:baseline;"><td class="td01" id="TBL-21-22-1" style="text-align:left;">
+<!-- l. 56 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-21-23-" style="vertical-align:baseline;"><td class="td01" id="TBL-21-23-1" style="text-align:left;">
+<!-- l. 56 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-21-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-21-11-1" style="text-align:left;"></td></tr><tr id="TBL-21-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-21-12-1" style="text-align:left;">
+<!-- l. 50 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-21-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-21-13-1" style="text-align:left;">
+<!-- l. 50 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 58 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.5   </span> <a id="x15-169000C.5"></a>Visual assessment and the quality of maps</h3>
+<!-- l. 59 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/05_assessment/</span>. The methods are described in chapter <a href="06-visual-assessment-and-the-quality.html#x8-860006">6</a>.
+</p><!-- l. 61 --><p class="indent">
+<a id="x15-169001r5"></a></p> <!-- l. 62 --><div class="longtable"> <table class="longtable" id="TBL-22"><colgroup id="TBL-22-1g"><col id="TBL-22-1"/><col id="TBL-22-2"/><col id="TBL-22-3"/></colgroup>
+<tr id="TBL-22-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-22-1-1" style="text-align:left;"></td></tr><tr id="TBL-22-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-22-2-1" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-22-2-2" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-22-2-3" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-22-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-22-3-1" style="text-align:left;"></td></tr><tr id="TBL-22-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-22-4-1" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-22-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-22-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-22-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-22-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-22-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-22-14-1" style="text-align:left;">
+<!-- l. 65 --><p class="noindent"><span class="ec-lmtt-10">plot_01_vat_ivat.py</span> </p></td><td class="td11" id="TBL-22-14-2" style="text-align:left;">
+<!-- l. 65 --><p class="noindent"><span class="ec-lmr-10">VAT
+  and
+  iVAT
+  images</span> </p></td><td class="td10" id="TBL-22-14-3" style="text-align:left;">
+<!-- l. 65 --><p class="noindent"><a href="06-visual-assessment-and-the-quality.html#x8-96001r2"><span class="ec-lmr-10">6.2</span><!-- tex4ht:ref: fig:assess:vat  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-22-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-22-15-1" style="text-align:left;">
+<!-- l. 66 --><p class="noindent"><span class="ec-lmtt-10">plot_02_quality_measures.py</span> </p></td><td class="td11" id="TBL-22-15-2" style="text-align:left;">
+<!-- l. 66 --><p class="noindent"><span class="ec-lmr-10">Measuring
+  the
+  quality
+  of
+  a
+  map</span> </p></td><td class="td10" id="TBL-22-15-3" style="text-align:left;">
+<!-- l. 66 --><p class="noindent"><a href="06-visual-assessment-and-the-quality.html#x8-97001r3"><span class="ec-lmr-10">6.3</span><!-- tex4ht:ref: fig:assess:quality  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-22-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-22-18-1" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-22-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-22-19-1" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-22-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-22-20-1" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-22-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-22-11-1" style="text-align:left;"></td></tr><tr id="TBL-22-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-22-12-1" style="text-align:left;">
+<!-- l. 64 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-22-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-22-13-1" style="text-align:left;">
+<!-- l. 64 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 69 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.6   </span> <a id="x15-170000C.6"></a>Distance- and neighborhood-preserving maps</h3>
+<!-- l. 70 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/06_classical_maps/</span>. The methods are described in
+chapter <a href="07-distance-and-neighborhood-preserving-maps.html#x9-990007">7</a>.
+</p><!-- l. 72 --><p class="indent">
+<a id="x15-170001r6"></a></p> <!-- l. 73 --><div class="longtable"> <table class="longtable" id="TBL-23"><colgroup id="TBL-23-1g"><col id="TBL-23-1"/><col id="TBL-23-2"/><col id="TBL-23-3"/></colgroup>
+<tr id="TBL-23-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-23-1-1" style="text-align:left;"></td></tr><tr id="TBL-23-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-23-2-1" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-23-2-2" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-23-2-3" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-23-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-23-3-1" style="text-align:left;"></td></tr><tr id="TBL-23-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-23-4-1" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-23-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-23-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-23-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-23-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-23-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-23-14-1" style="text-align:left;">
+<!-- l. 76 --><p class="noindent"><span class="ec-lmtt-10">plot_01_distance_maps.py</span> </p></td><td class="td11" id="TBL-23-14-2" style="text-align:left;">
+<!-- l. 76 --><p class="noindent"><span class="ec-lmr-10">PCA,
+  Sammon
+  mapping
+  and
+  MDS</span> </p></td><td class="td10" id="TBL-23-14-3" style="text-align:left;">
+<!-- l. 76 --><p class="noindent"><a href="07-distance-and-neighborhood-preserving-maps.html#x9-110001r2"><span class="ec-lmr-10">7.2</span><!-- tex4ht:ref: fig:cmaps:distance  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-23-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-23-15-1" style="text-align:left;">
+<!-- l. 77 --><p class="noindent"><span class="ec-lmtt-10">plot_02_neighborhood_maps.py</span> </p></td><td class="td11" id="TBL-23-15-2" style="text-align:left;">
+<!-- l. 77 --><p class="noindent"><span class="ec-lmr-10">LPP,
+  the
+  self-organizing
+  map
+  and
+  incremental
+  grid
+  growing</span> </p></td><td class="td10" id="TBL-23-15-3" style="text-align:left;">
+<!-- l. 77 --><p class="noindent"><a href="07-distance-and-neighborhood-preserving-maps.html#x9-111001r3"><span class="ec-lmr-10">7.3</span><!-- tex4ht:ref: fig:cmaps:neighborhood  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-23-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-23-18-1" style="text-align:left;">
+<!-- l. 78 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-23-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-23-19-1" style="text-align:left;">
+<!-- l. 78 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-23-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-23-20-1" style="text-align:left;">
+<!-- l. 78 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-23-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-23-11-1" style="text-align:left;"></td></tr><tr id="TBL-23-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-23-12-1" style="text-align:left;">
+<!-- l. 75 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-23-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-23-13-1" style="text-align:left;">
+<!-- l. 75 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 80 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.7   </span> <a id="x15-171000C.7"></a>Topology-preserving maps</h3>
+<!-- l. 81 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/07_topology_maps/</span>. The methods are described in
+chapter <a href="08-topology-preserving-maps.html#x10-1130008">8</a>.
+                                                                     
+
+                                                                     
+</p><!-- l. 83 --><p class="indent">
+<a id="x15-171001r7"></a></p> <!-- l. 84 --><div class="longtable"> <table class="longtable" id="TBL-24"><colgroup id="TBL-24-1g"><col id="TBL-24-1"/><col id="TBL-24-2"/><col id="TBL-24-3"/></colgroup>
+<tr id="TBL-24-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-24-1-1" style="text-align:left;"></td></tr><tr id="TBL-24-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-24-2-1" style="text-align:left;">
+<!-- l. 84 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-24-2-2" style="text-align:left;">
+<!-- l. 84 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-24-2-3" style="text-align:left;">
+<!-- l. 84 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-24-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-24-3-1" style="text-align:left;"></td></tr><tr id="TBL-24-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-24-4-1" style="text-align:left;">
+<!-- l. 84 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-24-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-24-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-24-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-24-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-24-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-24-14-1" style="text-align:left;">
+<!-- l. 87 --><p class="noindent"><span class="ec-lmtt-10">plot_01_isomap_isotop_cda.py</span> </p></td><td class="td11" id="TBL-24-14-2" style="text-align:left;">
+<!-- l. 87 --><p class="noindent"><span class="ec-lmr-10">Isomap,
+  Isotop
+  and
+  curvilinear
+  distance
+  analysis</span> </p></td><td class="td10" id="TBL-24-14-3" style="text-align:left;">
+<!-- l. 87 --><p class="noindent"><a href="08-topology-preserving-maps.html#x10-123001r2"><span class="ec-lmr-10">8.2</span><!-- tex4ht:ref: fig:tmaps:geo  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-24-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-24-15-1" style="text-align:left;">
+<!-- l. 88 --><p class="noindent"><span class="ec-lmtt-10">plot_02_ovi_gnlp_trnmap.py</span> </p></td><td class="td11" id="TBL-24-15-2" style="text-align:left;">
+<!-- l. 88 --><p class="noindent"><span class="ec-lmr-10">OVI-NG,
+  GNLP-NG
+  and
+  TRNMap</span> </p></td><td class="td10" id="TBL-24-15-3" style="text-align:left;">
+<!-- l. 88 --><p class="noindent"><a href="08-topology-preserving-maps.html#x10-124001r3"><span class="ec-lmr-10">8.3</span><!-- tex4ht:ref: fig:tmaps:trnmap  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-24-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-24-16-1" style="text-align:left;">
+<!-- l. 89 --><p class="noindent"><span class="ec-lmtt-10">plot_03_component_planes.py</span> </p></td><td class="td11" id="TBL-24-16-2" style="text-align:left;">
+<!-- l. 89 --><p class="noindent"><span class="ec-lmr-10">TRNMap
+  component
+  planes</span> </p></td><td class="td10" id="TBL-24-16-3" style="text-align:left;">
+<!-- l. 89 --><p class="noindent"><a href="08-topology-preserving-maps.html#x10-125001r4"><span class="ec-lmr-10">8.4</span><!-- tex4ht:ref: fig:tmaps:planes  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-24-17-" style="vertical-align:baseline;"><td class="td01" id="TBL-24-17-1" style="text-align:left;">
+<!-- l. 90 --><p class="noindent"><span class="ec-lmtt-10">plot_04_number_of_nodes.py</span> </p></td><td class="td11" id="TBL-24-17-2" style="text-align:left;">
+<!-- l. 90 --><p class="noindent"><span class="ec-lmr-10">Number
+  of
+  nodes
+  in
+  TRNMap
+  and
+  the
+  mapping
+  quality</span> </p></td><td class="td10" id="TBL-24-17-3" style="text-align:left;">
+<!-- l. 90 --><p class="noindent"><a href="08-topology-preserving-maps.html#x10-126001r5"><span class="ec-lmr-10">8.5</span><!-- tex4ht:ref: fig:tmaps:nodes  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-24-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-24-20-1" style="text-align:left;">
+<!-- l. 91 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-24-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-24-21-1" style="text-align:left;">
+<!-- l. 91 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-24-22-" style="vertical-align:baseline;"><td class="td01" id="TBL-24-22-1" style="text-align:left;">
+<!-- l. 91 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-24-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-24-11-1" style="text-align:left;"></td></tr><tr id="TBL-24-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-24-12-1" style="text-align:left;">
+<!-- l. 86 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-24-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-24-13-1" style="text-align:left;">
+<!-- l. 86 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 93 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.8   </span> <a id="x15-172000C.8"></a>Neighbor-graph embeddings</h3>
+<!-- l. 94 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/08_neighbor_embedding/</span>. The methods are described in
+chapter <a href="09-neighbor-graph-embeddings.html#x11-1280009">9</a>.
+</p><!-- l. 96 --><p class="indent">
+<a id="x15-172001r8"></a></p> <!-- l. 97 --><div class="longtable"> <table class="longtable" id="TBL-25"><colgroup id="TBL-25-1g"><col id="TBL-25-1"/><col id="TBL-25-2"/><col id="TBL-25-3"/></colgroup>
+<tr id="TBL-25-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-25-1-1" style="text-align:left;"></td></tr><tr id="TBL-25-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-25-2-1" style="text-align:left;">
+<!-- l. 97 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-25-2-2" style="text-align:left;">
+<!-- l. 97 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-25-2-3" style="text-align:left;">
+<!-- l. 97 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-25-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-25-3-1" style="text-align:left;"></td></tr><tr id="TBL-25-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-25-4-1" style="text-align:left;">
+<!-- l. 97 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-25-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-25-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-25-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-25-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-25-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-25-14-1" style="text-align:left;">
+<!-- l. 100 --><p class="noindent"><span class="ec-lmtt-10">plot_01_spectral_embeddings.py</span> </p> </td><td class="td11" id="TBL-25-14-2" style="text-align:left;">
+<!-- l. 100 --><p class="noindent"><span class="ec-lmr-10">Laplacian
+  eigenmaps
+  and
+  diffusion
+  maps</span> </p></td><td class="td10" id="TBL-25-14-3" style="text-align:left;">
+<!-- l. 100 --><p class="noindent"><a href="09-neighbor-graph-embeddings.html#x11-138001r2"><span class="ec-lmr-10">9.2</span><!-- tex4ht:ref: fig:ne:spectral  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-25-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-25-15-1" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"><span class="ec-lmtt-10">plot_02_umap_tsne.py</span> </p></td><td class="td11" id="TBL-25-15-2" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"><span class="ec-lmr-10">UMAP
+  and
+  t-SNE
+  on
+  handwritten
+  digits</span> </p></td><td class="td10" id="TBL-25-15-3" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"><a href="09-neighbor-graph-embeddings.html#x11-139001r3"><span class="ec-lmr-10">9.3</span><!-- tex4ht:ref: fig:ne:digits  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-25-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-25-18-1" style="text-align:left;">
+<!-- l. 102 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-25-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-25-19-1" style="text-align:left;">
+<!-- l. 102 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-25-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-25-20-1" style="text-align:left;">
+<!-- l. 102 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-25-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-25-11-1" style="text-align:left;"></td></tr><tr id="TBL-25-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-25-12-1" style="text-align:left;">
+<!-- l. 99 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-25-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-25-13-1" style="text-align:left;">
+<!-- l. 99 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 104 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.9   </span> <a id="x15-173000C.9"></a>Comparative studies</h3>
+<!-- l. 105 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/09_case_studies/</span>. The methods are described in chapter <a href="10-comparative-studies-and-practical-guidance.html#x12-14100010">10</a>.
+</p><!-- l. 107 --><p class="indent">
+<a id="x15-173001r9"></a></p> <!-- l. 108 --><div class="longtable"> <table class="longtable" id="TBL-26"><colgroup id="TBL-26-1g"><col id="TBL-26-1"/><col id="TBL-26-2"/><col id="TBL-26-3"/></colgroup>
+<tr id="TBL-26-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-26-1-1" style="text-align:left;"></td></tr><tr id="TBL-26-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-26-2-1" style="text-align:left;">
+<!-- l. 108 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-26-2-2" style="text-align:left;">
+<!-- l. 108 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-26-2-3" style="text-align:left;">
+<!-- l. 108 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-26-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-26-3-1" style="text-align:left;"></td></tr><tr id="TBL-26-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-26-4-1" style="text-align:left;">
+<!-- l. 108 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-26-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-26-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-26-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-26-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-26-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-26-14-1" style="text-align:left;">
+<!-- l. 111 --><p class="noindent"><span class="ec-lmtt-10">plot_01_combinations.py</span> </p></td><td class="td11" id="TBL-26-14-2" style="text-align:left;">
+<!-- l. 111 --><p class="noindent"><span class="ec-lmr-10">Combining
+  quantization,
+  distance
+  and
+  mapping</span> </p></td><td class="td10" id="TBL-26-14-3" style="text-align:left;">
+<!-- l. 111 --><p class="noindent"><a href="10-comparative-studies-and-practical-guidance.html#x12-143002r1"><span class="ec-lmr-10">10.1</span><!-- tex4ht:ref: fig:cases:combinations  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-26-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-26-15-1" style="text-align:left;">
+<!-- l. 112 --><p class="noindent"><span class="ec-lmtt-10">plot_02_compare_maps.py</span> </p></td><td class="td11" id="TBL-26-15-2" style="text-align:left;">
+<!-- l. 112 --><p class="noindent"><span class="ec-lmr-10">Quantitative
+  comparison
+  of
+  topology-based
+  maps</span> </p></td><td class="td10" id="TBL-26-15-3" style="text-align:left;">
+<!-- l. 112 --><p class="noindent"><a href="10-comparative-studies-and-practical-guidance.html#x12-144002r2"><span class="ec-lmr-10">10.2</span><!-- tex4ht:ref: fig:cases:maps  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-26-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-26-16-1" style="text-align:left;">
+<!-- l. 113 --><p class="noindent"><span class="ec-lmtt-10">plot_03_real_data.py</span> </p></td><td class="td11" id="TBL-26-16-2" style="text-align:left;">
+<!-- l. 113 --><p class="noindent"><span class="ec-lmr-10">Mapping
+  real
+  data:
+  Wine
+  and
+  Wisconsin
+  breast
+  cancer</span> </p></td><td class="td10" id="TBL-26-16-3" style="text-align:left;">
+<!-- l. 113 --><p class="noindent"><a href="10-comparative-studies-and-practical-guidance.html#x12-145002r3"><span class="ec-lmr-10">10.3</span><!-- tex4ht:ref: fig:cases:real  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-26-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-26-19-1" style="text-align:left;">
+<!-- l. 114 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-26-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-26-20-1" style="text-align:left;">
+<!-- l. 114 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-26-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-26-21-1" style="text-align:left;">
+<!-- l. 114 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-26-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-26-11-1" style="text-align:left;"></td></tr><tr id="TBL-26-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-26-12-1" style="text-align:left;">
+<!-- l. 110 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-26-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-26-13-1" style="text-align:left;">
+<!-- l. 110 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 40 -->
+<!-- l. 40 --><p class="indent"> <a id="tailmain_webap3.html"></a> </p>
+<nav class='pager'><a class='prev' href='b-from-the-matlab-toolbox-to.html'><small>Previous</small>From the MATLAB toolbox to graphclust</a><a class='next' href='bibliography.html'><small>Next</small>Bibliography</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x15-165000C.1'>C.1 Graphs from data</a></li><li><a href='#x15-166000C.2'>C.2 Vector quantization and topology learning</a></li><li><a href='#x15-167000C.3'>C.3 Clustering with spanning trees</a></li><li><a href='#x15-168000C.4'>C.4 Shared neighbors, densities, and communities</a></li><li><a href='#x15-169000C.5'>C.5 Visual assessment and the quality of maps</a></li><li><a href='#x15-170000C.6'>C.6 Distance- and neighborhood-preserving maps</a></li><li><a href='#x15-171000C.7'>C.7 Topology-preserving maps</a></li><li><a href='#x15-172000C.8'>C.8 Neighbor-graph embeddings</a></li><li><a href='#x15-173000C.9'>C.9 Comparative studies</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Ágnes Vathy-Fogarassy and János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../graphclust-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">graphclust</a> (MIT) · <code>pip install graphclust</code></footer>
+</body>
+</html>

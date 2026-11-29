@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>A API reference · Graph-Based Clustering and Data Visualization in Python</title>
+<meta name="description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<meta name="author" content="Ágnes Vathy-Fogarassy, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/graphclust/book/a-api-reference.html" />
+<meta property="og:title" content="A API reference · Graph-Based Clustering and Data Visualization in Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/graphclust/book/a-api-reference.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/graphclust/book/cover.png" />
+<meta property="og:description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Graph-Based Clustering and Data Visualization in Python</b><small>The graphclust toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../graphclust-book.pdf'>PDF</a><a href='../graphclust-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/'>All books</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-graphs-as-a-language-for.html'><span class='num'>1</span>Graphs as a language for data</a></li><li><a href='02-graphs-from-data.html'><span class='num'>2</span>Graphs from data</a></li><li><a href='03-vector-quantization-and-topology-learning.html'><span class='num'>3</span>Vector quantization and topology learning</a></li><li><a href='04-clustering-with-spanning-trees.html'><span class='num'>4</span>Clustering with spanning trees</a></li><li><a href='05-shared-neighbors-densities-and-communities.html'><span class='num'>5</span>Shared neighbors, densities, and communities</a></li><li><a href='06-visual-assessment-and-the-quality.html'><span class='num'>6</span>Visual assessment and the quality of maps</a></li><li><a href='07-distance-and-neighborhood-preserving-maps.html'><span class='num'>7</span>Distance- and neighborhood-preserving maps</a></li><li><a href='08-topology-preserving-maps.html'><span class='num'>8</span>Topology-preserving maps</a></li><li><a href='09-neighbor-graph-embeddings.html'><span class='num'>9</span>Neighbor-graph embeddings</a></li><li><a href='10-comparative-studies-and-practical-guidance.html'><span class='num'>10</span>Comparative studies and practical guidance</a></li><li class='current'><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-matlab-toolbox-to.html'><span class='num'>B</span>From the MATLAB toolbox to graphclust</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="appendixHead"><span class="titlemark">Appendix A</span><br/><a id="x13-152000A"></a>API reference</h2>
+<!-- l. 3 --><p class="noindent">This appendix lists every public class and function of <span class="ec-lmtt-10x-x-109">graphclust</span>, module by
+module, with the first sentence of its docstring. The lists are generated from the
+<span class="ec-lmtt-10x-x-109">__all__ </span>attribute of each module by <span class="ec-lmtt-10x-x-109">book/build_api_appendix.py</span>, so they are
+complete by construction; the full signatures, parameters, and attributes are in
+the online documentation and in the docstrings (<span class="ec-lmtt-10x-x-109">help(graphclust.TRNMap)</span>).
+All estimators follow the scikit-learn conventions summarized in section <a href="01-graphs-as-a-language-for.html#x3-140001.5">1.5</a>; the
+notation of the docstrings is that of table <a href="01-graphs-as-a-language-for.html#x3-13001r1">1.1</a>.
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.1   </span></span> <a id="x13-153000A.1"></a><span class="ec-lmtt-9">graphclust.graphs</span><span class="ec-lmr-9">: Graphs from data</span></h3>
+<!-- l. 9 --><p class="noindent">
+<a id="x13-153001r1"></a></p>
+<!-- l. 10 --><div class="longtable"> <table class="longtable" id="TBL-7"><colgroup id="TBL-7-1g"><col id="TBL-7-1"/><col id="TBL-7-2"/><col id="TBL-7-3"/></colgroup>
+<tr id="TBL-7-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-7-1-1" style="text-align:left;"></td></tr><tr id="TBL-7-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-2-1" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-7-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-7-2-3" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-7-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-7-3-1" style="text-align:left;"></td></tr><tr id="TBL-7-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-4-1" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-7-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-7-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-7-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-7-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-14-1" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><span class="ec-lmtt-9">competitive_hebbian_graph</span> </p></td><td class="td11" id="TBL-7-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-14-3" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><span class="ec-lmr-9">Induced
+  Delaunay
+  triangulation
+  by
+  competitive
+  Hebbian
+  learning
+  (Martinetz
+  1993)</span> </p></td>
+</tr><tr id="TBL-7-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-15-1" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmtt-9">connect_components</span> </p></td><td class="td11" id="TBL-7-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-15-3" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmr-9">Join
+  the
+  connected
+  components
+  of
+  a
+  graph
+  by
+  its
+  shortest
+  inter-component
+  edges</span> </p></td>
+</tr><tr id="TBL-7-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-16-1" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><span class="ec-lmtt-9">delaunay_graph</span> </p></td><td class="td11" id="TBL-7-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-16-3" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><span class="ec-lmr-9">Delaunay
+  triangulation
+  as
+  a
+  graph
+  (practical
+  up
+  to
+  about
+  six
+  dimensions)</span> </p></td>
+</tr><tr id="TBL-7-17-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-17-1" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"><span class="ec-lmtt-9">edges_of</span> </p></td><td class="td11" id="TBL-7-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-17-3" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"><span class="ec-lmr-9">Undirected
+  edge
+  list
+  (edges,
+  weights)
+  of
+  a
+  symmetric
+  sparse
+  graph
+  (each
+  edge
+  once,
+  i
+  &lt;
+  j)</span> </p></td>
+</tr><tr id="TBL-7-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-18-1" style="text-align:left;">
+<!-- l. 17 --><p class="noindent"><span class="ec-lmtt-9">epsilon_graph</span> </p></td><td class="td11" id="TBL-7-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-18-3" style="text-align:left;">
+<!-- l. 17 --><p class="noindent"><!-- l. 17 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝜀</mi></math><span class="ec-lmr-9">-neighborhood
+  graph:
+  samples
+  closer
+  than
+  eps
+  are
+  linked</span> </p></td>
+</tr><tr id="TBL-7-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-19-1" style="text-align:left;">
+<!-- l. 18 --><p class="noindent"><span class="ec-lmtt-9">gabriel_graph</span> </p></td><td class="td11" id="TBL-7-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-19-3" style="text-align:left;">
+<!-- l. 18 --><p class="noindent"><span class="ec-lmr-9">Gabriel
+  graph:</span>
+<!-- l. 18 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></mrow></math>
+<span class="ec-lmr-9">are
+  linked
+  when
+  the
+  ball
+  with
+  diameter</span>
+<!-- l. 18 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mover accent="false" class="mml-overline"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></mrow><mo accent="true">¯</mo></mover></math>
+<span class="ec-lmr-9">contains
+  no
+  other
+  samp</span> </p></td>
+</tr><tr id="TBL-7-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-20-1" style="text-align:left;">
+<!-- l. 19 --><p class="noindent"><span class="ec-lmtt-9">geodesic_distances</span> </p></td><td class="td11" id="TBL-7-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-20-3" style="text-align:left;">
+<!-- l. 19 --><p class="noindent"><span class="ec-lmr-9">All-pairs
+  shortest-path
+  (graph,
+  geodesic)
+  distances
+  with
+  Dijkstra’s
+  algorithm</span> </p></td>
+</tr><tr id="TBL-7-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-21-1" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"><span class="ec-lmtt-9">knn_graph</span> </p></td><td class="td11" id="TBL-7-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-21-3" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"><span class="ec-lmr-9">Symmetric</span>
+<!-- l. 20 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math><span class="ec-lmr-9">-nearest-neighbor
+  graph</span> </p></td>
+</tr><tr id="TBL-7-22-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-22-1" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"><span class="ec-lmtt-9">knn_indices</span> </p></td><td class="td11" id="TBL-7-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-22-3" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"><span class="ec-lmr-9">Indices
+  and
+  distances
+  of
+  the
+  k
+  nearest
+  neighbors
+  of
+  every
+  sample
+  (the
+  sample
+  itself
+  excluded)</span> </p></td>
+</tr><tr id="TBL-7-23-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-23-1" style="text-align:left;">
+<!-- l. 22 --><p class="noindent"><span class="ec-lmtt-9">minimum_spanning_tree</span> </p></td><td class="td11" id="TBL-7-23-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-23-3" style="text-align:left;">
+<!-- l. 22 --><p class="noindent"><span class="ec-lmr-9">Euclidean
+  minimal
+  spanning
+  tree
+  (symmetric)
+  of
+  the
+  samples
+  or
+  of
+  a
+  given
+  weighted
+  graph</span> </p></td>
+</tr><tr id="TBL-7-24-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-24-1" style="text-align:left;">
+<!-- l. 23 --><p class="noindent"><span class="ec-lmtt-9">mutual_knn_graph</span> </p></td><td class="td11" id="TBL-7-24-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-24-3" style="text-align:left;">
+<!-- l. 23 --><p class="noindent"><span class="ec-lmr-9">Mutual</span>
+<!-- l. 23 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math><span class="ec-lmr-9">-nearest-neighbor
+  graph:
+  an
+  edge
+  only
+  if
+  each
+  sample
+  is
+  among
+  the
+  other’s
+  neighbors</span> </p></td>
+</tr><tr id="TBL-7-25-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-25-1" style="text-align:left;">
+<!-- l. 24 --><p class="noindent"><span class="ec-lmtt-9">nearest_neighbor_graph</span> </p></td><td class="td11" id="TBL-7-25-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-25-3" style="text-align:left;">
+<!-- l. 24 --><p class="noindent"><span class="ec-lmr-9">Nearest
+  neighbor
+  graph
+  (NNG):
+  every
+  sample
+  is
+  linked
+  to
+  its
+  single
+  nearest
+  neighbor</span> </p></td>
+</tr><tr id="TBL-7-26-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-26-1" style="text-align:left;">
+<!-- l. 25 --><p class="noindent"><span class="ec-lmtt-9">neighborhood_chain</span> </p></td><td class="td11" id="TBL-7-26-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-26-3" style="text-align:left;">
+<!-- l. 25 --><p class="noindent"><span class="ec-lmr-9">Edge
+  counts
+  of
+  NNG,
+  MST,
+  RNG,
+  Gabriel
+  graph
+  and
+  Delaunay
+  triangulation,
+  and
+  whether
+  each
+  is
+  contained
+  in
+  the
+  next
+  (for
+  2-D
+  or
+  3-D
+  data)</span> </p></td>
+</tr><tr id="TBL-7-27-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-27-1" style="text-align:left;">
+<!-- l. 26 --><p class="noindent"><span class="ec-lmtt-9">relative_neighborhood_graph</span> </p></td><td class="td11" id="TBL-7-27-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-27-3" style="text-align:left;">
+<!-- l. 26 --><p class="noindent"><span class="ec-lmr-9">Relative
+  neighborhood
+  graph
+  (Toussaint):</span>
+<!-- l. 26 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></mrow></math>
+<span class="ec-lmr-9">are
+  linked
+  when
+  no
+  third
+  sample
+  is
+  closer
+  to
+  both
+  of
+  them
+  than
+  they
+  are
+  to
+  each
+  ot</span> </p></td>
+</tr><tr id="TBL-7-28-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-28-1" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><span class="ec-lmtt-9">shared_neighbor_counts</span> </p></td><td class="td11" id="TBL-7-28-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-28-3" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><span class="ec-lmr-9">Number
+  of
+  shared</span>
+<!-- l. 27 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math><span class="ec-lmr-9">-nearest
+  neighbors</span>
+<!-- l. 27 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>m</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-rel" stretchy="false">|</mo><msub><mrow><mi>A</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">∩</mo><msub><mrow><mi>A</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-rel" stretchy="false">|</mo></mrow></math>
+<span class="ec-lmr-9">for
+  every
+  pair</span> </p></td>
+</tr><tr id="TBL-7-29-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-29-1" style="text-align:left;">
+<!-- l. 28 --><p class="noindent"><span class="ec-lmtt-9">to_networkx</span> </p></td><td class="td11" id="TBL-7-29-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-29-3" style="text-align:left;">
+<!-- l. 28 --><p class="noindent"><span class="ec-lmr-9">Convert
+  a
+  sparse
+  adjacency
+  matrix
+  to
+  a
+  Graph
+  (edge
+  attribute
+  weight)</span> </p></td>
+</tr><tr id="TBL-7-32-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-32-1" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-7-33-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-33-1" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-7-34-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-34-1" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-7-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-7-11-1" style="text-align:left;"></td></tr><tr id="TBL-7-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-12-1" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-7-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-7-13-1" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 31 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.2   </span></span> <a id="x13-154000A.2"></a><span class="ec-lmtt-9">graphclust.vq</span><span class="ec-lmr-9">: Vector quantization and topology learning</span></h3>
+<!-- l. 32 --><p class="noindent">
+<a id="x13-154001r2"></a></p>
+<!-- l. 33 --><div class="longtable"> <table class="longtable" id="TBL-8"><colgroup id="TBL-8-1g"><col id="TBL-8-1"/><col id="TBL-8-2"/><col id="TBL-8-3"/></colgroup>
+<tr id="TBL-8-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-8-1-1" style="text-align:left;"></td></tr><tr id="TBL-8-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-2-1" style="text-align:left;">
+<!-- l. 33 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-8-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-8-2-3" style="text-align:left;">
+<!-- l. 33 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-8-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-8-3-1" style="text-align:left;"></td></tr><tr id="TBL-8-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-4-1" style="text-align:left;">
+<!-- l. 33 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-8-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-8-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-8-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-8-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-14-1" style="text-align:left;">
+<!-- l. 36 --><p class="noindent"><span class="ec-lmtt-9">BaseTopologyLearner</span> </p></td><td class="td11" id="TBL-8-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class  </span></td><td class="td10" id="TBL-8-14-3" style="text-align:left;">
+<!-- l. 36 --><p class="noindent"><span class="ec-lmr-9">Common
+  interface
+  of
+  the
+  vector
+  quantizers
+  and
+  topology
+  learners</span> </p></td>
+</tr><tr id="TBL-8-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-15-1" style="text-align:left;">
+<!-- l. 37 --><p class="noindent"><span class="ec-lmtt-9">DynamicTopologyRepresentingNetwork</span> </p></td><td class="td11" id="TBL-8-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class  </span></td><td class="td10" id="TBL-8-15-3" style="text-align:left;">
+<!-- l. 37 --><p class="noindent"><span class="ec-lmr-9">Dynamic
+  topology
+  representing
+  network
+  (DTRN;
+  Si,
+  Lin
+  and
+  Vuong
+  2000)</span> </p></td>
+</tr><tr id="TBL-8-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-16-1" style="text-align:left;">
+<!-- l. 38 --><p class="noindent"><span class="ec-lmtt-9">GrowWhenRequired</span> </p></td><td class="td11" id="TBL-8-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class  </span></td><td class="td10" id="TBL-8-16-3" style="text-align:left;">
+<!-- l. 38 --><p class="noindent"><span class="ec-lmr-9">Grow
+  when
+  required
+  network
+  (GWR;
+  Marsland,
+  Shapiro
+  and
+  Nehmzow
+  2002)</span> </p></td>
+</tr><tr id="TBL-8-17-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-17-1" style="text-align:left;">
+<!-- l. 39 --><p class="noindent"><span class="ec-lmtt-9">GrowingNeuralGas</span> </p></td><td class="td11" id="TBL-8-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class  </span></td><td class="td10" id="TBL-8-17-3" style="text-align:left;">
+<!-- l. 39 --><p class="noindent"><span class="ec-lmr-9">Growing
+  neural
+  gas
+  (GNG;
+  Fritzke
+  1995)</span> </p></td>
+</tr><tr id="TBL-8-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-18-1" style="text-align:left;">
+<!-- l. 40 --><p class="noindent"><span class="ec-lmtt-9">LBG</span> </p></td><td class="td11" id="TBL-8-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class  </span></td><td class="td10" id="TBL-8-18-3" style="text-align:left;">
+<!-- l. 40 --><p class="noindent"><span class="ec-lmr-9">Linde–Buzo–Gray
+  vector
+  quantizer:
+  k-means
+  with
+  codebook
+  splitting</span> </p></td>
+</tr><tr id="TBL-8-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-19-1" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"><span class="ec-lmtt-9">NeuralGas</span> </p></td><td class="td11" id="TBL-8-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class  </span></td><td class="td10" id="TBL-8-19-3" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"><span class="ec-lmr-9">Neural
+  gas
+  vector
+  quantization
+  (Martinetz
+  and
+  Schulten
+  1991)</span> </p></td>
+</tr><tr id="TBL-8-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-20-1" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"><span class="ec-lmtt-9">TopologyRepresentingNetwork</span> </p></td><td class="td11" id="TBL-8-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class  </span></td><td class="td10" id="TBL-8-20-3" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"><span class="ec-lmr-9">Topology
+  representing
+  network
+  (TRN;
+  Martinetz
+  and
+  Schulten
+  1994)</span> </p></td>
+</tr><tr id="TBL-8-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-21-1" style="text-align:left;">
+<!-- l. 43 --><p class="noindent"><span class="ec-lmtt-9">WeightedIncrementalNetwork</span> </p></td><td class="td11" id="TBL-8-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class  </span></td><td class="td10" id="TBL-8-21-3" style="text-align:left;">
+<!-- l. 43 --><p class="noindent"><span class="ec-lmr-9">Weighted
+  incremental
+  neural
+  network
+  (WINN;
+  Muhammed
+  2004)</span> </p></td>
+</tr><tr id="TBL-8-24-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-24-1" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-8-25-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-25-1" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-8-26-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-26-1" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-8-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-8-11-1" style="text-align:left;"></td></tr><tr id="TBL-8-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-12-1" style="text-align:left;">
+<!-- l. 35 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-8-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-8-13-1" style="text-align:left;">
+<!-- l. 35 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 46 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.3   </span></span> <a id="x13-155000A.3"></a><span class="ec-lmtt-9">graphclust.cluster</span><span class="ec-lmr-9">: Graph-based clustering</span></h3>
+<!-- l. 47 --><p class="noindent">
+<a id="x13-155001r3"></a></p>
+<!-- l. 48 --><div class="longtable"> <table class="longtable" id="TBL-9"><colgroup id="TBL-9-1g"><col id="TBL-9-1"/><col id="TBL-9-2"/><col id="TBL-9-3"/></colgroup>
+<tr id="TBL-9-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-9-1-1" style="text-align:left;"></td></tr><tr id="TBL-9-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-2-1" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-9-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-9-2-3" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-9-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-9-3-1" style="text-align:left;"></td></tr><tr id="TBL-9-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-4-1" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-9-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-9-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-9-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-9-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-14-1" style="text-align:left;">
+<!-- l. 51 --><p class="noindent"><span class="ec-lmtt-9">DensityPeaks</span> </p></td><td class="td11" id="TBL-9-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-9-14-3" style="text-align:left;">
+<!-- l. 51 --><p class="noindent"><span class="ec-lmr-9">Clustering
+  by
+  fast
+  search
+  and
+  find
+  of
+  density
+  peaks
+  (Rodriguez
+  and
+  Laio
+  2014)</span> </p></td>
+</tr><tr id="TBL-9-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-15-1" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"><span class="ec-lmtt-9">FuzzyNeighborhoodClustering</span> </p></td><td class="td11" id="TBL-9-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-9-15-3" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"><span class="ec-lmr-9">Hierarchical
+  clustering
+  on
+  the
+  fuzzy
+  neighborhood
+  distance</span>
+<!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>s</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></mrow></math></p></td>
+</tr><tr id="TBL-9-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-16-1" style="text-align:left;">
+<!-- l. 53 --><p class="noindent"><span class="ec-lmtt-9">GraphCommunityClustering</span> </p></td><td class="td11" id="TBL-9-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-9-16-3" style="text-align:left;">
+<!-- l. 53 --><p class="noindent"><span class="ec-lmr-9">Community
+  detection
+  on
+  a
+  neighborhood
+  graph
+  (PhenoGraph-style
+  pipeline)</span> </p></td>
+</tr><tr id="TBL-9-17-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-17-1" style="text-align:left;">
+<!-- l. 54 --><p class="noindent"><span class="ec-lmtt-9">HDBSCANStar</span> </p></td><td class="td11" id="TBL-9-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-9-17-3" style="text-align:left;">
+<!-- l. 54 --><p class="noindent"><span class="ec-lmr-9">HDBSCAN*
+  (Campello,
+  Moulavi
+  and
+  Sander
+  2013;
+  2015):
+  density
+  clustering
+  from
+  a
+  spanning
+  tree</span> </p></td>
+</tr><tr id="TBL-9-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-18-1" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"><span class="ec-lmtt-9">HybridMSTGG</span> </p></td><td class="td11" id="TBL-9-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-9-18-3" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"><span class="ec-lmr-9">Hybrid
+  minimal
+  spanning
+  tree
+  –
+  Gath–Geva
+  clustering
+  (Vathy-Fogarassy,
+  Feil
+  and
+  Abonyi
+  2005)</span> </p></td>
+</tr><tr id="TBL-9-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-19-1" style="text-align:left;">
+<!-- l. 56 --><p class="noindent"><span class="ec-lmtt-9">JarvisPatrick</span> </p></td><td class="td11" id="TBL-9-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-9-19-3" style="text-align:left;">
+<!-- l. 56 --><p class="noindent"><span class="ec-lmr-9">Jarvis–Patrick
+  shared
+  nearest
+  neighbor
+  clustering
+  (1973)</span> </p></td>
+</tr><tr id="TBL-9-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-20-1" style="text-align:left;">
+<!-- l. 57 --><p class="noindent"><span class="ec-lmtt-9">MSTClustering</span> </p></td><td class="td11" id="TBL-9-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-9-20-3" style="text-align:left;">
+<!-- l. 57 --><p class="noindent"><span class="ec-lmr-9">Minimal
+  spanning
+  tree
+  clustering
+  with
+  Zahn’s
+  inconsistent-edge
+  criteria</span> </p></td>
+</tr><tr id="TBL-9-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-21-1" style="text-align:left;">
+<!-- l. 58 --><p class="noindent"><span class="ec-lmtt-9">SharedNearestNeighborClustering</span> </p></td><td class="td11" id="TBL-9-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-9-21-3" style="text-align:left;">
+<!-- l. 58 --><p class="noindent"><span class="ec-lmr-9">Shared
+  nearest
+  neighbor
+  density
+  clustering
+  (SNN;
+  Ertöz,
+  Steinbach
+  and
+  Kumar
+  2003)</span> </p></td>
+</tr><tr id="TBL-9-22-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-22-1" style="text-align:left;">
+<!-- l. 59 --><p class="noindent"><span class="ec-lmtt-9">SpectralGraphClustering</span> </p></td><td class="td11" id="TBL-9-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-9-22-3" style="text-align:left;">
+<!-- l. 59 --><p class="noindent"><span class="ec-lmr-9">Normalized
+  spectral
+  clustering
+  (Ng,
+  Jordan
+  and
+  Weiss
+  2002)
+  on
+  a
+  neighborhood
+  graph</span> </p></td>
+</tr><tr id="TBL-9-23-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-23-1" style="text-align:left;">
+<!-- l. 60 --><p class="noindent"><span class="ec-lmtt-9">fuzzy_neighborhood_similarity</span> </p></td><td class="td11" id="TBL-9-23-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-9-23-3" style="text-align:left;">
+<!-- l. 60 --><p class="noindent"><span class="ec-lmr-9">Transitive
+  fuzzy
+  neighborhood
+  similarity
+  (Vathy-Fogarassy,
+  Kiss
+  and
+  Abonyi
+  2007)</span> </p></td>
+</tr><tr id="TBL-9-24-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-24-1" style="text-align:left;">
+<!-- l. 61 --><p class="noindent"><span class="ec-lmtt-9">jaccard_knn_graph</span> </p></td><td class="td11" id="TBL-9-24-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-9-24-3" style="text-align:left;">
+<!-- l. 61 --><p class="noindent"><span class="ec-lmr-9">kNN
+  graph
+  re-weighted
+  by
+  the
+  Jaccard
+  index
+  of
+  the
+  neighbor
+  sets
+  (PhenoGraph-style,
+  Levine
+  et
+  al.
+  2015)</span> </p></td>
+</tr><tr id="TBL-9-27-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-27-1" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-9-28-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-28-1" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-9-29-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-29-1" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-9-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-9-11-1" style="text-align:left;"></td></tr><tr id="TBL-9-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-12-1" style="text-align:left;">
+<!-- l. 50 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-9-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-9-13-1" style="text-align:left;">
+<!-- l. 50 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 64 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.4   </span></span> <a id="x13-156000A.4"></a><span class="ec-lmtt-9">graphclust.fuzzy</span><span class="ec-lmr-9">: Gath–Geva clustering</span></h3>
+<!-- l. 65 --><p class="noindent">
+<a id="x13-156001r4"></a></p>
+<!-- l. 66 --><div class="longtable"> <table class="longtable" id="TBL-10"><colgroup id="TBL-10-1g"><col id="TBL-10-1"/><col id="TBL-10-2"/><col id="TBL-10-3"/></colgroup>
+<tr id="TBL-10-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-10-1-1" style="text-align:left;"></td></tr><tr id="TBL-10-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-10-2-1" style="text-align:left;">
+<!-- l. 66 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-10-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-10-2-3" style="text-align:left;">
+<!-- l. 66 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-10-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-10-3-1" style="text-align:left;"></td></tr><tr id="TBL-10-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-10-4-1" style="text-align:left;">
+<!-- l. 66 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-10-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-10-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-10-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-10-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-10-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-10-14-1" style="text-align:left;">
+<!-- l. 69 --><p class="noindent"><span class="ec-lmtt-9">GathGeva</span> </p></td><td class="td11" id="TBL-10-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-10-14-3" style="text-align:left;">
+<!-- l. 69 --><p class="noindent"><span class="ec-lmr-9">Gath–Geva
+  (fuzzy
+  maximum
+  likelihood
+  estimates)
+  clustering</span> </p></td>
+</tr><tr id="TBL-10-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-10-15-1" style="text-align:left;">
+<!-- l. 70 --><p class="noindent"><span class="ec-lmtt-9">fuzzy_covariances</span> </p></td><td class="td11" id="TBL-10-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-10-15-3" style="text-align:left;">
+<!-- l. 70 --><p class="noindent"><span class="ec-lmr-9">Centers</span>
+<!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub></math>
+<span class="ec-lmr-9">and
+  fuzzy
+  covariance
+  matrices</span> </p></td>
+</tr><tr id="TBL-10-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-10-16-1" style="text-align:left;">
+<!-- l. 71 --><p class="noindent"><span class="ec-lmtt-9">fuzzy_hypervolume</span> </p></td><td class="td11" id="TBL-10-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-10-16-3" style="text-align:left;">
+<!-- l. 71 --><p class="noindent"><span class="ec-lmr-9">Fuzzy
+  hypervolume</span>
+<!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="normal"><mi>FHV</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo><!-- nolimits --></mrow><mrow>
+<mi>i</mi></mrow></msub><msqrt><mrow><mtext class="qopname">det</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><msub><mrow> <mstyle mathvariant="bold"> <mi>F</mi></mstyle> </mrow><mrow><mi>i</mi></mrow></msub></mrow></msqrt></mrow></math>
+<span class="ec-lmr-9">(Gath
+  and
+  Geva
+  1989);
+  smaller
+  is
+  better</span> </p></td>
+</tr><tr id="TBL-10-17-" style="vertical-align:baseline;"><td class="td01" id="TBL-10-17-1" style="text-align:left;">
+<!-- l. 72 --><p class="noindent"><span class="ec-lmtt-9">labels_to_membership</span> </p></td><td class="td11" id="TBL-10-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-10-17-3" style="text-align:left;">
+<!-- l. 72 --><p class="noindent"><span class="ec-lmr-9">Crisp
+  labels
+  to
+  a
+  0/1
+  membership
+  matrix
+  of
+  shape
+  (n_samples,
+  n_clusters)</span> </p></td>
+</tr><tr id="TBL-10-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-10-20-1" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-10-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-10-21-1" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-10-22-" style="vertical-align:baseline;"><td class="td01" id="TBL-10-22-1" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-10-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-10-11-1" style="text-align:left;"></td></tr><tr id="TBL-10-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-10-12-1" style="text-align:left;">
+<!-- l. 68 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-10-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-10-13-1" style="text-align:left;">
+<!-- l. 68 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 75 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.5   </span></span> <a id="x13-157000A.5"></a><span class="ec-lmtt-9">graphclust.validity</span><span class="ec-lmr-9">: Cluster validity</span></h3>
+<!-- l. 76 --><p class="noindent">
+<a id="x13-157001r5"></a></p>
+<!-- l. 77 --><div class="longtable"> <table class="longtable" id="TBL-11"><colgroup id="TBL-11-1g"><col id="TBL-11-1"/><col id="TBL-11-2"/><col id="TBL-11-3"/></colgroup>
+<tr id="TBL-11-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-11-1-1" style="text-align:left;"></td></tr><tr id="TBL-11-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-11-2-1" style="text-align:left;">
+<!-- l. 77 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-11-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-11-2-3" style="text-align:left;">
+<!-- l. 77 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-11-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-11-3-1" style="text-align:left;"></td></tr><tr id="TBL-11-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-11-4-1" style="text-align:left;">
+<!-- l. 77 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-11-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-11-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-11-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-11-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-11-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-11-14-1" style="text-align:left;">
+<!-- l. 80 --><p class="noindent"><span class="ec-lmtt-9">clustering_rate</span> </p></td><td class="td11" id="TBL-11-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-14-3" style="text-align:left;">
+<!-- l. 80 --><p class="noindent"><span class="ec-lmr-9">Fraction
+  of
+  samples
+  in
+  correctly
+  matched
+  clusters
+  (Hungarian
+  matching
+  of
+  the
+  labels)</span> </p></td>
+</tr><tr id="TBL-11-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-11-15-1" style="text-align:left;">
+<!-- l. 81 --><p class="noindent"><span class="ec-lmtt-9">dbcv</span> </p></td><td class="td11" id="TBL-11-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-15-3" style="text-align:left;">
+<!-- l. 81 --><p class="noindent"><span class="ec-lmr-9">Density-based
+  clustering
+  validation
+  (DBCV;
+  Moulavi,
+  Jaskowiak,
+  Campello,
+  Zimek
+  and
+  Sander
+  2014)</span> </p></td>
+</tr><tr id="TBL-11-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-11-16-1" style="text-align:left;">
+<!-- l. 82 --><p class="noindent"><span class="ec-lmtt-9">dunn_mst_index</span> </p></td><td class="td11" id="TBL-11-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-16-3" style="text-align:left;">
+<!-- l. 82 --><p class="noindent"><span class="ec-lmr-9">Dunn-like
+  index
+  with
+  MST
+  diameters:</span>
+<!-- l. 82 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mtext class="qopname"> min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">≠</mo><mi>j</mi></mrow></msub><mi>δ</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>C</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>C</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mi>k</mi></mrow></msub><mstyle mathvariant="normal"><mi>diam</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>C</mi></mrow><mrow><mi>k</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p> </td>
+</tr><tr id="TBL-11-17-" style="vertical-align:baseline;"><td class="td01" id="TBL-11-17-1" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"><span class="ec-lmtt-9">eigengap</span> </p></td><td class="td11" id="TBL-11-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-17-3" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"><span class="ec-lmr-9">Number
+  of
+  clusters
+  suggested
+  by
+  the
+  spectrum
+  of
+  a
+  graph,
+  and
+  the
+  eigenvalues</span> </p></td>
+</tr><tr id="TBL-11-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-11-18-1" style="text-align:left;">
+<!-- l. 84 --><p class="noindent"><span class="ec-lmtt-9">fukuyama_sugeno</span> </p></td><td class="td11" id="TBL-11-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-18-3" style="text-align:left;">
+<!-- l. 84 --><p class="noindent"><span class="ec-lmr-9">Fukuyama–Sugeno
+  index</span>
+<!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo><!-- nolimits --></mrow><mrow>
+<mi>k</mi></mrow></msub><msub><mrow><mo> ∑</mo><!-- nolimits --></mrow><mrow>
+<mi>i</mi></mrow></msub><msubsup><mrow><mi>μ</mi></mrow><mrow><mi mathvariant="italic">ik</mi></mrow><mrow><mi>m</mi></mrow></msubsup><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-rel" stretchy="false">∥</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow>
+<mi>k</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub><msup><mrow><mo class="MathClass-rel" stretchy="false">∥</mo></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-bin" stretchy="false">−</mo><mo class="MathClass-rel" stretchy="false">∥</mo><msub><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow>
+<mi>i</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">−</mo><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mo accent="true">¯</mo></mover><msup><mrow><mo class="MathClass-rel" stretchy="false">∥</mo></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math><span class="ec-lmr-9">;
+  smaller
+  is
+  better</span> </p></td>
+</tr><tr id="TBL-11-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-11-19-1" style="text-align:left;">
+<!-- l. 85 --><p class="noindent"><span class="ec-lmtt-9">fuzzy_hypervolume</span> </p></td><td class="td11" id="TBL-11-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-19-3" style="text-align:left;">
+<!-- l. 85 --><p class="noindent"><span class="ec-lmr-9">Fuzzy
+  hypervolume</span>
+<!-- l. 85 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="normal"><mi>FHV</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo><!-- nolimits --></mrow><mrow>
+<mi>i</mi></mrow></msub><msqrt><mrow><mtext class="qopname">det</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><msub><mrow> <mstyle mathvariant="bold"> <mi>F</mi></mstyle> </mrow><mrow><mi>i</mi></mrow></msub></mrow></msqrt></mrow></math>
+<span class="ec-lmr-9">(Gath
+  and
+  Geva
+  1989);
+  smaller
+  is
+  better</span> </p></td>
+</tr><tr id="TBL-11-22-" style="vertical-align:baseline;"><td class="td01" id="TBL-11-22-1" style="text-align:left;">
+<!-- l. 86 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-11-23-" style="vertical-align:baseline;"><td class="td01" id="TBL-11-23-1" style="text-align:left;">
+<!-- l. 86 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-11-24-" style="vertical-align:baseline;"><td class="td01" id="TBL-11-24-1" style="text-align:left;">
+<!-- l. 86 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-11-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-11-11-1" style="text-align:left;"></td></tr><tr id="TBL-11-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-11-12-1" style="text-align:left;">
+<!-- l. 79 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-11-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-11-13-1" style="text-align:left;">
+<!-- l. 79 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 88 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.6   </span></span> <a id="x13-158000A.6"></a><span class="ec-lmtt-9">graphclust.vat</span><span class="ec-lmr-9">: Visual assessment of cluster tendency</span></h3>
+<!-- l. 89 --><p class="noindent">
+<a id="x13-158001r6"></a></p>
+<!-- l. 90 --><div class="longtable"> <table class="longtable" id="TBL-12"><colgroup id="TBL-12-1g"><col id="TBL-12-1"/><col id="TBL-12-2"/><col id="TBL-12-3"/></colgroup>
+<tr id="TBL-12-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-12-1-1" style="text-align:left;"></td></tr><tr id="TBL-12-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-12-2-1" style="text-align:left;">
+<!-- l. 90 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-12-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-12-2-3" style="text-align:left;">
+<!-- l. 90 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-12-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-12-3-1" style="text-align:left;"></td></tr><tr id="TBL-12-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-12-4-1" style="text-align:left;">
+<!-- l. 90 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-12-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-12-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-12-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-12-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-12-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-12-14-1" style="text-align:left;">
+<!-- l. 93 --><p class="noindent"><span class="ec-lmtt-9">ivat</span> </p></td><td class="td11" id="TBL-12-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-12-14-3" style="text-align:left;">
+<!-- l. 93 --><p class="noindent"><span class="ec-lmr-9">Improved
+  VAT
+  image:
+  minimax
+  (largest
+  MST
+  edge
+  on
+  the
+  path)
+  distances
+  in
+  VAT
+  order</span> </p></td>
+</tr><tr id="TBL-12-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-12-15-1" style="text-align:left;">
+<!-- l. 94 --><p class="noindent"><span class="ec-lmtt-9">vat</span> </p></td><td class="td11" id="TBL-12-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-12-15-3" style="text-align:left;">
+<!-- l. 94 --><p class="noindent"><span class="ec-lmr-9">Reordered
+  dissimilarity
+  image
+  and
+  the
+  permutation</span> </p></td>
+</tr><tr id="TBL-12-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-12-16-1" style="text-align:left;">
+<!-- l. 95 --><p class="noindent"><span class="ec-lmtt-9">vat_order</span> </p></td><td class="td11" id="TBL-12-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-12-16-3" style="text-align:left;">
+<!-- l. 95 --><p class="noindent"><span class="ec-lmr-9">VAT
+  ordering
+  (Prim’s
+  order
+  starting
+  from
+  an
+  end
+  point
+  of
+  the
+  largest
+  dissimilarity)
+  and
+  the
+  MST
+  edge
+  weight
+  by
+  which
+  every
+  sample
+  was
+  attached
+  (0
+  for
+  the
+  first)</span> </p></td>
+</tr><tr id="TBL-12-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-12-19-1" style="text-align:left;">
+<!-- l. 96 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-12-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-12-20-1" style="text-align:left;">
+<!-- l. 96 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-12-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-12-21-1" style="text-align:left;">
+<!-- l. 96 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-12-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-12-11-1" style="text-align:left;"></td></tr><tr id="TBL-12-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-12-12-1" style="text-align:left;">
+<!-- l. 92 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-12-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-12-13-1" style="text-align:left;">
+<!-- l. 92 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 98 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.7   </span></span> <a id="x13-159000A.7"></a><span class="ec-lmtt-9">graphclust.manifold</span><span class="ec-lmr-9">: Mappings</span></h3>
+<!-- l. 99 --><p class="noindent">
+<a id="x13-159001r7"></a></p>
+<!-- l. 100 --><div class="longtable"> <table class="longtable" id="TBL-13"><colgroup id="TBL-13-1g"><col id="TBL-13-1"/><col id="TBL-13-2"/><col id="TBL-13-3"/></colgroup>
+<tr id="TBL-13-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-13-1-1" style="text-align:left;"></td></tr><tr id="TBL-13-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-2-1" style="text-align:left;">
+<!-- l. 100 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-13-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-13-2-3" style="text-align:left;">
+<!-- l. 100 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-13-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-13-3-1" style="text-align:left;"></td></tr><tr id="TBL-13-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-4-1" style="text-align:left;">
+<!-- l. 100 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-13-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-13-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-13-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-13-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-14-1" style="text-align:left;">
+<!-- l. 103 --><p class="noindent"><span class="ec-lmtt-9">CurvilinearComponentAnalysis</span> </p></td><td class="td11" id="TBL-13-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-14-3" style="text-align:left;">
+<!-- l. 103 --><p class="noindent"><span class="ec-lmr-9">Curvilinear
+  component
+  analysis
+  (CCA;
+  Demartines
+  and
+  Hérault
+  1997)
+  and
+  curvilinear
+  distance
+  analysis
+  (CDA)</span> </p></td>
+</tr><tr id="TBL-13-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-15-1" style="text-align:left;">
+<!-- l. 104 --><p class="noindent"><span class="ec-lmtt-9">DiffusionMap</span> </p></td><td class="td11" id="TBL-13-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-15-3" style="text-align:left;">
+<!-- l. 104 --><p class="noindent"><span class="ec-lmr-9">Diffusion
+  maps
+  (Coifman
+  and
+  Lafon
+  2006)</span> </p></td>
+</tr><tr id="TBL-13-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-16-1" style="text-align:left;">
+<!-- l. 105 --><p class="noindent"><span class="ec-lmtt-9">GeodesicNLPNG</span> </p></td><td class="td11" id="TBL-13-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-16-3" style="text-align:left;">
+<!-- l. 105 --><p class="noindent"><span class="ec-lmr-9">Geodesic
+  nonlinear
+  projection
+  neural
+  gas
+  (GNLP-NG;
+  Estévez,
+  Chong,
+  Held
+  and
+  Pérez
+  2006)</span> </p></td>
+</tr><tr id="TBL-13-17-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-17-1" style="text-align:left;">
+<!-- l. 106 --><p class="noindent"><span class="ec-lmtt-9">IncrementalGridGrowing</span> </p></td><td class="td11" id="TBL-13-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-17-3" style="text-align:left;">
+<!-- l. 106 --><p class="noindent"><span class="ec-lmr-9">Incremental
+  grid
+  growing
+  (Blackmore
+  and
+  Miikkulainen
+  1993)</span> </p></td>
+</tr><tr id="TBL-13-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-18-1" style="text-align:left;">
+<!-- l. 107 --><p class="noindent"><span class="ec-lmtt-9">Isomap</span> </p></td><td class="td11" id="TBL-13-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-18-3" style="text-align:left;">
+<!-- l. 107 --><p class="noindent"><span class="ec-lmr-9">Isomap
+  (Tenenbaum,
+  de
+  Silva
+  and
+  Langford
+  2000)</span> </p></td>
+</tr><tr id="TBL-13-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-19-1" style="text-align:left;">
+<!-- l. 108 --><p class="noindent"><span class="ec-lmtt-9">Isotop</span> </p></td><td class="td11" id="TBL-13-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-19-3" style="text-align:left;">
+<!-- l. 108 --><p class="noindent"><span class="ec-lmr-9">Isotop
+  (Lee
+  and
+  Verleysen
+  2002,
+  2004)</span> </p></td>
+</tr><tr id="TBL-13-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-20-1" style="text-align:left;">
+<!-- l. 109 --><p class="noindent"><span class="ec-lmtt-9">LaplacianEigenmap</span> </p></td><td class="td11" id="TBL-13-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-20-3" style="text-align:left;">
+<!-- l. 109 --><p class="noindent"><span class="ec-lmr-9">Laplacian
+  eigenmaps
+  (Belkin
+  and
+  Niyogi
+  2003)</span> </p></td>
+</tr><tr id="TBL-13-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-21-1" style="text-align:left;">
+<!-- l. 110 --><p class="noindent"><span class="ec-lmtt-9">LocalityPreservingProjection</span> </p></td><td class="td11" id="TBL-13-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-21-3" style="text-align:left;">
+<!-- l. 110 --><p class="noindent"><span class="ec-lmr-9">Locality
+  preserving
+  projections
+  (He
+  and
+  Niyogi
+  2003):
+  a
+  </span><span class="ec-lmri-9">linear
+  </span><span class="ec-lmr-9">map
+  that
+  keeps
+  neighbors
+  close</span> </p></td>
+</tr><tr id="TBL-13-22-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-22-1" style="text-align:left;">
+<!-- l. 111 --><p class="noindent"><span class="ec-lmtt-9">MetricMDS</span> </p></td><td class="td11" id="TBL-13-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-22-3" style="text-align:left;">
+<!-- l. 111 --><p class="noindent"><span class="ec-lmr-9">Metric
+  multidimensional
+  scaling</span> </p></td>
+</tr><tr id="TBL-13-23-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-23-1" style="text-align:left;">
+<!-- l. 112 --><p class="noindent"><span class="ec-lmtt-9">NonMetricMDS</span> </p></td><td class="td11" id="TBL-13-23-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-23-3" style="text-align:left;">
+<!-- l. 112 --><p class="noindent"><span class="ec-lmr-9">Non-metric
+  (ordinal)
+  MDS
+  (Kruskal
+  1964):
+  preserves
+  the
+  rank
+  order
+  of
+  the
+  dissimilarities</span> </p></td>
+</tr><tr id="TBL-13-24-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-24-1" style="text-align:left;">
+<!-- l. 113 --><p class="noindent"><span class="ec-lmtt-9">OnlineVisualizationNG</span> </p></td><td class="td11" id="TBL-13-24-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-24-3" style="text-align:left;">
+<!-- l. 113 --><p class="noindent"><span class="ec-lmr-9">Online
+  visualization
+  neural
+  gas
+  (OVI-NG;
+  Estévez
+  and
+  Figueroa
+  2006)</span> </p></td>
+</tr><tr id="TBL-13-25-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-25-1" style="text-align:left;">
+<!-- l. 114 --><p class="noindent"><span class="ec-lmtt-9">SammonMapping</span> </p></td><td class="td11" id="TBL-13-25-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-25-3" style="text-align:left;">
+<!-- l. 114 --><p class="noindent"><span class="ec-lmr-9">Sammon’s
+  nonlinear
+  mapping
+  (1969)</span> </p></td>
+</tr><tr id="TBL-13-26-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-26-1" style="text-align:left;">
+<!-- l. 115 --><p class="noindent"><span class="ec-lmtt-9">SelfOrganizingMap</span> </p></td><td class="td11" id="TBL-13-26-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-26-3" style="text-align:left;">
+<!-- l. 115 --><p class="noindent"><span class="ec-lmr-9">Kohonen’s
+  self-organizing
+  map
+  (batch
+  training)</span> </p></td>
+</tr><tr id="TBL-13-27-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-27-1" style="text-align:left;">
+<!-- l. 116 --><p class="noindent"><span class="ec-lmtt-9">TRNMap</span> </p></td><td class="td11" id="TBL-13-27-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-27-3" style="text-align:left;">
+<!-- l. 116 --><p class="noindent"><span class="ec-lmr-9">Topology
+  representing
+  network
+  map
+  (Vathy-Fogarassy,
+  Kiss
+  and
+  Abonyi
+  2008)</span> </p></td>
+</tr><tr id="TBL-13-28-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-28-1" style="text-align:left;">
+<!-- l. 117 --><p class="noindent"><span class="ec-lmtt-9">UMAPEmbedding</span> </p></td><td class="td11" id="TBL-13-28-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-28-3" style="text-align:left;">
+<!-- l. 117 --><p class="noindent"><span class="ec-lmr-9">Uniform
+  manifold
+  approximation
+  and
+  projection
+  (UMAP;
+  McInnes,
+  Healy
+  and
+  Melville
+  2018),
+  NumPy
+  implementation</span> </p></td>
+</tr><tr id="TBL-13-29-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-29-1" style="text-align:left;">
+<!-- l. 118 --><p class="noindent"><span class="ec-lmtt-9">classical_mds</span> </p></td><td class="td11" id="TBL-13-29-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-13-29-3" style="text-align:left;">
+<!-- l. 118 --><p class="noindent"><span class="ec-lmr-9">Classical
+  (Torgerson)
+  MDS
+  of
+  a
+  distance
+  matrix</span> </p></td>
+</tr><tr id="TBL-13-30-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-30-1" style="text-align:left;">
+<!-- l. 119 --><p class="noindent"><span class="ec-lmtt-9">tsne</span> </p></td><td class="td11" id="TBL-13-30-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-13-30-3" style="text-align:left;">
+<!-- l. 119 --><p class="noindent"><span class="ec-lmr-9">t-distributed
+  stochastic
+  neighbor
+  embedding
+  (van
+  der
+  Maaten
+  and
+  Hinton
+  2008)
+  via
+  scikit-learn</span> </p></td>
+</tr><tr id="TBL-13-33-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-33-1" style="text-align:left;">
+<!-- l. 120 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-13-34-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-34-1" style="text-align:left;">
+<!-- l. 120 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-13-35-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-35-1" style="text-align:left;">
+<!-- l. 120 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-13-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-13-11-1" style="text-align:left;"></td></tr><tr id="TBL-13-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-12-1" style="text-align:left;">
+<!-- l. 102 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-13-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-13-13-1" style="text-align:left;">
+<!-- l. 102 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 122 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.8   </span></span> <a id="x13-160000A.8"></a><span class="ec-lmtt-9">graphclust.metrics</span><span class="ec-lmr-9">: Quality of maps</span></h3>
+<!-- l. 123 --><p class="noindent">
+<a id="x13-160001r8"></a></p>
+<!-- l. 124 --><div class="longtable"> <table class="longtable" id="TBL-14"><colgroup id="TBL-14-1g"><col id="TBL-14-1"/><col id="TBL-14-2"/><col id="TBL-14-3"/></colgroup>
+<tr id="TBL-14-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-14-1-1" style="text-align:left;"></td></tr><tr id="TBL-14-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-2-1" style="text-align:left;">
+<!-- l. 124 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-14-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-14-2-3" style="text-align:left;">
+<!-- l. 124 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-14-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-14-3-1" style="text-align:left;"></td></tr><tr id="TBL-14-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-4-1" style="text-align:left;">
+<!-- l. 124 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-14-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-14-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-14-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-14-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-14-1" style="text-align:left;">
+<!-- l. 127 --><p class="noindent"><span class="ec-lmtt-9">auc_rnx</span> </p></td><td class="td11" id="TBL-14-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-14-3" style="text-align:left;">
+<!-- l. 127 --><p class="noindent"><span class="ec-lmr-9">Area
+  under
+  the</span>
+<!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>R</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-9">curve
+  with
+  logarithmic
+  K
+  axis,</span>
+<!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo><!-- nolimits --></mrow><mrow>
+<mi>K</mi></mrow></msub><msub><mrow><mi>R</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mi>K</mi><mspace class="thinspace" width="0.17em"></mspace><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mo>∑</mo><!-- nolimits --></mrow><mrow>
+<mi>K</mi></mrow></msub><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mi>K</mi></mrow></math></p></td>
+</tr><tr id="TBL-14-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-15-1" style="text-align:left;">
+<!-- l. 128 --><p class="noindent"><span class="ec-lmtt-9">coranking_matrix</span> </p></td><td class="td11" id="TBL-14-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-15-3" style="text-align:left;">
+<!-- l. 128 --><p class="noindent"><span class="ec-lmr-9">Co-ranking
+  matrix</span>
+<!-- l. 128 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>Q</mi></mstyle></math>
+<span class="ec-lmr-9">(Lee
+  and
+  Verleysen
+  2009)</span> </p></td>
+</tr><tr id="TBL-14-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-16-1" style="text-align:left;">
+<!-- l. 129 --><p class="noindent"><span class="ec-lmtt-9">lcmc_curve</span> </p></td><td class="td11" id="TBL-14-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-16-3" style="text-align:left;">
+<!-- l. 129 --><p class="noindent"><span class="ec-lmr-9">Local
+  continuity
+  meta-criterion</span>
+<!-- l. 129 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="normal"><mi>LCMC</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>Q</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">−</mo><mi>K</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>N</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-9">(Chen
+  and
+  Buja
+  2009)</span> </p></td>
+</tr><tr id="TBL-14-17-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-17-1" style="text-align:left;">
+<!-- l. 130 --><p class="noindent"><span class="ec-lmtt-9">mapping_quality</span> </p></td><td class="td11" id="TBL-14-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-17-3" style="text-align:left;">
+<!-- l. 130 --><p class="noindent"><span class="ec-lmr-9">All
+  distance-
+  and
+  neighborhood-preservation
+  measures
+  of
+  a
+  map
+  in
+  one
+  dictionary</span> </p></td>
+</tr><tr id="TBL-14-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-18-1" style="text-align:left;">
+<!-- l. 131 --><p class="noindent"><span class="ec-lmtt-9">mds_stress</span> </p></td><td class="td11" id="TBL-14-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-18-3" style="text-align:left;">
+<!-- l. 131 --><p class="noindent"><span class="ec-lmr-9">Normalized
+  metric
+  MDS
+  stress</span>
+<!-- l. 131 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo><!-- nolimits --></mrow><mrow>
+<mi>i</mi><mo class="MathClass-rel" stretchy="false">&lt;</mo><mi>j</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>d</mi></mrow><mrow>
+<mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mo>∑</mo><!-- nolimits --></mrow><mrow>
+<mi>i</mi><mo class="MathClass-rel" stretchy="false">&lt;</mo><mi>j</mi></mrow></msub><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo><mn>2</mn></mrow></msubsup></mrow></math></p></td>
+</tr><tr id="TBL-14-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-19-1" style="text-align:left;">
+<!-- l. 132 --><p class="noindent"><span class="ec-lmtt-9">qnx_curve</span> </p></td><td class="td11" id="TBL-14-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-19-3" style="text-align:left;">
+<!-- l. 132 --><p class="noindent"><!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>Q</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mi mathvariant="italic">KN</mi></mrow></mfrac><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo><!-- nolimits --></mrow><mrow>
+<mi>h</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>l</mi><mo class="MathClass-rel" stretchy="false">≤</mo><mi>K</mi></mrow></msub><msub><mrow><mi>Q</mi></mrow><mrow><mi mathvariant="italic">hl</mi></mrow></msub></mrow></math><span class="ec-lmr-9">,
+  the
+  average
+  overlap
+  of
+  the
+  K-ary
+  neighborhoods,</span>
+<!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-punc" stretchy="false">.</mo><mo class="MathClass-punc" stretchy="false">.</mo><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn></mrow></math></p></td>
+</tr><tr id="TBL-14-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-20-1" style="text-align:left;">
+<!-- l. 133 --><p class="noindent"><span class="ec-lmtt-9">residual_variance</span> </p></td><td class="td11" id="TBL-14-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-20-3" style="text-align:left;">
+<!-- l. 133 --><p class="noindent"><span class="ec-lmr-9">Residual
+  variance</span>
+<!-- l. 133 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><msubsup><mrow><mstyle mathvariant="bold"><mi>D</mi></mstyle></mrow><mrow>
+<mi>X</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mstyle mathvariant="bold"><mi>D</mi></mstyle></mrow><mrow>
+<mi>Y</mi> </mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-9">(Tenenbaum
+  et
+  al.
+  2000)</span> </p></td>
+</tr><tr id="TBL-14-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-21-1" style="text-align:left;">
+<!-- l. 134 --><p class="noindent"><span class="ec-lmtt-9">rnx_curve</span> </p></td><td class="td11" id="TBL-14-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-21-3" style="text-align:left;">
+<!-- l. 134 --><p class="noindent"><!-- l. 134 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>R</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>N</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><msub><mrow><mi>Q</mi></mrow><mrow><mi mathvariant="italic">NX</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">−</mo><mi>K</mi></mrow>
+<mrow><mi>N</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-bin" stretchy="false">−</mo><mi>K</mi></mrow></mfrac> </mrow></math><span class="ec-lmr-9">:
+  neighborhood
+  preservation
+  rescaled
+  so
+  that
+  a
+  random
+  map
+  scores
+  0</span> </p></td>
+</tr><tr id="TBL-14-22-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-22-1" style="text-align:left;">
+<!-- l. 135 --><p class="noindent"><span class="ec-lmtt-9">sammon_stress</span> </p></td><td class="td11" id="TBL-14-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-22-3" style="text-align:left;">
+<!-- l. 135 --><p class="noindent"><span class="ec-lmr-9">Sammon
+  stress</span>
+<!-- l. 135 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>E</mi></mrow><mrow><mi>S</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo><!-- nolimits --></mrow><mrow>
+<mi>i</mi><mo class="MathClass-rel" stretchy="false">&lt;</mo><mi>j</mi></mrow></msub><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup></mrow></mfrac><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo><!-- nolimits --></mrow><mrow>
+<mi>i</mi><mo class="MathClass-rel" stretchy="false">&lt;</mo><mi>j</mi></mrow></msub><mfrac><mrow><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow>
+<mrow><msubsup><mrow><mi>d</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup></mrow></mfrac> </mrow></math> </p> </td>
+</tr><tr id="TBL-14-23-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-23-1" style="text-align:left;">
+<!-- l. 136 --><p class="noindent"><span class="ec-lmtt-9">topographic_error</span> </p></td><td class="td11" id="TBL-14-23-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-23-3" style="text-align:left;">
+<!-- l. 136 --><p class="noindent"><span class="ec-lmr-9">Share
+  of
+  samples
+  whose
+  two
+  nearest
+  nodes
+  are
+  not
+  adjacent
+  in
+  the
+  map
+  graph
+  (Kiviluoto
+  1996)</span> </p></td>
+</tr><tr id="TBL-14-24-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-24-1" style="text-align:left;">
+<!-- l. 137 --><p class="noindent"><span class="ec-lmtt-9">topographic_product</span> </p></td><td class="td11" id="TBL-14-24-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-24-3" style="text-align:left;">
+<!-- l. 137 --><p class="noindent"><span class="ec-lmr-9">Topographic
+  product
+  of
+  Bauer
+  and
+  Pawelzik
+  (1992)
+  between
+  node
+  vectors
+  and
+  their
+  map
+  positions</span> </p></td>
+</tr><tr id="TBL-14-25-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-25-1" style="text-align:left;">
+<!-- l. 138 --><p class="noindent"><span class="ec-lmtt-9">trustworthiness_continuity</span> </p></td><td class="td11" id="TBL-14-25-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-25-3" style="text-align:left;">
+<!-- l. 138 --><p class="noindent"><span class="ec-lmr-9">Trustworthiness</span>
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>M</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-9">and
+  continuity</span>
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>M</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-9">(Venna
+  and
+  Kaski
+  2001)</span> </p></td>
+</tr><tr id="TBL-14-28-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-28-1" style="text-align:left;">
+<!-- l. 139 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-14-29-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-29-1" style="text-align:left;">
+<!-- l. 139 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-14-30-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-30-1" style="text-align:left;">
+<!-- l. 139 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-14-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-14-11-1" style="text-align:left;"></td></tr><tr id="TBL-14-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-12-1" style="text-align:left;">
+<!-- l. 126 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-14-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-14-13-1" style="text-align:left;">
+<!-- l. 126 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 141 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.9   </span></span> <a id="x13-161000A.9"></a><span class="ec-lmtt-9">graphclust.datasets</span><span class="ec-lmr-9">: Data sets</span></h3>
+<!-- l. 142 --><p class="noindent">
+<a id="x13-161001r9"></a></p>
+<!-- l. 143 --><div class="longtable"> <table class="longtable" id="TBL-15"><colgroup id="TBL-15-1g"><col id="TBL-15-1"/><col id="TBL-15-2"/><col id="TBL-15-3"/></colgroup>
+<tr id="TBL-15-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-15-1-1" style="text-align:left;"></td></tr><tr id="TBL-15-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-2-1" style="text-align:left;">
+<!-- l. 143 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-15-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-15-2-3" style="text-align:left;">
+<!-- l. 143 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-15-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-15-3-1" style="text-align:left;"></td></tr><tr id="TBL-15-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-4-1" style="text-align:left;">
+<!-- l. 143 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-15-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-15-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-15-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-15-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-14-1" style="text-align:left;">
+<!-- l. 146 --><p class="noindent"><span class="ec-lmtt-9">load_boxlinecircle</span> </p></td><td class="td11" id="TBL-15-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-14-3" style="text-align:left;">
+<!-- l. 146 --><p class="noindent"><span class="ec-lmr-9">The
+  original
+  ’boxlinecircle’
+  data
+  of
+  Vathy-Fogarassy
+  and
+  Abonyi
+  (</span><!-- l. 146 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7100</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>3</mn></mrow></math><span class="ec-lmr-9">;
+  no
+  labels)</span> </p></td>
+</tr><tr id="TBL-15-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-15-1" style="text-align:left;">
+<!-- l. 147 --><p class="noindent"><span class="ec-lmtt-9">load_breast_cancer</span> </p></td><td class="td11" id="TBL-15-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-15-3" style="text-align:left;">
+<!-- l. 147 --><p class="noindent"><span class="ec-lmr-9">Wisconsin
+  diagnostic
+  breast
+  cancer
+  data
+  (</span><!-- l. 147 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>569</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>30</mn></mrow></math><span class="ec-lmr-9">,
+  2
+  classes)
+  as
+  shipped
+  with
+  scikit-learn</span> </p></td>
+</tr><tr id="TBL-15-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-16-1" style="text-align:left;">
+<!-- l. 148 --><p class="noindent"><span class="ec-lmtt-9">load_digits</span> </p></td><td class="td11" id="TBL-15-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-16-3" style="text-align:left;">
+<!-- l. 148 --><p class="noindent"><span class="ec-lmr-9">Handwritten
+  digits
+  (</span><!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1797</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>64</mn></mrow></math><span class="ec-lmr-9">,
+  10
+  classes),
+  a
+  stand-in
+  for
+  the
+  Semeion
+  digits
+  of
+  the
+  book</span> </p></td>
+</tr><tr id="TBL-15-17-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-17-1" style="text-align:left;">
+<!-- l. 149 --><p class="noindent"><span class="ec-lmtt-9">load_iris</span> </p></td><td class="td11" id="TBL-15-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-17-3" style="text-align:left;">
+<!-- l. 149 --><p class="noindent"><span class="ec-lmr-9">Iris
+  flowers
+  (</span><!-- l. 149 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>150</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>4</mn></mrow></math><span class="ec-lmr-9">,
+  3
+  classes)</span> </p></td>
+</tr><tr id="TBL-15-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-18-1" style="text-align:left;">
+<!-- l. 150 --><p class="noindent"><span class="ec-lmtt-9">load_wine</span> </p></td><td class="td11" id="TBL-15-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-18-3" style="text-align:left;">
+<!-- l. 150 --><p class="noindent"><span class="ec-lmr-9">Wine
+  recognition
+  data
+  (</span><!-- l. 150 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>178</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>13</mn></mrow></math><span class="ec-lmr-9">,
+  3
+  cultivars)</span> </p></td>
+</tr><tr id="TBL-15-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-19-1" style="text-align:left;">
+<!-- l. 151 --><p class="noindent"><span class="ec-lmtt-9">make_boxlinecircle</span> </p></td><td class="td11" id="TBL-15-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-19-3" style="text-align:left;">
+<!-- l. 151 --><p class="noindent"><span class="ec-lmr-9">A
+  noisy
+  cube,
+  a
+  bent
+  line
+  and
+  a
+  circle
+  in
+  3-D
+  (shapes
+  of
+  dimension
+  3,
+  1
+  and
+  1)</span> </p></td>
+</tr><tr id="TBL-15-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-20-1" style="text-align:left;">
+<!-- l. 152 --><p class="noindent"><span class="ec-lmtt-9">make_chainlink</span> </p></td><td class="td11" id="TBL-15-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-20-3" style="text-align:left;">
+<!-- l. 152 --><p class="noindent"><span class="ec-lmr-9">ChainLink
+  data:
+  75
+  points
+  in
+  2-D
+  –
+  three
+  compact
+  clusters,
+  two
+  of
+  which
+  are
+  joined
+  by
+  a
+  chain
+  of
+  points</span> </p></td>
+</tr><tr id="TBL-15-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-21-1" style="text-align:left;">
+<!-- l. 153 --><p class="noindent"><span class="ec-lmtt-9">make_curves</span> </p></td><td class="td11" id="TBL-15-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-21-3" style="text-align:left;">
+<!-- l. 153 --><p class="noindent"><span class="ec-lmr-9">Curves
+  data:
+  267
+  points
+  in
+  2-D
+  forming
+  four
+  curved
+  clusters
+  of
+  different
+  size
+  that
+  nearly
+  touch</span> </p></td>
+</tr><tr id="TBL-15-22-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-22-1" style="text-align:left;">
+<!-- l. 154 --><p class="noindent"><span class="ec-lmtt-9">make_s_curve</span> </p></td><td class="td11" id="TBL-15-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-22-3" style="text-align:left;">
+<!-- l. 154 --><p class="noindent"><span class="ec-lmr-9">S-curve
+  manifold
+  (scikit-learn
+  generator);
+  y
+  is
+  the
+  position
+  along
+  the
+  curve</span> </p></td>
+</tr><tr id="TBL-15-23-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-23-1" style="text-align:left;">
+<!-- l. 155 --><p class="noindent"><span class="ec-lmtt-9">make_swiss_roll</span> </p></td><td class="td11" id="TBL-15-23-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-23-3" style="text-align:left;">
+<!-- l. 155 --><p class="noindent"><span class="ec-lmr-9">Swiss
+  roll
+  manifold
+  (scikit-learn
+  generator);
+  y
+  is
+  the
+  position
+  along
+  the
+  roll</span> </p></td>
+</tr><tr id="TBL-15-24-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-24-1" style="text-align:left;">
+<!-- l. 156 --><p class="noindent"><span class="ec-lmtt-9">make_variety</span> </p></td><td class="td11" id="TBL-15-24-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-24-3" style="text-align:left;">
+<!-- l. 156 --><p class="noindent"><span class="ec-lmr-9">Variety
+  data:
+  100
+  points
+  in
+  2-D,
+  clusters
+  of
+  22
+  (dense,
+  round),
+  26
+  (elongated)
+  and
+  51
+  (sparse)
+  points
+  and
+  one
+  outlier</span> </p></td>
+</tr><tr id="TBL-15-25-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-25-1" style="text-align:left;">
+<!-- l. 157 --><p class="noindent"><span class="ec-lmtt-9">minmax_scale</span> </p></td><td class="td11" id="TBL-15-25-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-25-3" style="text-align:left;">
+<!-- l. 157 --><p class="noindent"><span class="ec-lmr-9">Scale
+  every
+  feature
+  to
+  [0,
+  1]
+  (constant
+  features
+  become
+  0)</span> </p></td>
+</tr><tr id="TBL-15-28-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-28-1" style="text-align:left;">
+<!-- l. 158 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-15-29-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-29-1" style="text-align:left;">
+<!-- l. 158 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-15-30-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-30-1" style="text-align:left;">
+<!-- l. 158 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-15-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-15-11-1" style="text-align:left;"></td></tr><tr id="TBL-15-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-12-1" style="text-align:left;">
+<!-- l. 145 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-15-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-15-13-1" style="text-align:left;">
+<!-- l. 145 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 160 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.10   </span></span> <a id="x13-162000A.10"></a><span class="ec-lmtt-9">graphclust.plotting</span><span class="ec-lmr-9">: Plotting helpers</span></h3>
+<!-- l. 161 --><p class="noindent">
+<a id="x13-162001r10"></a></p>
+<!-- l. 162 --><div class="longtable"> <table class="longtable" id="TBL-16"><colgroup id="TBL-16-1g"><col id="TBL-16-1"/><col id="TBL-16-2"/><col id="TBL-16-3"/></colgroup>
+<tr id="TBL-16-1-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-16-1-1" style="text-align:left;"></td></tr><tr id="TBL-16-2-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-2-1" style="text-align:left;">
+<!-- l. 162 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-16-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-16-2-3" style="text-align:left;">
+<!-- l. 162 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-16-3-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-16-3-1" style="text-align:left;"></td></tr><tr id="TBL-16-4-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-4-1" style="text-align:left;">
+<!-- l. 162 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-16-5-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-16-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-16-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-16-14-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-14-1" style="text-align:left;">
+<!-- l. 165 --><p class="noindent"><span class="ec-lmtt-9">PALETTE</span> </p></td><td class="td11" id="TBL-16-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">constant  </span></td><td class="td10" id="TBL-16-14-3" style="text-align:left;">
+<!-- l. 165 --><p class="noindent"><span class="ec-lmr-9">Okabe–Ito
+  categorical
+  palette
+  used
+  by
+  all
+  figures</span> </p></td>
+</tr><tr id="TBL-16-15-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-15-1" style="text-align:left;">
+<!-- l. 166 --><p class="noindent"><span class="ec-lmtt-9">plot_component_planes</span> </p></td><td class="td11" id="TBL-16-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-15-3" style="text-align:left;">
+<!-- l. 166 --><p class="noindent"><span class="ec-lmr-9">Component
+  planes:
+  the
+  map
+  once
+  per
+  feature,
+  nodes
+  shaded
+  by
+  that
+  feature
+  of
+  their
+  codebook
+  vector</span> </p></td>
+</tr><tr id="TBL-16-16-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-16-1" style="text-align:left;">
+<!-- l. 167 --><p class="noindent"><span class="ec-lmtt-9">plot_decision_graph</span> </p></td><td class="td11" id="TBL-16-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-16-3" style="text-align:left;">
+<!-- l. 167 --><p class="noindent"><span class="ec-lmr-9">Density
+  peaks
+  decision
+  graph
+  (local
+  density
+  against
+  distance
+  to
+  a
+  denser
+  sample)</span> </p></td>
+</tr><tr id="TBL-16-17-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-17-1" style="text-align:left;">
+<!-- l. 168 --><p class="noindent"><span class="ec-lmtt-9">plot_dendrogram</span> </p></td><td class="td11" id="TBL-16-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-17-3" style="text-align:left;">
+<!-- l. 168 --><p class="noindent"><span class="ec-lmr-9">SciPy
+  dendrogram
+  of
+  a
+  linkage
+  matrix
+  with
+  an
+  optional
+  cut
+  line</span> </p></td>
+</tr><tr id="TBL-16-18-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-18-1" style="text-align:left;">
+<!-- l. 169 --><p class="noindent"><span class="ec-lmtt-9">plot_embedding</span> </p></td><td class="td11" id="TBL-16-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-18-3" style="text-align:left;">
+<!-- l. 169 --><p class="noindent"><span class="ec-lmr-9">Scatter
+  plot
+  of
+  a
+  2-D
+  embedding
+  colored
+  by
+  labels
+  (or
+  by
+  a
+  continuous
+  value)</span> </p></td>
+</tr><tr id="TBL-16-19-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-19-1" style="text-align:left;">
+<!-- l. 170 --><p class="noindent"><span class="ec-lmtt-9">plot_graph</span> </p></td><td class="td11" id="TBL-16-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-19-3" style="text-align:left;">
+<!-- l. 170 --><p class="noindent"><span class="ec-lmr-9">Draw
+  a
+  graph
+  whose
+  nodes
+  have
+  2-D
+  or
+  3-D
+  positions;
+  optional
+  data
+  cloud
+  X
+  in
+  the
+  background</span> </p></td>
+</tr><tr id="TBL-16-20-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-20-1" style="text-align:left;">
+<!-- l. 171 --><p class="noindent"><span class="ec-lmtt-9">plot_partition</span> </p></td><td class="td11" id="TBL-16-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-20-3" style="text-align:left;">
+<!-- l. 171 --><p class="noindent"><span class="ec-lmr-9">Scatter
+  plot
+  of
+  2-D
+  (or
+  3-D)
+  data
+  colored
+  by
+  cluster
+  label
+  (noise
+  -1
+  in
+  gray)</span> </p></td>
+</tr><tr id="TBL-16-21-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-21-1" style="text-align:left;">
+<!-- l. 172 --><p class="noindent"><span class="ec-lmtt-9">plot_quality_curves</span> </p></td><td class="td11" id="TBL-16-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-21-3" style="text-align:left;">
+<!-- l. 172 --><p class="noindent"><span class="ec-lmr-9">Plot
+  several
+  quality
+  curves
+  (e.g.
+  trustworthiness
+  against
+  k)
+  given
+  as
+  {name:
+  values}</span> </p></td>
+</tr><tr id="TBL-16-22-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-22-1" style="text-align:left;">
+<!-- l. 173 --><p class="noindent"><span class="ec-lmtt-9">plot_vat</span> </p></td><td class="td11" id="TBL-16-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-22-3" style="text-align:left;">
+<!-- l. 173 --><p class="noindent"><span class="ec-lmr-9">Show
+  a
+  (i)VAT
+  image:
+  dark
+  diagonal
+  blocks
+  are
+  clusters</span> </p></td>
+</tr><tr id="TBL-16-25-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-25-1" style="text-align:left;">
+<!-- l. 174 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-16-26-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-26-1" style="text-align:left;">
+<!-- l. 174 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-16-27-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-27-1" style="text-align:left;">
+<!-- l. 174 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-16-11-" style="vertical-align:baseline;"><td class="td01" colspan="3" id="TBL-16-11-1" style="text-align:left;"></td></tr><tr id="TBL-16-12-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-12-1" style="text-align:left;">
+<!-- l. 164 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-16-13-" style="vertical-align:baseline;"><td class="td01" id="TBL-16-13-1" style="text-align:left;">
+<!-- l. 164 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webap1.html"></a> </p>
+<nav class='pager'><a class='prev' href='10-comparative-studies-and-practical-guidance.html'><small>Previous</small>Comparative studies and practical guidance</a><a class='next' href='b-from-the-matlab-toolbox-to.html'><small>Next</small>From the MATLAB toolbox to graphclust</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x13-153000A.1'>A.1 graphclust.graphs : Graphs from data</a></li><li><a href='#x13-154000A.2'>A.2 graphclust.vq : Vector quantization and topology learning</a></li><li><a href='#x13-155000A.3'>A.3 graphclust.cluster : Graph-based clustering</a></li><li><a href='#x13-156000A.4'>A.4 graphclust.fuzzy : Gath–Geva clustering</a></li><li><a href='#x13-157000A.5'>A.5 graphclust.validity : Cluster validity</a></li><li><a href='#x13-158000A.6'>A.6 graphclust.vat : Visual assessment of cluster tendency</a></li><li><a href='#x13-159000A.7'>A.7 graphclust.manifold : Mappings</a></li><li><a href='#x13-160000A.8'>A.8 graphclust.metrics : Quality of maps</a></li><li><a href='#x13-161000A.9'>A.9 graphclust.datasets : Data sets</a></li><li><a href='#x13-162000A.10'>A.10 graphclust.plotting : Plotting helpers</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Ágnes Vathy-Fogarassy and János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../graphclust-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">graphclust</a> (MIT) · <code>pip install graphclust</code></footer>
+</body>
+</html>

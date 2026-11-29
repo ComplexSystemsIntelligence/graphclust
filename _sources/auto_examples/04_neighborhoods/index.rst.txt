@@ -1,0 +1,123 @@
+
+
+.. _sphx_glr_auto_examples_04_neighborhoods:
+
+Clustering with shared neighbors and graph communities
+------------------------------------------------------
+
+Jarvis--Patrick clustering, the fuzzy neighborhood similarity, SNN density
+clustering, density peaks, spectral clustering and modularity communities.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Jarvis--Patrick clustering links two samples when each is among the other&#x27;s k nearest neighbors and they share at least l of them; clusters are the connected components. The method finds clusters of different density, but its crisp threshold makes the result jump with both parameters: the same data give six, five, three or four groups, and only some settings separate the outlier from the three clusters.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_neighborhoods/images/thumb/sphx_glr_plot_01_jarvis_patrick_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_neighborhoods/plot_01_jarvis_patrick`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Jarvis--Patrick clustering and its two integer parameters</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The fuzzy neighborhood similarity replaces the crisp Jarvis--Patrick test by the share of common neighbors, |A_i\cap A_j|/|A_i\cup A_j|, and spreads it over r-order neighborhoods (neighbors of neighbors) with a first-order filter. The resulting distance 1-s_{ij} can be fed to any distance-based tool. Here MDS separates the three clusters and the outlier, the VAT image shows three dark blocks and a single isolated sample, and the single linkage dendrogram suggests the cut at d=0.75.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_neighborhoods/images/thumb/sphx_glr_plot_02_fuzzy_similarity_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_neighborhoods/plot_02_fuzzy_similarity`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Fuzzy neighborhood similarity: MDS, VAT and dendrogram</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On the 13-dimensional Wine data, MDS of the Euclidean distances (after standardization) shows three overlapping groups. MDS of the fuzzy neighborhood distances pulls the cultivars apart, and an average-linkage dendrogram of the same distances recovers them with few errors, whereas Jarvis--Patrick clustering depends strongly on its parameters.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_neighborhoods/images/thumb/sphx_glr_plot_03_wine_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_neighborhoods/plot_03_wine`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Fuzzy neighborhood distances on the Wine data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Two density-based relatives of the shared-neighbor idea:">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_neighborhoods/images/thumb/sphx_glr_plot_04_snn_density_peaks_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_neighborhoods/plot_04_snn_density_peaks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Shared-neighbor density and density peaks</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Global graph methods partition the whole neighborhood graph at once. Normalized spectral clustering embeds the samples with the leading eigenvectors of the normalized affinity matrix, where the clusters become compact, and the eigengap suggests their number. Community detection maximizes modularity: more edges inside the groups than expected by chance. The Jaccard-weighted kNN graph used here (the PhenoGraph construction) is exactly the first-order fuzzy neighborhood similarity restricted to the kNN pairs. With a fine graph and the standard resolution, modularity prefers many small communities; a coarser resolution recovers the three groups.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_neighborhoods/images/thumb/sphx_glr_plot_05_spectral_communities_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_neighborhoods/plot_05_spectral_communities`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Spectral clustering and graph communities</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/04_neighborhoods/plot_01_jarvis_patrick
+   /auto_examples/04_neighborhoods/plot_02_fuzzy_similarity
+   /auto_examples/04_neighborhoods/plot_03_wine
+   /auto_examples/04_neighborhoods/plot_04_snn_density_peaks
+   /auto_examples/04_neighborhoods/plot_05_spectral_communities
+

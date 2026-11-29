@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>3 Vector quantization and topology learning · Graph-Based Clustering and Data Visualization in Python</title>
+<meta name="description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<meta name="author" content="Ágnes Vathy-Fogarassy, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/graphclust/book/03-vector-quantization-and-topology-learning.html" />
+<meta property="og:title" content="3 Vector quantization and topology learning · Graph-Based Clustering and Data Visualization in Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/graphclust/book/03-vector-quantization-and-topology-learning.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/graphclust/book/cover.png" />
+<meta property="og:description" content="Open-access book on graph-based clustering and data visualization in Python with the graphclust toolbox: neighborhood graphs, topology representing networks, MST and hybrid MST-Gath-Geva clustering, HDBSCAN*, fuzzy neighborhood similarity, communities, TRNMap, Isomap, UMAP and map quality measures, with runnable Colab examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Graph-Based Clustering and Data Visualization in Python</b><small>The graphclust toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../graphclust-book.pdf'>PDF</a><a href='../graphclust-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/'>All books</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-graphs-as-a-language-for.html'><span class='num'>1</span>Graphs as a language for data</a></li><li><a href='02-graphs-from-data.html'><span class='num'>2</span>Graphs from data</a></li><li class='current'><a href='03-vector-quantization-and-topology-learning.html'><span class='num'>3</span>Vector quantization and topology learning</a></li><li><a href='04-clustering-with-spanning-trees.html'><span class='num'>4</span>Clustering with spanning trees</a></li><li><a href='05-shared-neighbors-densities-and-communities.html'><span class='num'>5</span>Shared neighbors, densities, and communities</a></li><li><a href='06-visual-assessment-and-the-quality.html'><span class='num'>6</span>Visual assessment and the quality of maps</a></li><li><a href='07-distance-and-neighborhood-preserving-maps.html'><span class='num'>7</span>Distance- and neighborhood-preserving maps</a></li><li><a href='08-topology-preserving-maps.html'><span class='num'>8</span>Topology-preserving maps</a></li><li><a href='09-neighbor-graph-embeddings.html'><span class='num'>9</span>Neighbor-graph embeddings</a></li><li><a href='10-comparative-studies-and-practical-guidance.html'><span class='num'>10</span>Comparative studies and practical guidance</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-matlab-toolbox-to.html'><span class='num'>B</span>From the MATLAB toolbox to graphclust</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 3</span><br/><a id="x5-320003"></a>Vector quantization and topology learning</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Large data sets are expensive to turn into graphs, and noisy samples create
+spurious edges. Vector quantization replaces the samples by a few hundred
+representatives; topology learning additionally links the representatives so
+that the graph follows the shape of the data. This chapter starts with
+k-means and the Linde–Buzo–Gray algorithm, introduces neural gas
+and the topology representing network, and then presents the growing
+networks—growing neural gas, grow when required, the dynamic topology
+representing network, and the weighted incremental network—that do
+not need the number of representatives in advance. The graphs learned
+here are the input of TRNMap and the other topology-based maps of
+chapter <a href="08-topology-preserving-maps.html#x10-1130008">8</a>.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">3.1   </span> <a id="x5-330003.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">A vector quantizer maps every sample
+<!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>x</mi></mstyle></math> to the nearest
+of <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math> codebook
+vectors <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle><mi>i</mi></mrow></math> and
+thereby partitions the data space into Voronoi cells. Quantization reduces the number of
+objects from <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math> to
+<!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>, averages out
+noise within each cell, and makes the subsequent graph algorithms cheap: a geodesic distance
+matrix of <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>200</mn></mrow></math>
+nodes is computed in milliseconds even if the data contain millions of samples.
+For clustering and mapping, however, the codebook alone is not enough; we also
+need to know which codebook vectors are neighbors <span class="ec-lmri-10x-x-109">along the data</span>. Two nodes
+on opposite sides of a gap may be close in space, yet no data connect
+them.
+</p><!-- l. 10 --><p class="indent">   Martinetz [<a id="x5-33001"></a><a href="bibliography.html#cite.0@martinetz:1994:trn">42</a>] answered this question with <span class="ec-lmri-10x-x-109">competitive Hebbian learning</span>: for
+every sample, link its nearest and its second nearest node. The two nodes are
+then adjacent in the Voronoi diagram, and the point halfway between them lies
+in a region where data exist. The edges collected in this way form the <span class="ec-lmri-10x-x-109">induced
+                                                                     
+
+                                                                     
+Delaunay triangulation</span>: the Delaunay triangulation of the nodes, masked by the
+data distribution (fig. <a href="#x5-33002r1">3.1</a>). It is a much better graph than a kNN graph of
+the nodes, because it neither depends on a neighbor count nor bridges
+gaps.
+</p>
+<figure class="figure">
+<!-- l. 13 --><p class="noindent"><img alt="Figure 3.1" src="main_web3x.svg"/>
+<a id="x5-33002r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 3.1.   </span></span><span class="content"><span class="ec-lmr-10">Competitive   Hebbian   learning   and   the   induced   Delaunay
+triangulation. Linking the two nodes nearest to each sample keeps exactly those
+Delaunay edges whose Voronoi cells meet inside the data. Where the two arcs touch,
+the arcs are linked as well.</span>
+</span></figcaption><!-- tex4ht:label?: x5-33002r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">3.2   </span> <a id="x5-340003.2"></a>Theory</h3>
+<!-- l. 34 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">3.2.1   </span> <a id="x5-350003.2.1"></a>k-means and the Linde–Buzo–Gray algorithm</h4>
+<!-- l. 36 --><p class="noindent">k-means [<a id="x5-35001"></a><a href="bibliography.html#cite.0@macqueen:1967">43</a>, <a id="x5-35002"></a><a href="bibliography.html#cite.0@lloyd:1982">44</a>] minimizes the distortion
+<!-- l. 36 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>k</mi></mrow></msub><msub><mrow><mtext class="qopname"> min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mi>i</mi></mrow></msub><msup><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>w</mi></mstyle><mi>i</mi> </mrow><mo fence="true" form="postfix">‖</mo></mrow> </mrow><mrow><mn>2</mn></mrow></msup></mrow></math> by
+alternating two steps: assign every sample to its nearest codebook vector, and
+move every codebook vector to the mean of its samples. The algorithm
+converges to a local minimum that depends on the initial codebook,
+and codebook vectors that start in empty regions may never receive any
+sample. The Linde–Buzo–Gray (LBG) algorithm [<a id="x5-35003"></a><a href="bibliography.html#cite.0@linde:1980">45</a>] reduces this
+sensitivity by growing the codebook: it starts with the centroid of all
+data, splits every codebook vector into two slightly perturbed copies,
+refines the doubled codebook with k-means iterations, and repeats until
+<!-- l. 36 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>
+vectors exist. k-means and LBG learn no graph; the package links their
+codebooks afterwards by competitive Hebbian learning on the data.
+</p><!-- l. 38 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">3.2.2   </span> <a id="x5-360003.2.2"></a>Neural gas</h4>
+<!-- l. 40 --><p class="noindent">Neural gas [<a id="x5-36001"></a><a href="bibliography.html#cite.0@martinetz:1991:ng">46</a>, <a id="x5-36002"></a><a href="bibliography.html#cite.0@martinetz:1993:ng">47</a>] replaces the hard assignment of k-means by a soft, rank-based one. In every
+step a sample <!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>x</mi></mstyle></math>
+is drawn at random, the nodes are sorted by their distance to it, and node
+<!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>j</mi></math> with
+rank <!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>r</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">{</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>n</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">}</mo></mrow></math>
+moves towards the sample by </p><table class="equation"><tr><td>
+<!-- l. 41 --><p class="indent">
+</p><!-- l. 41 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x5-36003r1"></mstyle><!-- endlabel --><mstyle mathvariant="bold"><mi>w</mi></mstyle><mi>j</mi> <mo class="MathClass-rel" stretchy="false">←</mo><mstyle mathvariant="bold"><mi>w</mi></mstyle><mi>j</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>𝜀</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>r</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mi>λ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msup><mspace class="thinspace" width="0.17em"></mspace><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>w</mi></mstyle>
+<mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(3.1)</td></tr></table>
+<!-- l. 44 --><p class="indent">   The step size <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝜀</mi></math> and
+the neighborhood range <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>
+decrease exponentially, <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>g</mi></mrow><mrow><mi>i</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>g</mi></mrow><mrow><mi>f</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>g</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mi>t</mi><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>t</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub></mrow></msup></mrow></math>.
+While <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math> is
+large, all nodes move together and the codebook first contracts to the center of the
+data; as <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>
+shrinks, the update becomes more and more winner-take-all and the nodes spread
+over the data like a gas filling a container. Neural gas performs a stochastic
+gradient descent on a cost function that interpolates between a smooth, almost
+convex function and the k-means distortion, which explains why it is far less
+sensitive to the initial codebook than k-means.
+</p><!-- l. 46 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">3.2.3   </span> <a id="x5-370003.2.3"></a>Topology representing networks</h4>
+<!-- l. 48 --><p class="noindent">A topology representing network (TRN) [<a id="x5-37001"></a><a href="bibliography.html#cite.0@martinetz:1994:trn">42</a>] runs neural gas and builds the graph
+by competitive Hebbian learning at the same time (algorithm <a href="#x5-37002r1">3.1</a>). Because the
+nodes move during learning, early links may become invalid; every link therefore
+has an age that is reset whenever the link is confirmed and increased whenever
+its end node wins without confirming it. Links older than the lifetime
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> are
+removed. Martinetz and Schulten proved that, for a sufficiently dense codebook,
+the resulting graph is the induced Delaunay triangulation, and it preserves the
+topology of the data manifold in the sense that neighboring nodes on the graph
+are neighbors on the manifold and vice versa.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web4x.svg"/><a id="x5-37002r1"></a><a id="x5-37003r2"></a><a id="x5-37004r1"></a><a id="x5-37005r2"></a><a id="x5-37006r3"></a><a id="x5-37007r4"></a><a id="x5-37008r5"></a><a id="x5-37009r6"></a><a id="x5-37010r7"></a>
+</p><!-- l. 66 --><p class="indent">   The parameters follow eq. (<a href="#x5-36003r1">3.1</a>) plus the lifetime. With
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>t</mi></mrow><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>200</mn><mi>n</mi></mrow></math>,
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝜀</mi></math> from
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.3</mn></mrow></math> to
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.05</mn></mrow></math>,
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math> from
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.2</mn><mi>n</mi></mrow></math> to
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.01</mn></mrow></math>, and a lifetime
+growing from <!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.1</mn><mi>n</mi></mrow></math>
+to <!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.5</mn><mi>n</mi></mrow></math>
+the network is robust for most data; the number of nodes is by far the most
+influential choice.
+</p><!-- l. 68 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">3.2.4   </span> <a id="x5-380003.2.4"></a>Growing networks</h4>
+<!-- l. 70 --><p class="noindent">A fixed <!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>
+is a nuisance when the size of the structure is unknown. Growing networks start
+                                                                     
+
+                                                                     
+with one or two nodes and add nodes where the current representation is
+poor.
+</p>
+<!-- l. 72 --><p class="noindent"><span class="paragraphHead"><a id="x5-39000"></a><span class="ec-lmbx-10x-x-109">Growing neural gas (GNG).</span></span>
+   Fritzke’s algorithm [<a id="x5-39001"></a><a href="bibliography.html#cite.0@fritzke:1995:gng">48</a>] adapts only the winner
+<!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>s</mi></mrow><mrow><mn>1</mn></mrow></msub></math> (step
+<!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>𝜀</mi></mrow><mrow><mi>b</mi></mrow></msub></math>) and its graph
+neighbors (step <!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>𝜀</mi></mrow><mrow><mi>n</mi></mrow></msub></math>),
+links <!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>s</mi></mrow><mrow><mn>1</mn></mrow></msub></math> and
+<!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>s</mi></mrow><mrow><mn>2</mn></mrow></msub></math> as in the
+TRN, accumulates the squared distance of each sample in an error variable of its winner,
+and every <!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>
+steps inserts a new node halfway between the node
+<!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>q</mi></math>
+with the largest error and its neighbor
+<!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math> with the largest error. The link
+<!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>q</mi></math>–<!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math>
+is replaced by links to the new node, and errors decay by a factor
+<!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>α</mi></math> at insertion
+and by <!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>
+in every step. All parameters are constant in time, so GNG can run indefinitely
+on a data stream.
+</p>
+<!-- l. 74 --><p class="noindent"><span class="paragraphHead"><a id="x5-40000"></a><span class="ec-lmbx-10x-x-109">Grow when required (GWR).</span></span>
+   Marsland, Shapiro, and Nehmzow [<a id="x5-40001"></a><a href="bibliography.html#cite.0@marsland:2002:gwr">49</a>] insert a node as soon
+as it is needed rather than at fixed intervals. If the activity
+<!-- l. 74 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-bin" stretchy="false">−</mo><mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle></mrow><mrow><msub><mrow><mi>s</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></msub></mrow><mo fence="true" form="postfix">‖</mo></mrow><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> of
+the winner is below a threshold and the winner has already been trained
+enough—its habituation counter, which decays with every win, is low—a new
+node is placed between the winner and the sample. Otherwise the winner and its
+neighbors move with steps proportional to their habituation. GWR reacts quickly
+to new regions of the input space and is popular in robotics and continual
+learning.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 76 --><p class="noindent"><span class="paragraphHead"><a id="x5-41000"></a><span class="ec-lmbx-10x-x-109">Dynamic topology representing network (DTRN).</span></span>
+   Si, Lin, and Vuong [<a id="x5-41001"></a><a href="bibliography.html#cite.0@si:2000:dtrn">50</a>] combine competitive Hebbian learning with
+a vigilance test. If the winner is farther than the vigilance threshold
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ρ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> from
+the sample, the sample becomes a new node linked to the winner; otherwise the
+winner and its neighbors move towards the sample with Gaussian-normalized
+steps </p><table class="equation"><tr><td>
+<!-- l. 77 --><p class="indent">
+</p><!-- l. 77 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x5-41002r2"></mstyle><!-- endlabel --><mi mathvariant="normal">Δ</mi><mstyle mathvariant="bold"><mi>w</mi></mstyle><mi>i</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>α</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace> <mfrac><mrow><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>β</mi><msup><mrow><mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>w</mi></mstyle><mi>i</mi> </mrow><mo fence="true" form="postfix">‖</mo></mrow></mrow><mrow><mn>2</mn></mrow></msup></mrow></msup></mrow>
+<mrow><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>j</mi><mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">{</mo><msub><mrow><mi>s</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-close" stretchy="false">}</mo><mo class="MathClass-bin" stretchy="false">∪</mo><mstyle mathvariant="script"><mi>A</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>s</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></msub><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>β</mi><msup><mrow><mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>w</mi></mstyle><mi>j</mi> </mrow><mo fence="true" form="postfix">‖</mo></mrow></mrow><mrow><mn>2</mn></mrow></msup></mrow></msup></mrow></mfrac><mspace class="thinspace" width="0.17em"></mspace><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>w</mi></mstyle><mi>i</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mi>i</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">{</mo><msub><mrow><mi>s</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-close" stretchy="false">}</mo><mo class="MathClass-bin" stretchy="false">∪</mo><mstyle mathvariant="script"><mi>A</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>s</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(3.2)</td></tr></table>
+<!-- l. 80 --><p class="indent">   where <!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="script"><mi>A</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>s</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+are the graph neighbors of the winner, and the winner is linked to the second
+nearest node. Old links are removed together with the nodes they leave isolated.
+The final number of nodes is controlled by the vigilance schedule instead of a
+fixed count.
+</p>
+<!-- l. 82 --><p class="noindent"><span class="paragraphHead"><a id="x5-42000"></a><span class="ec-lmbx-10x-x-109">Weighted incremental neural network (WINN).</span></span>
+   Muhammed [<a id="x5-42001"></a><a href="bibliography.html#cite.0@muhammed:2004:winn">51</a>] extends GNG with weights that estimate density: every sample increments
+the weight of its <!-- l. 82 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>w</mi></mrow></msub></math>
+nearest nodes and of the edges between the winner and the other
+<!-- l. 82 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>w</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math> of them,
+and inserted nodes inherit averaged weights. Node and edge weights are later used
+for fuzzy clustering of the network. The paper recommends a maximal edge age
+of <!-- l. 82 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mn>10</mn></mrow></math>; on
+curved manifolds this keeps many transient links, and ages of a few steps give
+clean graphs (fig. <a href="#x5-48001r5">3.5</a>).
+                                                                     
+
+                                                                     
+</p>
+<div class="box summarybox">
+<!-- l. 84 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Topology learners</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Neural gas places <!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>
+     nodes  robustly  by  rank-based  soft  competition;  the  TRN  adds
+     competitive Hebbian links and yields the induced Delaunay triangulation.
+     </li>
+<li class="itemize">GNG  and  WINN  grow  by  error-driven  insertion  at  fixed  intervals,
+     GWR when a sample is poorly represented, DTRN by a vigilance test;
+     none needs <!-- l. 87 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>
+     in advance, but each has a threshold that controls the final size.
+     </li>
+<li class="itemize">Edge ages remove links created while the nodes were still moving; long
+     lifetimes keep spurious links across gaps.
+     </li>
+<li class="itemize">All  produce  a  graph  with  Euclidean  edge  lengths  that  serves  for
+     geodesic distances, clustering, and mapping.</li></ul>
+</div>
+<!-- l. 93 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">3.3   </span> <a id="x5-430003.3"></a>Using it in graphclust</h3>
+<div class="box apibox">
+<!-- l. 95 --><p class="noindent"><span class="ec-lmtk-10x-x-109">graphclust.vq</span>
+</p><!-- l. 96 --><p class="indent"> <span class="ec-lmtt-10x-x-109">NeuralGas(n_nodes, max_iter, eps=(0.3, 0.05), lam=None,
+init="range")</span>, <span class="ec-lmtt-10x-x-109">TopologyRepresentingNetwork(n_nodes, ..., lifetime=None,
+prune=True)</span>, <span class="ec-lmtt-10x-x-109">GrowingNeuralGas(max_nodes, eps_b, eps_n, max_age, lambda_,
+alpha, d)</span>, <span class="ec-lmtt-10x-x-109">GrowWhenRequired(activity_threshold, habituation_threshold,
+...)</span>, <span class="ec-lmtt-10x-x-109">DynamicTopologyRepresentingNetwork(max_iter, alpha, rho,
+                                                                     
+
+                                                                     
+max_age)</span>, <span class="ec-lmtt-10x-x-109">WeightedIncrementalNetwork(n_nodes, n_winners, max_age, ...)</span>,
+<span class="ec-lmtt-10x-x-109">LBG(n_nodes)</span>. All set <span class="ec-lmtt-10x-x-109">nodes_</span>, <span class="ec-lmtt-10x-x-109">adjacency_ </span>(Euclidean edge lengths), <span class="ec-lmtt-10x-x-109">labels_</span>,
+<span class="ec-lmtt-10x-x-109">n_nodes_</span>, <span class="ec-lmtt-10x-x-109">n_edges_</span>, and offer <span class="ec-lmtt-10x-x-109">predict</span>, <span class="ec-lmtt-10x-x-109">transform</span>, <span class="ec-lmtt-10x-x-109">quantization_error</span>, and
+<span class="ec-lmtt-10x-x-109">graph_distances</span>.
+</p>
+</div>
+<!-- l. 99 --><p class="indent">   A topology representing network is fitted like any scikit-learn estimator:
+</p>
+<!-- l. 101 --><pre class="lstinputlisting" id="listing-3"><span class="label"><a id="x5-43002r25"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">trn = TopologyRepresentingNetwork(n_nodes=n, random_state=0).fit(X)</span> 
+</span><span class="label"><a id="x5-43003r26"></a></span><span style="color:#000000">    </span>
+   </pre>
+<!-- l. 103 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">3.4   </span> <a id="x5-440003.4"></a>Examples</h3>
+<!-- l. 105 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">3.4.1   </span> <a id="x5-450003.4.1"></a>Neural gas on shapes of different dimension</h4>
+<!-- l. 107 --><p class="noindent">The Boxlinecircle data of the authors combine a noisy cube, a bent line, and a
+circle (7100 samples). Figure <a href="#x5-45001r2">3.2</a> shows 300 neural gas nodes after increasing
+numbers of adaptation steps. After a hundred steps the nodes have contracted
+towards the middle of the data; after ten thousand steps they cover all three
+shapes, with a density that follows the data density. The quantization error falls
+from 1.93 to 0.57.
+</p>
+<figure class="figure">
+<!-- l. 109 --><p class="noindent"><img alt="Figure 3.2" class="exfig" src="figures/02_topology/plot_01_neural_gas_1.png"/> <a id="x5-45001r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 3.2. </span></span><span class="content"><span class="ec-lmr-10">Neural gas on the Boxlinecircle data. The codebook first contracts
+and then spreads out until it covers the cube, the line, and the circle.</span> </span></figcaption><!-- tex4ht:label?: x5-45001r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/02_topology/plot_01_neural_gas.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/02_topology/plot_01_neural_gas.html" target="_blank" rel="noopener">Example <code>plot_01_neural_gas.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">3.4.2   </span> <a id="x5-460003.4.2"></a>Topology representing networks of curved manifolds</h4>
+<!-- l. 113 --><p class="noindent">Figure <a href="#x5-46001r3">3.3</a> shows TRNs of the S curve with 100 and 200 nodes and of the swiss
+roll with 200 nodes. The graphs follow the sheets: links connect nodes along the
+surface but not across the folds or between the windings. More nodes resolve the
+surface more finely.
+</p>
+<figure class="figure">
+<!-- l. 115 --><p class="noindent"><img alt="Figure 3.3" class="exfig" src="figures/02_topology/plot_02_trn_1.png"/> <a id="x5-46001r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 3.3. </span></span><span class="content"><span class="ec-lmr-10">Topology representing networks of the S curve and the swiss roll.
+Competitive Hebbian links stay on the surfaces.</span> </span></figcaption><!-- tex4ht:label?: x5-46001r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/02_topology/plot_02_trn.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/02_topology/plot_02_trn.html" target="_blank" rel="noopener">Example <code>plot_02_trn.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">3.4.3   </span> <a id="x5-470003.4.3"></a>Growing networks</h4>
+<!-- l. 119 --><p class="noindent">Figure <a href="#x5-47001r4">3.4</a> compares the four growing networks on the swiss roll scaled to the
+unit cube. GNG and WINN, which grow at fixed intervals up to a node budget,
+produce regular networks of about 200 nodes. GWR inserts nodes wherever a
+sample is poorly represented and stops when the activity threshold is
+met everywhere. DTRN creates many nodes early, while the vigilance
+threshold is still large relative to the node spacing, and prunes isolated
+ones later; its size depends on the vigilance schedule and the number of
+iterations.
+</p>
+<figure class="figure">
+<!-- l. 121 --><p class="noindent"><img alt="Figure 3.4" class="exfig" src="figures/02_topology/plot_03_growing_networks_1.png"/> <a id="x5-47001r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 3.4. </span></span><span class="content"><span class="ec-lmr-10">Growing networks on the swiss roll. All four learn a graph on the
+sheet without being told the number of nodes; their final sizes are controlled by
+different thresholds.</span> </span></figcaption><!-- tex4ht:label?: x5-47001r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/02_topology/plot_03_growing_networks.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/02_topology/plot_03_growing_networks.html" target="_blank" rel="noopener">Example <code>plot_03_growing_networks.py</code> in the gallery</a></p></figure>
+<h4 class="subsectionHead"><span class="titlemark">3.4.4   </span> <a id="x5-480003.4.4"></a>Edge lifetime</h4>
+<!-- l. 125 --><p class="noindent">The maximal edge age decides which transient links survive. Figure <a href="#x5-48001r5">3.5</a> trains
+WINN on the swiss roll with the age limit recommended in the original paper
+(<!-- l. 125 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mn>10</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>200</mn></mrow></math>) and
+with an age limit of three. The long lifetime keeps hundreds of links
+that jump between windings; the short one keeps only links along the
+sheet.
+</p>
+<figure class="figure">
+<!-- l. 127 --><p class="noindent"><img alt="Figure 3.5" class="exfig" src="figures/02_topology/plot_04_edge_lifetime_1.png"/> <a id="x5-48001r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 3.5. </span></span><span class="content"><span class="ec-lmr-10">The maximal edge age of WINN. A long lifetime keeps links between
+the windings of the roll, a short lifetime removes them.</span> </span></figcaption><!-- tex4ht:label?: x5-48001r5  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/graphclust/blob/gh-pages/notebooks/auto_examples/02_topology/plot_04_edge_lifetime.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/02_topology/plot_04_edge_lifetime.html" target="_blank" rel="noopener">Example <code>plot_04_edge_lifetime.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">3.5   </span> <a id="x5-490003.5"></a>Further reading</h3>
+<!-- l. 131 --><p class="noindent">The neural gas algorithm and its cost function are analyzed by Martinetz,
+Berkovich, and Schulten [<a id="x5-49001"></a><a href="bibliography.html#cite.0@martinetz:1993:ng">47</a>]; the topology preserving property of competitive
+Hebbian learning by Martinetz and Schulten [<a id="x5-49002"></a><a href="bibliography.html#cite.0@martinetz:1994:trn">42</a>]. Kohonen’s book [<a id="x5-49003"></a><a href="bibliography.html#cite.0@kohonen:2001:som">52</a>] relates
+these methods to the self-organizing map of chapter <a href="07-distance-and-neighborhood-preserving-maps.html#x9-990007">7</a>. The growing networks are
+described in the original papers of Fritzke [<a id="x5-49004"></a><a href="bibliography.html#cite.0@fritzke:1995:gng">48</a>], Marsland et al. [<a id="x5-49005"></a><a href="bibliography.html#cite.0@marsland:2002:gwr">49</a>], Si et al. [<a id="x5-49006"></a><a href="bibliography.html#cite.0@si:2000:dtrn">50</a>],
+and Muhammed [<a id="x5-49007"></a><a href="bibliography.html#cite.0@muhammed:2004:winn">51</a>].
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch3.html"></a> </p>
+<nav class='pager'><a class='prev' href='02-graphs-from-data.html'><small>Previous</small>Graphs from data</a><a class='next' href='04-clustering-with-spanning-trees.html'><small>Next</small>Clustering with spanning trees</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x5-330003.1'>3.1 Problem and idea</a></li><li><a href='#x5-340003.2'>3.2 Theory</a></li><li><a href='#x5-430003.3'>3.3 Using it in graphclust</a></li><li><a href='#x5-440003.4'>3.4 Examples</a></li><li><a href='#x5-490003.5'>3.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Ágnes Vathy-Fogarassy and János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../graphclust-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/graphclust' target="_blank" rel="noopener">graphclust</a> (MIT) · <code>pip install graphclust</code></footer>
+</body>
+</html>

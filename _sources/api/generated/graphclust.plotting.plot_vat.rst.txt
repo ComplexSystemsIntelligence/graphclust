@@ -1,0 +1,12 @@
+﻿graphclust.plotting.plot\_vat
+=============================
+
+.. currentmodule:: graphclust.plotting
+
+.. autofunction:: plot_vat
+
+.. include:: graphclust.plotting.plot_vat.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>
