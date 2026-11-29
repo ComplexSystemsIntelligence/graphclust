@@ -17,13 +17,27 @@
 \definecolor{gcpaper}{HTML}{F4F6F8}
 \definecolor{gclight}{HTML}{9CC3E6}  % light accent on dark backgrounds
 
-% display face: Raleway (Type 1 via the raleway package)
-\providecommand{\gcdisplay}{\fontfamily{Raleway-TLF}\selectfont}
-\providecommand{\gcblack}{\fontfamily{Raleway-TLF}\fontseries{k}\selectfont}
-\providecommand{\gcbold}{\fontfamily{Raleway-TLF}\fontseries{b}\selectfont}
-\providecommand{\gcsemi}{\fontfamily{Raleway-TLF}\fontseries{sb}\selectfont}
-\providecommand{\gcmedium}{\fontfamily{Raleway-TLF}\fontseries{mb}\selectfont}
-\providecommand{\gclightface}{\fontfamily{Raleway-TLF}\fontseries{l}\selectfont}
+% display face: Raleway (Type 1 via the raleway package). Version 1.6 of the
+% package (TeX Live 2025) renamed the families (Raleway-TLF -> Raleway-LF) and
+% the series (b -> bold, k -> black, ...); the names in use are looked up here,
+% so that the same sources build with both generations of TeX Live.
+\makeatletter
+\IfFileExists{T1Raleway-LF.fd}{\def\gc@ralfam{Raleway-LF}}{\def\gc@ralfam{Raleway-TLF}}
+\sbox\z@{\fontfamily{\gc@ralfam}\selectfont x}% loads the font definitions
+\def\gc@ralseries#1#2{\ifcsname T1/\gc@ralfam/#1/n\endcsname#1\else#2\fi}
+\edef\gc@ralreg{\gc@ralseries{regular}{m}}
+\edef\gc@ralblack{\gc@ralseries{black}{k}}
+\edef\gc@ralbold{\gc@ralseries{bold}{b}}
+\edef\gc@ralsemi{\gc@ralseries{semibold}{sb}}
+\edef\gc@ralmedium{\gc@ralseries{medium}{mb}}
+\edef\gc@rallight{\gc@ralseries{light}{l}}
+\providecommand{\gcdisplay}{\fontfamily{\gc@ralfam}\fontseries{\gc@ralreg}\selectfont}
+\providecommand{\gcblack}{\fontfamily{\gc@ralfam}\fontseries{\gc@ralblack}\selectfont}
+\providecommand{\gcbold}{\fontfamily{\gc@ralfam}\fontseries{\gc@ralbold}\selectfont}
+\providecommand{\gcsemi}{\fontfamily{\gc@ralfam}\fontseries{\gc@ralsemi}\selectfont}
+\providecommand{\gcmedium}{\fontfamily{\gc@ralfam}\fontseries{\gc@ralmedium}\selectfont}
+\providecommand{\gclightface}{\fontfamily{\gc@ralfam}\fontseries{\gc@rallight}\selectfont}
+\makeatother
 
 % logo mark: three small groups of nodes, each a spanning tree in its own color,
 % joined to a central node by gray links; \gclogo[<scale>], center at the origin,
