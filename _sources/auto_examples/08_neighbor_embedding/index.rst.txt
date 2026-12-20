@@ -1,0 +1,68 @@
+
+
+.. _sphx_glr_auto_examples_08_neighbor_embedding:
+
+Neighbor-graph embeddings
+-------------------------
+
+Laplacian eigenmaps, diffusion maps, t-SNE and UMAP.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Spectral embeddings use the eigenvectors of a graph operator: Laplacian eigenmaps take the smoothest non-constant functions on the kNN graph, diffusion maps the leading eigenvectors of a random walk on the data, scaled by their eigenvalues so that map distances approximate diffusion distances. Both are global, deterministic and fast, and both serve as initialization of the neighbor-embedding methods (UMAP starts from a spectral layout).">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_neighbor_embedding/images/thumb/sphx_glr_plot_01_spectral_embeddings_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_neighbor_embedding/plot_01_spectral_embeddings`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Laplacian eigenmaps and diffusion maps</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Neighbor-embedding methods build a weighted kNN graph and lay it out so that graph neighbors attract and random pairs repel. t-SNE uses Gaussian neighborhoods of fixed perplexity and heavy-tailed Student-t similarities in the map; UMAP uses a fuzzy union of local neighborhoods and a tunable curve. Both separate the ten digit classes far better than PCA or Isomap, at the price of distorting large distances (the arrangement of the clusters relative to each other is not reliable).">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_neighbor_embedding/images/thumb/sphx_glr_plot_02_umap_tsne_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_neighbor_embedding/plot_02_umap_tsne`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">UMAP and t-SNE on handwritten digits</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/08_neighbor_embedding/plot_01_spectral_embeddings
+   /auto_examples/08_neighbor_embedding/plot_02_umap_tsne
+

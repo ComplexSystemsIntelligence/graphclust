@@ -1,0 +1,70 @@
+
+
+.. _sphx_glr_auto_examples_01_graphs:
+
+Graphs from data
+----------------
+
+Proximity graphs (nearest neighbor graph, minimal spanning tree, relative
+neighborhood and Gabriel graphs, Delaunay triangulation), k-nearest-neighbor
+graphs and geodesic distances.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A graph turns a cloud of samples into a structure: who is whose neighbor. The classical proximity graphs differ in how strict &quot;neighbor&quot; is:">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_graphs/images/thumb/sphx_glr_plot_01_proximity_graphs_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_graphs/plot_01_proximity_graphs`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Proximity graphs and their nesting</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a curved manifold the Euclidean distance cuts through empty space. The length of the shortest path in a neighborhood graph, with edges weighted by their Euclidean length, follows the data instead: it approximates the geodesic distance along the manifold. Too few neighbors split the graph, too many create short-circuit edges between the windings of the swiss roll.">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_graphs/images/thumb/sphx_glr_plot_02_geodesic_distances_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_graphs/plot_02_geodesic_distances`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Geodesic distances on a neighborhood graph</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/01_graphs/plot_01_proximity_graphs
+   /auto_examples/01_graphs/plot_02_geodesic_distances
+

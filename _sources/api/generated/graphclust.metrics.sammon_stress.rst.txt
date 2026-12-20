@@ -1,0 +1,12 @@
+﻿graphclust.metrics.sammon\_stress
+=================================
+
+.. currentmodule:: graphclust.metrics
+
+.. autofunction:: sammon_stress
+
+.. include:: graphclust.metrics.sammon_stress.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

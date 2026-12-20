@@ -1,0 +1,87 @@
+
+
+.. _sphx_glr_auto_examples_09_case_studies:
+
+Comparative case studies
+------------------------
+
+Combinations of quantization, distance and mapping, and a quantitative
+comparison of the mappings on manifold and real data.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A graph-based map is assembled from three choices: how the data are reduced to representatives (k-means or neural gas), how dissimilarities between them are measured (Euclidean, geodesic on a kNN graph, or geodesic on the TRN), and how the dissimilarities are mapped (metric MDS, non-metric MDS or Sammon). On the swiss roll, every combination with Euclidean distances folds the roll; geodesic distances unfold it, and the TRN graph is as good as a carefully chosen kNN graph without a neighborhood size to tune.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_case_studies/images/thumb/sphx_glr_plot_01_combinations_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_case_studies/plot_01_combinations`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Combining quantization, distance and mapping</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="OVI-NG, GNLP-NG, the two TRNMap variants and CDA are run on the swiss roll with 150 nodes and identical common parameters; each learns its own nodes, and every node map is evaluated against geodesic distances on the competitive Hebbian graph of its nodes. Isomap is applied to the TRNMap nodes for reference. Methods that use geodesic distances reach trustworthiness and continuity close to one at all neighborhood sizes; OVI-NG, which uses Euclidean distances, keeps the roll folded and loses continuity. TRNMap is run without its internal rescaling (``normalize=False``) so that all maps live in the same distance scale.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_case_studies/images/thumb/sphx_glr_plot_02_compare_maps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_case_studies/plot_02_compare_maps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Quantitative comparison of topology-based maps</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On real data there is no manifold to unroll, but the comparison of the mappings still tells which ones keep local neighborhoods (trustworthiness) and which keep the global arrangement (continuity, stress). The data are standardized, every method uses 20% of the samples as nodes, and the node maps are evaluated against geodesic distances on the competitive Hebbian graph of the nodes. UMAP and t-SNE, applied to all samples, are evaluated against Euclidean distances. TRNMap is run without its internal rescaling (``normalize=False``) so that all maps live in the same distance scale.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_case_studies/images/thumb/sphx_glr_plot_03_real_data_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_case_studies/plot_03_real_data`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Mapping real data: Wine and Wisconsin breast cancer</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/09_case_studies/plot_01_combinations
+   /auto_examples/09_case_studies/plot_02_compare_maps
+   /auto_examples/09_case_studies/plot_03_real_data
+

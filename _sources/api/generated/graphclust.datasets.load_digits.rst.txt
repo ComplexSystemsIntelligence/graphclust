@@ -1,0 +1,12 @@
+﻿graphclust.datasets.load\_digits
+================================
+
+.. currentmodule:: graphclust.datasets
+
+.. autofunction:: load_digits
+
+.. include:: graphclust.datasets.load_digits.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

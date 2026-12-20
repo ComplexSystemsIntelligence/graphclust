@@ -1,0 +1,12 @@
+﻿graphclust.cluster.jaccard\_knn\_graph
+======================================
+
+.. currentmodule:: graphclust.cluster
+
+.. autofunction:: jaccard_knn_graph
+
+.. include:: graphclust.cluster.jaccard_knn_graph.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

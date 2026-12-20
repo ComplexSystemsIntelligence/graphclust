@@ -1,0 +1,12 @@
+﻿graphclust.manifold.classical\_mds
+==================================
+
+.. currentmodule:: graphclust.manifold
+
+.. autofunction:: classical_mds
+
+.. include:: graphclust.manifold.classical_mds.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

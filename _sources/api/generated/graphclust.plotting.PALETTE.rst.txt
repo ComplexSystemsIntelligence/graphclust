@@ -1,0 +1,6 @@
+﻿graphclust.plotting.PALETTE
+===========================
+
+.. currentmodule:: graphclust.plotting
+
+.. autodata:: PALETTE

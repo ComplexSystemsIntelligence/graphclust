@@ -1,0 +1,69 @@
+
+
+.. _sphx_glr_auto_examples_06_classical_maps:
+
+Distance- and neighborhood-based maps
+-------------------------------------
+
+PCA, Sammon mapping, metric and non-metric MDS, locality preserving
+projections, the self-organizing map and incremental grid growing.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The distance-based maps differ in which distances they care about. PCA (or classical MDS on Euclidean distances) preserves the large-scale variance, metric MDS minimizes the raw squared error of all distances, Sammon&#x27;s mapping divides each error by the input distance and therefore favors local structure, and non-metric MDS only keeps the rank order of the dissimilarities. On the standardized Wine data all four give a similar picture with overlapping cultivars.">
+
+.. only:: html
+
+  .. image:: /auto_examples/06_classical_maps/images/thumb/sphx_glr_plot_01_distance_maps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06_classical_maps/plot_01_distance_maps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">PCA, Sammon mapping and MDS</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Neighborhood-based maps preserve who is next to whom. Locality preserving projections find the linear projection that keeps the kNN graph&#x27;s neighbors together. The self-organizing map fits a fixed lattice of prototypes into the data; the U-matrix (mean distance of a node to its lattice neighbors) reveals cluster borders as ridges. Incremental grid growing lets the lattice grow from 2 x 2 nodes where the error is largest and cut lattice links that span gaps in the data.">
+
+.. only:: html
+
+  .. image:: /auto_examples/06_classical_maps/images/thumb/sphx_glr_plot_02_neighborhood_maps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06_classical_maps/plot_02_neighborhood_maps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">LPP, the self-organizing map and incremental grid growing</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/06_classical_maps/plot_01_distance_maps
+   /auto_examples/06_classical_maps/plot_02_neighborhood_maps
+

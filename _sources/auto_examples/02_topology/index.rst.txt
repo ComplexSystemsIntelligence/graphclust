@@ -1,0 +1,105 @@
+
+
+.. _sphx_glr_auto_examples_02_topology:
+
+Vector quantization and topology learning
+-----------------------------------------
+
+Neural gas, topology representing networks and the growing networks (GNG,
+GWR, DTRN, WINN) that learn a graph of representatives.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Neural gas moves all representatives towards every drawn sample, with steps that decay exponentially with their distance rank. Early on, when the neighborhood range is large, the codebook contracts towards the data mean; as the range shrinks the representatives spread out and finally cover the data with roughly equal probability mass. The data set combines a noisy cube, a bent line and a circle: shapes of three different intrinsic dimensions.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_topology/images/thumb/sphx_glr_plot_01_neural_gas_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_topology/plot_01_neural_gas`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Neural gas learns the shape of the data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A topology representing network adds competitive Hebbian learning to neural gas: whenever a sample is drawn, its two nearest nodes are linked. Links that are not refreshed for a while die. The graph that survives connects nodes whose Voronoi cells meet inside the data, so it captures the topology of the manifold, here a 2-D sheet bent into an S and a rolled-up swiss roll. More nodes give a finer approximation.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_topology/images/thumb/sphx_glr_plot_02_trn_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_topology/plot_02_trn`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Topology representing networks</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Neural gas and the TRN need the number of nodes in advance. Growing networks start small and insert nodes where the representation is poor:">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_topology/images/thumb/sphx_glr_plot_03_growing_networks_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_topology/plot_03_growing_networks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Growing networks: GNG, GWR, DTRN and WINN</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="All topology learners delete links that have not been refreshed for a given number of steps. A long lifetime keeps transient links created while the nodes were still moving and links that jump between neighboring windings of the swiss roll; a short lifetime keeps only the links supported by the data. The suggestion of the WINN paper, a maximal age of N/10, is far too large for a curved manifold.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_topology/images/thumb/sphx_glr_plot_04_edge_lifetime_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_topology/plot_04_edge_lifetime`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Edge lifetime decides which links survive</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/02_topology/plot_01_neural_gas
+   /auto_examples/02_topology/plot_02_trn
+   /auto_examples/02_topology/plot_03_growing_networks
+   /auto_examples/02_topology/plot_04_edge_lifetime
+

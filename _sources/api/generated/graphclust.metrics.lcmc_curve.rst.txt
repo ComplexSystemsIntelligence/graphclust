@@ -1,0 +1,12 @@
+﻿graphclust.metrics.lcmc\_curve
+==============================
+
+.. currentmodule:: graphclust.metrics
+
+.. autofunction:: lcmc_curve
+
+.. include:: graphclust.metrics.lcmc_curve.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

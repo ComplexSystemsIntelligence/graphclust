@@ -1,0 +1,12 @@
+﻿graphclust.validity.dunn\_mst\_index
+====================================
+
+.. currentmodule:: graphclust.validity
+
+.. autofunction:: dunn_mst_index
+
+.. include:: graphclust.validity.dunn_mst_index.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

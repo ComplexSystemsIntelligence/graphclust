@@ -1,0 +1,12 @@
+﻿graphclust.datasets.make\_swiss\_roll
+=====================================
+
+.. currentmodule:: graphclust.datasets
+
+.. autofunction:: make_swiss_roll
+
+.. include:: graphclust.datasets.make_swiss_roll.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

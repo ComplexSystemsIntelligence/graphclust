@@ -1,0 +1,12 @@
+﻿graphclust.graphs.nearest\_neighbor\_graph
+==========================================
+
+.. currentmodule:: graphclust.graphs
+
+.. autofunction:: nearest_neighbor_graph
+
+.. include:: graphclust.graphs.nearest_neighbor_graph.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

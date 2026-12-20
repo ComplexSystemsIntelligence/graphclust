@@ -1,0 +1,12 @@
+﻿graphclust.vat.vat
+==================
+
+.. currentmodule:: graphclust.vat
+
+.. autofunction:: vat
+
+.. include:: graphclust.vat.vat.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

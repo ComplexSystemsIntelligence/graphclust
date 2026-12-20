@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/preface.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/01-graphs-as-a-language-for.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/02-graphs-from-data.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/03-vector-quantization-and-topology-learning.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/04-clustering-with-spanning-trees.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/05-shared-neighbors-densities-and-communities.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/06-visual-assessment-and-the-quality.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/07-distance-and-neighborhood-preserving-maps.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/08-topology-preserving-maps.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/09-neighbor-graph-embeddings.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/10-comparative-studies-and-practical-guidance.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/a-api-reference.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/b-from-the-matlab-toolbox-to.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/c-the-example-gallery.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/graphclust/book/bibliography.html</loc></url>
+</urlset>
