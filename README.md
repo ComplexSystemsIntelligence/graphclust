@@ -18,6 +18,8 @@ Python successor of the MATLAB toolbox that accompanied the monograph
 J. Abonyi, SpringerBriefs in Computer Science, 2013), extended with the main
 graph-based methods published since then.
 
+How does graphclust compare with other packages for graph-based clustering and visualization? See [choosing a package](https://complexsystemsintelligence.github.io/graphclust/choosing.html).
+
 | Module | Contents |
 |---|---|
 | `graphclust.graphs` | kNN, mutual kNN, ε, nearest neighbor, MST, relative neighborhood, Gabriel and Delaunay graphs; competitive Hebbian (induced Delaunay) graph; shared-neighbor counts; geodesic distances |

@@ -53,6 +53,10 @@ Repository = "https://github.com/ComplexSystemsIntelligence/graphclust"
 Issues = "https://github.com/ComplexSystemsIntelligence/graphclust/issues"
 Changelog = "https://github.com/ComplexSystemsIntelligence/graphclust/blob/main/CHANGELOG.md"
 "Book (PDF)" = "https://complexsystemsintelligence.github.io/graphclust/graphclust-book.pdf"
+"Book (online)" = "https://complexsystemsintelligence.github.io/graphclust/book/"
+Citation = "https://complexsystemsintelligence.github.io/graphclust/citing.html"
+DOI = "https://doi.org/10.5281/zenodo.24638874"
+"Choosing a package" = "https://complexsystemsintelligence.github.io/graphclust/choosing.html"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/graphclust"]
