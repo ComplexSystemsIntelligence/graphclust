@@ -144,6 +144,7 @@ SCHOLAR_META = f"""<meta name="citation_title" content="{TITLE}: {SUBTITLE}" />
 <meta name="citation_publisher" content="University of Pannonia, Complex Systems Intelligence" />
 <meta name="citation_language" content="en" />
 <meta name="citation_pdf_url" content="https://complexsystemsintelligence.github.io/graphclust/graphclust-book.pdf" />
+<meta name="citation_doi" content="10.5281/zenodo.24638874" />
 <meta name="citation_abstract_html_url" content="{BASE}" />
 <meta name="citation_keywords" content="graph-based clustering; minimal spanning tree; topology representing network; TRNMap; HDBSCAN; UMAP; dimensionality reduction; Python; scikit-learn" />
 <meta name="DC.rights" content="CC BY 4.0" />
